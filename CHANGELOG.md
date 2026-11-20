@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 - unreleased
+
+In progress.
+
+### Added
+
 ## 0.1.1 - 2026-11-11
 
 ### Added
