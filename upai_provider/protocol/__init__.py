@@ -30,7 +30,6 @@ from .ids import (
 from .parse_files import parse_config_file, parse_job
 from .parse_requests import parse_image_job_request, parse_video_job_request
 from .shapes import (
-    MASK_REQUEST_KEYS,
     MODEL_ROLES,
     OUTPUT_ROLES,
     CreateJobResponse,
@@ -74,7 +73,6 @@ __all__ = [
     "JOB_ID_PATTERN",
     "JOB_STATUSES",
     "MODEL_ID_PATTERN",
-    "MASK_REQUEST_KEYS",
     "MODEL_ROLES",
     "OUTPUT_ROLES",
     "REFERENCE_LABEL_KINDS",

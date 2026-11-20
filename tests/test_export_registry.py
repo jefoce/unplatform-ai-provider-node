@@ -478,6 +478,13 @@ def test_registry_keeps_tools_out_of_the_model_list(tmp_path: Path) -> None:
     assert [model.id for model in registry.tools()] == ["demo.sdxl"]
 
 
+def test_registry_tools_excludes_generate(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path)
+
+    assert [model.id for model in registry.catalog("video")] == ["demo.wan"]
+    assert registry.tools() == ()
+
+
 def test_registry_skips_broken_export_file(tmp_path: Path) -> None:
     registry, _ = _registry(tmp_path)
     (registry.exports_dir / "bad.json").write_text("{not json", encoding="utf-8")

@@ -18,7 +18,6 @@ SYNC_TIMEOUT_SEC_DEFAULT = 600.0
 
 MODEL_ROLES = ("generate", "upscale", "remove_background", "segment")
 OUTPUT_ROLES = ("primary", "mask")
-MASK_REQUEST_KEYS = ("index", "image_index", "url")
 ModelKind = Literal["video", "image"]
 ModelRole = Literal["generate", "upscale", "remove_background", "segment"]
 ModelStatus = Literal["ready", "stale", "invalid"]

@@ -17,6 +17,7 @@ from upai_provider.mock import image_models
 from upai_provider.runtime import Runtime
 
 _REAL_IMAGE_BYTES = b"\x89PNG\r\n\x1a\nreal-job-bytes"
+_MASK_COMPANION_BYTES = b"\x89PNG\r\n\x1a\nmask-companion-bytes"
 
 
 def _image_models_with_reference_max(max_bytes: int) -> tuple[Any, ...]:
@@ -52,6 +53,27 @@ class _CompletingScheduler:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(_REAL_IMAGE_BYTES)
         await self.runtime.store.update(job_id, files=(str(path),))
+        await self.runtime.store.finalize(job_id, "completed", urls=())
+
+
+class _MaskCompanionScheduler:
+    def __init__(self, runtime: Runtime) -> None:
+        self.runtime = runtime
+
+    async def enqueue(self, job_id: str) -> None:
+        root = self.runtime.result_root
+        assert root is not None
+        folder = root / job_id
+        folder.mkdir(parents=True, exist_ok=True)
+        image = folder / "0.png"
+        mask = folder / "0-mask.png"
+        image.write_bytes(_REAL_IMAGE_BYTES)
+        mask.write_bytes(_MASK_COMPANION_BYTES)
+        await self.runtime.store.update(
+            job_id,
+            files=(str(image), str(mask)),
+            output_roles=("primary", "mask"),
+        )
         await self.runtime.store.finalize(job_id, "completed", urls=())
 
 
@@ -96,6 +118,26 @@ async def test_real_sync_images_returns_job_files(aiohttp_client: Any, tmp_path:
         }
     ]
     assert runtime.assets is None
+
+
+async def test_real_sync_images_skips_mask_companions(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime = _real_runtime(tmp_path)
+    runtime.scheduler = cast(Any, _MaskCompanionScheduler(runtime))
+    client = await make_client(aiohttp_client, runtime)
+
+    response = await client.post(
+        "/upai/api/v1/images", json={"model": "sdxl-image", "prompt": "real"}
+    )
+
+    assert response.status == 200
+    body = await json_body(response)
+    assert_schema(body, "sync-images")
+    assert body["data"] == [
+        {
+            "b64_json": base64.b64encode(_REAL_IMAGE_BYTES).decode("ascii"),
+            "media_type": "image/png",
+        }
+    ]
 
 
 async def test_real_sync_images_rejects_file_outside_result_root(

@@ -223,8 +223,8 @@ class ExportRegistry:
         return self._collect(lambda item: item.model.kind == kind and item.model.role == "generate")
 
     def tools(self) -> tuple[Model, ...]:
-        """Return every model, including non generate tools."""
-        return self._collect(lambda _item: True)
+        """Return the tool models, whose role is not generate."""
+        return self._collect(lambda item: item.model.role != "generate")
 
     def find(self, full_id: str) -> ResolvedModel | None:
         """Return one model by its wire id."""

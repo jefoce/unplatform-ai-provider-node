@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import binascii
+import io
 from pathlib import Path
 from typing import Protocol
 
@@ -279,7 +280,22 @@ def validate_mask_request(masks: tuple[MaskRequest, ...], capabilities: Capabili
         seen.add(mask.index)
 
 
+def _image_size(source: Path | io.BytesIO) -> tuple[int, int] | None:
+    try:
+        with Image.open(source) as image:
+            return image.size
+    except (OSError, UnidentifiedImageError, Image.DecompressionBombError):
+        return None
+
+
 def _upload_image_size(url: str, uploads: _UploadLookup) -> tuple[int, int] | None:
+    if url.startswith("data:"):
+        try:
+            data = _decode_data_url(url, "input_references")
+        except ProtocolError:
+            return None
+        return _image_size(io.BytesIO(data))
+
     if not url.startswith("upai-upload:"):
         return None
 
@@ -287,11 +303,7 @@ def _upload_image_size(url: str, uploads: _UploadLookup) -> tuple[int, int] | No
     if path is None:
         return None
 
-    try:
-        with Image.open(path) as image:
-            return image.size
-    except (OSError, UnidentifiedImageError):
-        return None
+    return _image_size(path)
 
 
 def _check_mask_file(path: Path, field: str, bound: tuple[int, int] | None) -> None:
@@ -325,7 +337,7 @@ def _check_mask_file(path: Path, field: str, bound: tuple[int, int] | None) -> N
                     "mask must be 8-bit grayscale",
                     details={"field": field},
                 )
-    except (OSError, UnidentifiedImageError) as exc:
+    except (OSError, UnidentifiedImageError, Image.DecompressionBombError) as exc:
         raise ProtocolError(
             "invalid_request",
             "mask could not be read as a PNG",
@@ -354,13 +366,11 @@ async def check_mask_files(
     uploads: _UploadLookup,
 ) -> None:
     """Check PNG magic, grayscale mode and the bound image size for every mask."""
-    sizes: dict[int, tuple[int, int]] = {}
+    sizes: dict[int, tuple[int, int] | None] = {}
     for reference in references:
         if reference.kind != "image":
             continue
-        size = await asyncio.to_thread(_upload_image_size, reference.url, uploads)
-        if size is not None:
-            sizes[reference.slot] = size
+        sizes[reference.slot] = await asyncio.to_thread(_upload_image_size, reference.url, uploads)
 
     for position, mask in enumerate(masks):
         field = f"masks[{position}].url"
@@ -373,4 +383,12 @@ async def check_mask_files(
                 status=404,
             )
 
-        await asyncio.to_thread(_check_mask_file, path, field, sizes.get(mask.image_index))
+        bound = sizes.get(mask.image_index)
+        if mask.image_index in sizes and bound is None:
+            raise ProtocolError(
+                "invalid_request",
+                "mask bound image size cannot be measured",
+                details={"field": field},
+            )
+
+        await asyncio.to_thread(_check_mask_file, path, field, bound)

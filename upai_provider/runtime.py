@@ -211,9 +211,10 @@ class Runtime:
         return ()
 
     def tools(self) -> tuple[Model, ...]:
-        """Return every served model for the tools list."""
+        """Return the served models whose role is not generate."""
         if self.is_mock:
-            return video_models() + image_models()
+            models = video_models() + image_models()
+            return tuple(model for model in models if model.role != "generate")
 
         if self.exports is not None:
             return self.exports.tools()

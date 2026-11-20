@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import io
 from pathlib import Path
 from typing import Any
@@ -244,4 +245,63 @@ async def test_rgb_mask_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(ProtocolError) as raised:
         await check_mask_files(masks=masks, references=references, uploads=uploads)
 
+    assert raised.value.details["field"] == "masks[0].url"
+
+
+async def test_data_bound_reference_size_is_measured(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    payload = base64.b64encode(png_bytes(16, 16, "RGB")).decode("ascii")
+    reference = InputReference(kind="image", url=f"data:image/png;base64,{payload}", slot=1)
+    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, "L"))
+
+    await check_mask_files(
+        masks=(MaskRequest(index=1, image_index=1, url=mask.ref),),
+        references=(reference,),
+        uploads=uploads,
+    )
+
+
+async def test_unmeasurable_bound_reference_names_the_mask_url(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    reference = InputReference(kind="image", url="https://example.com/image.png", slot=1)
+    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, "L"))
+
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(
+            masks=(MaskRequest(index=1, image_index=1, url=mask.ref),),
+            references=(reference,),
+            uploads=uploads,
+        )
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.details["field"] == "masks[0].url"
+
+
+async def test_decompression_bomb_mask_is_rejected(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, "L"))
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1)
+
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(
+            masks=(MaskRequest(index=1, image_index=1, url=mask.ref),),
+            references=(),
+            uploads=uploads,
+        )
+
+    assert raised.value.code == "invalid_request"
     assert raised.value.details["field"] == "masks[0].url"

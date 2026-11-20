@@ -149,3 +149,14 @@ async def test_live_route_response_validates(aiohttp_client: Any, tmp_path: Path
 
 def test_schema_loader_accepts_file_name() -> None:
     assert load_schema("health.schema.json") == load_schema("health")
+
+
+def test_mask_request_without_image_index_validates() -> None:
+    request = copy.deepcopy(load_fixture("request-masks.json"))
+    request["masks"][0].pop("image_index")
+
+    assert_schema(request, "create-job-request")
+
+
+def test_created_job_schema_has_no_masks() -> None:
+    assert "masks" not in load_schema("create-job")["properties"]

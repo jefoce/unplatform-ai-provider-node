@@ -35,7 +35,11 @@ async def _mock_image_items(runtime: Runtime, count: int) -> tuple[SyncImageItem
 
 def _real_image_items(runtime: Runtime, job: Job) -> tuple[SyncImageItem, ...]:
     items: list[SyncImageItem] = []
+    roles = dict(zip(job.files, job.output_roles, strict=False))
     for name in job.files:
+        if roles.get(name) == "mask":
+            continue
+
         path = _result_path(runtime, name)
         if path is None:
             raise ProtocolError(

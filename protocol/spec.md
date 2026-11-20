@@ -218,7 +218,7 @@ Model fields:
 
 ### Tools list
 
-`GET /api/v1/tools/models` returns the same envelope with every enabled model, whatever its role. The closed role list is `generate`, `upscale`, `remove_background` and `segment`. The video and image model lists include only role `generate`.
+`GET /api/v1/tools/models` returns the same envelope with every enabled model whose role is not `generate`. The closed role list is `generate`, `upscale`, `remove_background` and `segment`. The video and image model lists include only role `generate`.
 
 Capabilities common to every model:
 

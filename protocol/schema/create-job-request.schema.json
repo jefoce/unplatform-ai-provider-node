@@ -16,7 +16,6 @@
         "type": "object",
         "required": [
           "index",
-          "image_index",
           "url"
         ],
         "properties": {
