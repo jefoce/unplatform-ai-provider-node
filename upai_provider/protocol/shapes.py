@@ -89,6 +89,7 @@ class Health:
     max_inline_bytes: int = 0
     disk_free_bytes: int = 0
     result_delete: bool = False
+    features: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

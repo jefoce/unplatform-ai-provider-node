@@ -5,6 +5,7 @@ Example documents for `upai/1`. Every file is valid JSON and validates against t
 | Fixture | Schema |
 |---|---|
 | `health.json` | `../schema/health.schema.json` |
+| `health-features.json` | `../schema/health.schema.json` |
 | `models-video.json` | `../schema/models.schema.json` |
 | `models-image.json` | `../schema/models.schema.json` |
 | `job-pending.json` | `../schema/job.schema.json` |

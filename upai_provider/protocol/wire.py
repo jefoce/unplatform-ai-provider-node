@@ -123,7 +123,7 @@ def _progress_to_wire(progress: JobProgress | None) -> dict[str, object] | None:
 
 def health_to_wire(health: Health) -> dict[str, object]:
     """Serialize GET /health."""
-    return {
+    data: dict[str, object] = {
         "protocol": health.protocol,
         "server": health.server,
         "server_version": health.server_version,
@@ -140,6 +140,10 @@ def health_to_wire(health: Health) -> dict[str, object]:
         "disk_free_bytes": health.disk_free_bytes,
         "result_delete": health.result_delete,
     }
+    if health.features:
+        data["features"] = list(health.features)
+
+    return data
 
 
 def models_to_wire(models: tuple[Model, ...]) -> dict[str, object]:

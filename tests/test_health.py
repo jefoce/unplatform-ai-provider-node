@@ -11,6 +11,7 @@ from conftest import assert_schema, make_client, make_runtime
 from helpers import HEALTH, json_body
 
 import upai_provider.diskutil as diskutil_module
+import upai_provider.endpoints.system as system_module
 from upai_provider.config import Config
 from upai_provider.constants import INLINE_JSON_MARGIN
 from upai_provider.runtime import Runtime
@@ -32,6 +33,18 @@ async def test_health(client: TestClient, runtime: Runtime) -> None:
     assert body["max_inline_bytes"] == (body["max_upload_bytes"] - INLINE_JSON_MARGIN) * 3 // 4
     assert body["disk_free_bytes"] > 0
     assert body["result_delete"] is True
+    assert "features" not in body
+
+
+async def test_health_reports_features(
+    aiohttp_client: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(system_module, "FEATURES", ("tools.v1",))
+    runtime = make_runtime(tmp_path)
+    client = await make_client(aiohttp_client, runtime)
+
+    body = await json_body(await client.get(HEALTH))
+    assert body["features"] == ["tools.v1"]
 
 
 async def test_health_reports_instance_and_max_running(aiohttp_client: Any, tmp_path: Path) -> None:

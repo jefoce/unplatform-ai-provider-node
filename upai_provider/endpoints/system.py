@@ -6,7 +6,7 @@ from aiohttp import web
 
 from ..constants import IMPLEMENTATION_NAME, PROTOCOL_VERSION
 from ..job_service import Kind
-from ..protocol import Health, ModelList, health_to_wire, models_to_wire
+from ..protocol import FEATURES, Health, ModelList, health_to_wire, models_to_wire
 from ..routes import Handler
 from ..runtime import Runtime
 from ..version import __version__
@@ -31,6 +31,7 @@ def health(runtime: Runtime) -> Handler:
             max_inline_bytes=effective_inline_cap(request, runtime),
             disk_free_bytes=runtime.disk_free_bytes,
             result_delete=True,
+            features=FEATURES,
         )
         return web.json_response(health_to_wire(health))
 

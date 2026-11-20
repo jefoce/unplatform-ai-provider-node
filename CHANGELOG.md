@@ -6,6 +6,8 @@ In progress.
 
 ### Added
 
+- Optional `features` list in the health response, so clients can detect supported protocol features.
+
 ## 0.1.1 - 2026-11-11
 
 ### Added

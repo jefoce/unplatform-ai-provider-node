@@ -15,7 +15,7 @@ from .capabilities import (
     split_reference_labels,
     validate_reference_label,
 )
-from .constants import REFERENCE_LABEL_MAX_CHARS
+from .constants import FEATURES, REFERENCE_LABEL_MAX_CHARS
 from .errors import ERROR_CODES, ErrorCode, ProtocolError, is_error_code
 from .export import Export, ExportModel, ModelBinding, RefBinding
 from .ids import (
@@ -60,6 +60,7 @@ from .wire import (
 
 __all__ = [
     "ERROR_CODES",
+    "FEATURES",
     "FINAL_JOB_STATUSES",
     "JOB_ID_PATTERN",
     "JOB_STATUSES",

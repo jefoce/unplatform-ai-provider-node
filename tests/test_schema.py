@@ -21,6 +21,7 @@ from upai_provider.protocol import Job, JobProgress, job_to_wire
 
 _FIXTURE_SCHEMAS = {
     "health.json": "health",
+    "health-features.json": "health",
     "models-video.json": "models",
     "models-image.json": "models",
     "models-invalid.json": "models",
