@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 import pytest
 import test_nodes_support as support
+from PIL import Image
 
 import upai_provider.nodes.output as output_module
 from upai_provider.constants import NODE_UPAI_OUTPUT
@@ -85,6 +86,58 @@ def test_output_writes_image_batch_and_registers(
     folder = tmp_path / "upai" / JOB_ID
     assert sorted(path.name for path in folder.iterdir()) == ["0.png", "1.png"]
     assert captured == [(JOB_ID, [str(folder / "0.png"), str(folder / "1.png")])]
+
+
+def test_output_mask_writes_rgba_png(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    support.set_directories(input=tmp_path, temp=tmp_path)
+    monkeypatch.setattr(output_module, "register_output", lambda job_id, files: None)
+    mask = np.zeros((2, 4, 8), dtype=np.float32)
+    mask[0] = 1.0
+    mask[1, :, 0] = 1.0
+
+    UPaiOutput.execute(**_params(mask=mask))
+
+    folder = tmp_path / "upai" / JOB_ID
+    with Image.open(folder / "0.png") as first, Image.open(folder / "1.png") as second:
+        assert first.mode == "RGBA"
+        opaque = np.asarray(first)
+        edge = np.asarray(second)
+    assert opaque[0, 0, 3] == 255
+    assert edge[0, 0, 3] == 255
+    assert edge[0, 1, 3] == 0
+
+
+def test_output_mask_output_registers_the_mask_role(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    support.set_directories(input=tmp_path, temp=tmp_path)
+    captured: list[tuple[str, list[str], str]] = []
+
+    def fake_register(job_id: str, files: Any, role: str = "primary") -> None:
+        captured.append((job_id, list(files), role))
+
+    monkeypatch.setattr(output_module, "register_output", fake_register)
+
+    UPaiOutput.execute(**_params(mask=np.ones((2, 4, 8), dtype=np.float32), mask_output=True))
+
+    folder = tmp_path / "upai" / JOB_ID
+    assert captured == [
+        (JOB_ID, [str(folder / "0.png"), str(folder / "1.png")], "primary"),
+        (JOB_ID, [str(folder / "mask-0.png"), str(folder / "mask-1.png")], "mask"),
+    ]
+    assert (folder / "mask-0.png").is_file()
+
+
+def test_output_mask_forces_png_format(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    support.set_directories(input=tmp_path, temp=tmp_path)
+    monkeypatch.setattr(output_module, "register_output", lambda job_id, files: None)
+
+    UPaiOutput.execute(**_params(format="jpeg", mask=np.ones((2, 4, 8), dtype=np.float32)))
+
+    folder = tmp_path / "upai" / JOB_ID
+    assert sorted(path.name for path in folder.iterdir()) == ["0.png", "1.png"]
+    with Image.open(folder / "0.png") as image:
+        assert image.format == "PNG"
 
 
 def test_output_run_ids_write_distinct_files(

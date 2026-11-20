@@ -69,25 +69,74 @@ def _job_folder(upai_job: str) -> tuple[Path, str, str]:
     return folder, name, prefix
 
 
-def _write_images(images: Any, folder: Path, image_format: str, prefix: str) -> list[Path]:
+def _mask_planes(mask: Any) -> np.ndarray:
+    """Normalize a ComfyUI mask to a batch of 2D planes."""
+    data = _to_numpy(mask)
+    if data.ndim == 2:
+        data = data[None, ...]
+    if data.ndim == 4:
+        data = data[..., 0]
+
+    return data
+
+
+def _alpha_image(plane: np.ndarray) -> Image.Image:
+    pixels = np.clip(plane * 255.0, 0, 255).astype(np.uint8)
+
+    return Image.fromarray(pixels, mode="L")
+
+
+def _write_images(
+    images: Any, folder: Path, image_format: str, prefix: str, mask: Any = None
+) -> list[Path]:
     data = _to_numpy(images)
     if data.ndim == 3:
         data = data[None, ...]
 
-    extension, pil_format = IMAGE_FORMATS.get(
-        (image_format or "").strip().lower(), IMAGE_FORMATS["png"]
-    )
+    planes = _mask_planes(mask) if mask is not None else None
+    if planes is not None and planes.shape[0] == 1 and len(data) > 1:
+        planes = np.repeat(planes, len(data), axis=0)
+    if planes is not None and len(planes) < len(data):
+        raise ValueError("mask batch is smaller than the image batch")
+
+    if planes is not None:
+        extension, pil_format = IMAGE_FORMATS["png"]
+    else:
+        extension, pil_format = IMAGE_FORMATS.get(
+            (image_format or "").strip().lower(), IMAGE_FORMATS["png"]
+        )
     files: list[Path] = []
     for index, frame in enumerate(data):
         pixels = np.clip(frame * 255.0, 0, 255).astype(np.uint8)
         image = Image.fromarray(pixels)
-        if pil_format == "JPEG":
+        if planes is not None:
+            image = image.convert("RGBA")
+            alpha = _alpha_image(planes[index])
+            if alpha.size != image.size:
+                alpha = alpha.resize(image.size, Image.Resampling.BILINEAR)
+            image.putalpha(alpha)
+        elif pil_format == "JPEG":
             image = image.convert("RGB")
 
         path = folder / f"{prefix}{index}.{extension}"
         temp = _temp_path(path)
         try:
             image.save(temp, format=pil_format)
+            replace_file(temp, path)
+        finally:
+            temp.unlink(missing_ok=True)
+        files.append(path)
+
+    return files
+
+
+def _write_masks(mask: Any, folder: Path, prefix: str) -> list[Path]:
+    files: list[Path] = []
+    for index, plane in enumerate(_mask_planes(mask)):
+        path = folder / f"{prefix}mask-{index}.png"
+        temp = _temp_path(path)
+        try:
+            _alpha_image(plane).save(temp, format="PNG")
             replace_file(temp, path)
         finally:
             temp.unlink(missing_ok=True)
@@ -208,6 +257,8 @@ class UPaiOutput(io.ComfyNode):
                 io.MultiType.Input("images", [io.Image, io.Video], optional=True),
                 io.Video.Input("video", optional=True),
                 io.Audio.Input("audio", optional=True),
+                io.Mask.Input("mask", optional=True),
+                io.Boolean.Input("mask_output", default=False),
                 io.Float.Input("fps", default=DEFAULT_FPS, min=0.01, max=240.0, optional=True),
                 io.Combo.Input(
                     "format",
@@ -236,11 +287,14 @@ class UPaiOutput(io.ComfyNode):
         video: Any = None,
         audio: Any = None,
         fps: float | None = None,
+        mask: Any = None,
+        mask_output: bool = False,
     ) -> io.NodeOutput:
         folder, job_name, prefix = _job_folder(upai_job)
         kind = model.get("kind") if isinstance(model, dict) else None
         files: list[Path] = []
         video_path: Path | None = None
+        wrote_images = False
 
         if kind == "video":
             if video is not None:
@@ -255,7 +309,8 @@ class UPaiOutput(io.ComfyNode):
                 raise ValueError("UPAI Output needs images, video or audio")
         elif kind == "image":
             if images is not None:
-                files = _write_images(images, folder, format, prefix)
+                files = _write_images(images, folder, format, prefix, mask)
+                wrote_images = True
             elif audio is not None:
                 files = _write_audio(audio, folder, prefix)
             else:
@@ -265,7 +320,8 @@ class UPaiOutput(io.ComfyNode):
         elif _is_video(images):
             video_path = _write_video(images, None, None, fps, folder, crf, prefix)
         elif images is not None:
-            files = _write_images(images, folder, format, prefix)
+            files = _write_images(images, folder, format, prefix, mask)
+            wrote_images = True
         elif audio is not None:
             files = _write_audio(audio, folder, prefix)
         else:
@@ -274,8 +330,14 @@ class UPaiOutput(io.ComfyNode):
         if video_path is not None:
             files = [video_path]
 
+        mask_files: list[Path] = []
+        if mask_output and mask is not None and wrote_images:
+            mask_files = _write_masks(mask, folder, prefix)
+
         if job_name != "editor" and upai_job.strip():
             register_output(upai_job.strip(), [str(path) for path in files])
+            if mask_files:
+                register_output(upai_job.strip(), [str(path) for path in mask_files], role="mask")
 
         preview_ui = _preview(images, video_path, audio, job_name) if preview else None
         return io.NodeOutput(ui=preview_ui)
