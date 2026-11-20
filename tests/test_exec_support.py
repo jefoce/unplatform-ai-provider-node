@@ -17,6 +17,7 @@ from upai_provider.protocol import (
     ImageJobRequest,
     InputReference,
     Job,
+    JobOutput,
     JobProgress,
     JobStatus,
     ModelBinding,
@@ -82,6 +83,7 @@ class FakeStore:
         *,
         error: str | None = None,
         urls: tuple[str, ...] | None = None,
+        outputs: tuple[JobOutput, ...] | None = None,
     ) -> Job | None:
         job = self.jobs.get(job_id)
         if job is None or job.status in ("completed", "failed", "cancelled", "expired"):
@@ -105,6 +107,7 @@ class FakeStore:
             progress=progress,
             error=error,
             urls=urls,
+            outputs=job.outputs if outputs is None else outputs,
             finished_at=iso_now(lambda: 0),
             expires_at=3600,
         )

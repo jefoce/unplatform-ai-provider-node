@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .constants import REGISTER_OUTPUT_TIMEOUT
 from .jobs import JobStore
-from .protocol import FINAL_JOB_STATUSES, JOB_ID_PATTERN, parse_run_id
+from .protocol import FINAL_JOB_STATUSES, JOB_ID_PATTERN, OutputRole, parse_run_id
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ def _output_sort_key(path: str) -> tuple[tuple[int, int, str], ...]:
     return tuple((0, int(part), "") if part.isdigit() else (1, 0, part) for part in parts)
 
 
-async def _register_output(job_id: str, files: Sequence[str]) -> None:
+async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) -> None:
     if _active_store is None:
         return
 
@@ -36,18 +36,23 @@ async def _register_output(job_id: str, files: Sequence[str]) -> None:
     if job is None or job.status in FINAL_JOB_STATUSES:
         return
 
+    roles = dict(zip(job.files, job.output_roles, strict=False))
+    for name in files:
+        roles.setdefault(name, role)
+
     merged = tuple(sorted(dict.fromkeys((*job.files, *files)), key=_output_sort_key))
-    await _active_store.update(job_id, files=merged)
+    merged_roles = tuple(roles.get(name, "primary") for name in merged)
+    await _active_store.update(job_id, files=merged, output_roles=merged_roles)
 
 
-def register_output(job_id: str, files: Sequence[str]) -> None:
+def register_output(job_id: str, files: Sequence[str], *, role: OutputRole = "primary") -> None:
     """Record output files for a job run from the ComfyUI worker thread."""
     parsed = parse_run_id(job_id)
     base_id = parsed[0] if parsed is not None else job_id
     if not JOB_ID_PATTERN.match(base_id) or _active_loop is None or _active_store is None:
         return
 
-    future = asyncio.run_coroutine_threadsafe(_register_output(base_id, files), _active_loop)
+    future = asyncio.run_coroutine_threadsafe(_register_output(base_id, files, role), _active_loop)
     try:
         future.result(timeout=REGISTER_OUTPUT_TIMEOUT)
     except Exception as exc:

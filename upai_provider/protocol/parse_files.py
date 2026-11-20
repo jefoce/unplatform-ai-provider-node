@@ -20,8 +20,53 @@ from .parse_common import (
     _required_timestamp,
     _string_tuple,
 )
-from .shapes import Job, ModelKind, RawConfig
+from .shapes import OUTPUT_ROLES, Job, JobOutput, ModelKind, OutputRole, RawConfig
 from .status import is_job_status
+
+
+def _parse_output(value: object, field: str) -> JobOutput:
+    obj = _object(value, field)
+    index = _optional_int(obj, "index", minimum=1)
+    if index is None:
+        _raise(f"{field}.index", f"{field}.index is required")
+
+    role = obj.get("role")
+    if role not in OUTPUT_ROLES:
+        _raise(f"{field}.role", "role must be primary or mask")
+
+    return JobOutput(
+        index=index,
+        url=_required_str(obj, "url"),
+        media_type=_required_str(obj, "media_type"),
+        role=cast(OutputRole, role),
+    )
+
+
+def _parse_outputs(value: object) -> tuple[JobOutput, ...]:
+    if value is None:
+        return ()
+
+    if not isinstance(value, (list, tuple)):
+        _raise("outputs", "outputs must be a list")
+
+    return tuple(_parse_output(item, f"outputs[{index}]") for index, item in enumerate(value))
+
+
+def _parse_output_roles(value: object) -> tuple[OutputRole, ...]:
+    if value is None:
+        return ()
+
+    if not isinstance(value, (list, tuple)):
+        _raise("output_roles", "output_roles must be a list")
+
+    roles: list[OutputRole] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, str) or item not in OUTPUT_ROLES:
+            _raise(f"output_roles[{index}]", "role must be primary or mask")
+
+        roles.append(cast(OutputRole, item))
+
+    return tuple(roles)
 
 
 def parse_job(raw: object) -> Job:
@@ -55,6 +100,8 @@ def parse_job(raw: object) -> Job:
         finished_at=_optional_timestamp(obj, "finished_at"),
         expires_at=_optional_int(obj, "expires_at"),
         files=_string_tuple(obj.get("files"), "files") or (),
+        outputs=_parse_outputs(obj.get("outputs")),
+        output_roles=_parse_output_roles(obj.get("output_roles")),
         base_url=_optional_str(obj, "base_url") or "",
         sequence=_optional_int(obj, "sequence", minimum=0) or 0,
     )

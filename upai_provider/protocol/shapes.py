@@ -4,7 +4,12 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .capabilities import Capabilities
-from .constants import MAX_RUNNING_DEFAULT, MIN_FREE_DISK_BYTES, RESULTS_QUOTA_BYTES
+from .constants import (
+    MAX_RUNNING_DEFAULT,
+    MIN_FREE_DISK_BYTES,
+    RESULTS_QUOTA_BYTES,
+    media_type_for,
+)
 from .status import JobStatus
 
 MAX_PENDING_DEFAULT = 8
@@ -12,9 +17,11 @@ RESULT_TTL_HOURS_DEFAULT = 24.0
 SYNC_TIMEOUT_SEC_DEFAULT = 600.0
 
 MODEL_ROLES = ("generate", "upscale", "remove_background", "segment")
+OUTPUT_ROLES = ("primary", "mask")
 ModelKind = Literal["video", "image"]
 ModelRole = Literal["generate", "upscale", "remove_background", "segment"]
 ModelStatus = Literal["ready", "stale", "invalid"]
+OutputRole = Literal["primary", "mask"]
 ReferenceKind = Literal["image", "video", "audio"]
 FrameType = Literal["first_frame", "last_frame"]
 
@@ -58,6 +65,38 @@ class JobProgress:
 
 
 @dataclass(frozen=True)
+class JobOutput:
+    index: int
+    url: str
+    media_type: str
+    role: OutputRole = "primary"
+
+
+def build_outputs(
+    urls: tuple[str, ...],
+    *,
+    kind: ModelKind,
+    files: tuple[str, ...] = (),
+    roles: tuple[OutputRole, ...] = (),
+) -> tuple[JobOutput, ...]:
+    """Build output entries from result URLs and the registered files."""
+    outputs: list[JobOutput] = []
+    for position, url in enumerate(urls):
+        name = files[position] if position < len(files) else ""
+        role = roles[position] if position < len(roles) else "primary"
+        outputs.append(
+            JobOutput(
+                index=position + 1,
+                url=url,
+                media_type=media_type_for(name, kind),
+                role=role,
+            )
+        )
+
+    return tuple(outputs)
+
+
+@dataclass(frozen=True)
 class Job:
     id: str
     kind: ModelKind
@@ -73,6 +112,8 @@ class Job:
     finished_at: str | None
     expires_at: int | None
     files: tuple[str, ...] = ()
+    outputs: tuple[JobOutput, ...] = ()
+    output_roles: tuple[OutputRole, ...] = ()
     base_url: str = ""
     sequence: int = 0
 

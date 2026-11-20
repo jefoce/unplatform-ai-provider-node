@@ -1,7 +1,7 @@
 """Tracker job progress and finalization."""
 
 from .content_urls import content_urls
-from .protocol import FINAL_JOB_STATUSES, Job, JobProgress
+from .protocol import FINAL_JOB_STATUSES, Job, JobOutput, JobProgress, build_outputs
 from .textutil import one_line
 from .timeutil import iso_now
 from .tracker_state import _Tracked, _TrackerBase
@@ -66,10 +66,12 @@ class TrackerMessages(_TrackerBase):
             self.untrack(tracked.prompt_id)
             return
 
+        urls = self._content_urls(job, tracked.job_id)
         await self._store.finalize(
             tracked.job_id,
             "completed",
-            urls=self._content_urls(job, tracked.job_id),
+            urls=urls,
+            outputs=self._job_outputs(job, urls),
         )
         self.untrack(tracked.prompt_id)
 
@@ -82,6 +84,9 @@ class TrackerMessages(_TrackerBase):
             kind=job.kind,
             count=count,
         )
+
+    def _job_outputs(self, job: Job, urls: tuple[str, ...]) -> tuple[JobOutput, ...]:
+        return build_outputs(urls, kind=job.kind, files=job.files, roles=job.output_roles)
 
     async def _cancel_siblings(self, tracked: _Tracked) -> None:
         for item in self._job_entries(tracked.job_id):

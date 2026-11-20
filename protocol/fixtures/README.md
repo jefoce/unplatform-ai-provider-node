@@ -12,6 +12,7 @@ Example documents for `upai/1`. Every file is valid JSON and validates against t
 | `job-pending.json` | `../schema/job.schema.json` |
 | `job-in_progress.json` | `../schema/job.schema.json` |
 | `job-completed.json` | `../schema/job.schema.json` |
+| `job-image-outputs-mask.json` | `../schema/job.schema.json` |
 | `job-failed.json` | `../schema/job.schema.json` |
 | `job-cancelled.json` | `../schema/job.schema.json` |
 | `job-expired.json` | `../schema/job.schema.json` |

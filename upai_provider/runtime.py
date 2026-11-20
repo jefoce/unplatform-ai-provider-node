@@ -17,7 +17,14 @@ from .jobs import JobStore
 from .materialize_cleanup import cleanup_job_files, orphan_job_ids
 from .mock import MockTimings, image_models, mock_state, video_models
 from .mock_assets import MockAssets, ensure_mock_assets
-from .protocol import FINAL_JOB_STATUSES, Job, JobProgress, Model, ProtocolError
+from .protocol import (
+    FINAL_JOB_STATUSES,
+    Job,
+    JobProgress,
+    Model,
+    ProtocolError,
+    build_outputs,
+)
 from .protocol.shapes import ModelKind
 from .scheduler import Scheduler
 from .textutil import one_line
@@ -249,10 +256,12 @@ class Runtime:
                             queue_position=None,
                         ),
                     )
+                    urls = self._content_urls(job, count)
                     await self.store.finalize(
                         job.id,
                         "completed",
-                        urls=self._content_urls(job, count),
+                        urls=urls,
+                        outputs=build_outputs(urls, kind=job.kind),
                     )
                     return
 

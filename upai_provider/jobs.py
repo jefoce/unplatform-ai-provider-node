@@ -12,6 +12,7 @@ from .protocol import (
     FINAL_JOB_STATUSES,
     JOB_ID_PATTERN,
     Job,
+    JobOutput,
     JobProgress,
     JobStatus,
     is_job_status,
@@ -30,6 +31,7 @@ _MUTABLE_FIELDS = frozenset(
         "finished_at",
         "expires_at",
         "files",
+        "output_roles",
     }
 )
 
@@ -200,6 +202,7 @@ class JobStore(JobStoreSweep):
         *,
         error: str | None,
         urls: tuple[str, ...] | None,
+        outputs: tuple[JobOutput, ...] | None = None,
     ) -> Job:
         now = self._clock()
         progress = job.progress
@@ -220,6 +223,7 @@ class JobStore(JobStoreSweep):
             progress=progress,
             error=error,
             urls=urls,
+            outputs=job.outputs if outputs is None else outputs,
             finished_at=iso_now(lambda: now),
             expires_at=int(now + self._ttl_seconds),
         )
@@ -231,6 +235,7 @@ class JobStore(JobStoreSweep):
         *,
         error: str | None = None,
         urls: tuple[str, ...] | None = None,
+        outputs: tuple[JobOutput, ...] | None = None,
     ) -> Job | None:
         """Move a job to a final state and set its expiry."""
         if not self._valid_id(job_id):
@@ -244,7 +249,7 @@ class JobStore(JobStoreSweep):
             if job.status in FINAL_JOB_STATUSES:
                 return job
 
-            updated = self._finalize(job, status, error=error, urls=urls)
+            updated = self._finalize(job, status, error=error, urls=urls, outputs=outputs)
             self._jobs[job_id] = updated
             version, snapshot = self._next_snapshot_locked()
 

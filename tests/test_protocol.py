@@ -24,6 +24,7 @@ from upai_provider.protocol import (
     ProtocolError,
     RefBinding,
     WorkflowRef,
+    build_outputs,
     format_run_id,
     job_to_wire,
     models_to_wire,
@@ -255,6 +256,37 @@ async def test_job_request_is_not_persisted(tmp_path: Path, clock: FakeClock) ->
     assert not hasattr(stored, "request")
     records = json.loads((tmp_path / "jobs.json").read_text(encoding="utf-8"))
     assert "request" not in records["jobs"][0]
+
+
+def test_parse_job_outputs_fixture() -> None:
+    job = parse_job(load_fixture("job-image-outputs-mask.json"))
+
+    assert [(output.index, output.media_type, output.role) for output in job.outputs] == [
+        (1, "image/png", "primary"),
+        (2, "image/png", "mask"),
+    ]
+    outputs = cast(list[dict[str, object]], job_to_wire(job)["outputs"])
+    assert outputs[1]["role"] == "mask"
+
+
+def test_completed_job_wire_outputs_primary() -> None:
+    job = parse_job(load_fixture("job-completed.json"))
+    urls = ("http://example.test/out.mp4",)
+    job = replace(
+        job,
+        urls=urls,
+        outputs=build_outputs(urls, kind=job.kind, files=("out.mp4",)),
+    )
+
+    assert job_to_wire(job)["outputs"] == [
+        {"index": 1, "url": urls[0], "media_type": "video/mp4", "role": "primary"}
+    ]
+
+
+def test_job_wire_omits_empty_outputs() -> None:
+    job = parse_job(load_fixture("job-completed.json"))
+
+    assert "outputs" not in job_to_wire(job)
 
 
 def test_format_and_parse_run_id() -> None:

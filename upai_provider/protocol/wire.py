@@ -7,6 +7,7 @@ from .shapes import (
     CreateJobResponse,
     Health,
     Job,
+    JobOutput,
     JobProgress,
     Model,
     SyncImageResponse,
@@ -158,9 +159,18 @@ def models_to_wire(models: tuple[Model, ...]) -> dict[str, object]:
     return {"data": [_model_to_wire(model) for model in models]}
 
 
+def _output_to_wire(output: JobOutput) -> dict[str, object]:
+    return {
+        "index": output.index,
+        "url": output.url,
+        "media_type": output.media_type,
+        "role": output.role,
+    }
+
+
 def job_to_wire(job: Job) -> dict[str, object]:
     """Serialize a job. Internal file paths stay out of the wire."""
-    return {
+    data: dict[str, object] = {
         "id": job.id,
         "kind": job.kind,
         "model": job.model,
@@ -168,13 +178,21 @@ def job_to_wire(job: Job) -> dict[str, object]:
         "progress": _progress_to_wire(job.progress),
         "seed": job.seed,
         "urls": list(job.urls) if job.urls is not None else None,
-        "error": job.error,
-        "usage": {"cost": job.usage_cost},
-        "created_at": job.created_at,
-        "started_at": job.started_at,
-        "finished_at": job.finished_at,
-        "expires_at": job.expires_at,
     }
+    if job.outputs:
+        data["outputs"] = [_output_to_wire(output) for output in job.outputs]
+
+    data.update(
+        {
+            "error": job.error,
+            "usage": {"cost": job.usage_cost},
+            "created_at": job.created_at,
+            "started_at": job.started_at,
+            "finished_at": job.finished_at,
+            "expires_at": job.expires_at,
+        }
+    )
+    return data
 
 
 def create_job_to_wire(response: CreateJobResponse) -> dict[str, object]:

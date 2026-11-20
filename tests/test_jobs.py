@@ -77,6 +77,7 @@ async def test_register_output_from_thread_merges_files(tmp_path: Path, clock: F
     stored = await store.get(job.id)
     assert stored is not None
     assert stored.files == ("a.mp4", "b.mp4")
+    assert stored.output_roles == ("primary", "primary")
 
 
 async def test_register_output_orders_run_then_batch(tmp_path: Path, clock: FakeClock) -> None:
@@ -166,6 +167,27 @@ async def test_boot_repair(tmp_path: Path, clock: FakeClock) -> None:
     expired = await store.get(done.id)
     assert expired is not None
     assert expired.status == "expired"
+
+
+async def test_old_job_file_without_outputs_loads(tmp_path: Path, clock: FakeClock) -> None:
+    job = _job(
+        _uuid(1),
+        status="completed",
+        urls=("http://example.test/out",),
+        expires_at=int(clock.now) + 3600,
+    )
+    record = asdict(job)
+    record.pop("outputs")
+    record.pop("output_roles")
+    path = tmp_path / "jobs.json"
+    path.write_text(json.dumps({"jobs": [record]}), encoding="utf-8")
+
+    store = _store(tmp_path, clock)
+    await store.load()
+
+    loaded = await store.get(job.id)
+    assert loaded is not None
+    assert loaded.outputs == ()
 
 
 async def test_invalid_jobs_file_is_ignored(tmp_path: Path, clock: FakeClock) -> None:

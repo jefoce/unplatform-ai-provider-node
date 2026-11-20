@@ -1,5 +1,7 @@
 """Protocol bounds shared by shapes, parsers and config. Stdlib only."""
 
+from pathlib import Path
+
 REFERENCE_LABEL_MAX_CHARS = 64
 
 # Wire feature strings, appended only once the matching route or field exists.
@@ -9,3 +11,27 @@ MAX_RUNNING_MIN = 1
 MAX_RUNNING_MAX = 8
 MIN_FREE_DISK_BYTES = 5 * 1024**3
 RESULTS_QUOTA_BYTES = 20 * 1024**3
+
+OUTPUT_MEDIA_TYPES: dict[str, str] = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "webp": "image/webp",
+    "gif": "image/gif",
+    "mp4": "video/mp4",
+    "webm": "video/webm",
+}
+DEFAULT_MEDIA_TYPES: dict[str, str] = {
+    "image": "image/png",
+    "video": "video/mp4",
+}
+
+
+def media_type_for(name: str, kind: str) -> str:
+    """Return a media type from the file suffix, or the kind default."""
+    suffix = Path(name).suffix.lower().lstrip(".")
+    media_type = OUTPUT_MEDIA_TYPES.get(suffix)
+    if media_type is not None:
+        return media_type
+
+    return DEFAULT_MEDIA_TYPES.get(kind, "application/octet-stream")

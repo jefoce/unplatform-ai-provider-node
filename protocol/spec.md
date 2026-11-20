@@ -436,6 +436,7 @@ A successful creation returns `202`:
 | `progress` | object or null | Progress estimate. |
 | `seed` | integer or null | Seed used for the job. |
 | `urls` | array of string or null | Absolute result URLs. |
+| `outputs` | array of object or absent | Result entries with index, URL, media type and role. Omitted when there are no results. |
 | `error` | string or null | One-line failure reason. |
 | `usage.cost` | number | Cost in US dollars. Local models use `0`. |
 | `created_at` | string | ISO 8601 creation time. |
@@ -466,6 +467,8 @@ Status values:
 | `waiting_on` | string or null | Why the job waits: `pack_queue`, `comfyui_busy` or null. |
 
 `urls` is null until the server registers result files. `completed` jobs carry an array of absolute URLs. An `expired` job keeps URLs it had at expiry, but the content may no longer be available. `error` is one line, capped by the server, and null unless the job failed.
+
+`outputs` mirrors `urls` in order, with a 1-based `index` that counts entries from the start. Each entry carries the result `url`, its `media_type` and its `role`. `role` is `primary` for the main result and `mask` for a companion mask. A job with no results omits `outputs`.
 
 ### Queue and limits
 

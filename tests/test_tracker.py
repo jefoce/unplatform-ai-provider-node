@@ -18,6 +18,7 @@ from test_exec_support import (
 )
 
 from upai_provider.constants import ERROR_TEXT_MAX_CHARS
+from upai_provider.protocol import JobOutput
 from upai_provider.tracker import Tracker, websocket_url
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / "workflows"
@@ -115,9 +116,14 @@ async def test_execution_success_completes_job_and_excludes_cached_nodes() -> No
     done = await store.get(JOB_ID)
     assert done is not None
     assert done.status == "completed"
-    assert done.urls == (
+    urls = (
         f"http://client.local:8188/upai/api/v1/images/jobs/{JOB_ID}/content?index=0",
         f"http://client.local:8188/upai/api/v1/images/jobs/{JOB_ID}/content?index=1",
+    )
+    assert done.urls == urls
+    assert done.outputs == (
+        JobOutput(1, urls[0], "image/png", "primary"),
+        JobOutput(2, urls[1], "image/png", "primary"),
     )
 
 

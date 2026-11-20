@@ -39,6 +39,7 @@ from upai_provider.protocol import (
     FrameImage,
     InputReference,
     Job,
+    JobOutput,
     JobStatus,
     RefBinding,
     format_run_id,
@@ -95,6 +96,7 @@ class RaisingFinalizeStore(FakeStore):
         *,
         error: str | None = None,
         urls: tuple[str, ...] | None = None,
+        outputs: tuple[JobOutput, ...] | None = None,
     ) -> Job | None:
         raise RuntimeError("finalize down")
 
