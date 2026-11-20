@@ -46,6 +46,26 @@
             "image"
           ]
         },
+        "role": {
+          "enum": [
+            "generate",
+            "upscale",
+            "remove_background",
+            "segment"
+          ]
+        },
+        "input_kind": {
+          "enum": [
+            "video",
+            "image"
+          ]
+        },
+        "output_kind": {
+          "enum": [
+            "video",
+            "image"
+          ]
+        },
         "status": {
           "enum": [
             "ready",

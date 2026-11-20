@@ -8,9 +8,9 @@ from typing import cast
 from .constants import NODE_UPAI_MODEL, NODE_UPAI_OUTPUT
 from .export_capabilities import derive_capabilities
 from .export_types import ExportBuild, NodeMap
-from .protocol import Export, ExportModel, ModelBinding
+from .protocol import MODEL_ROLES, Export, ExportModel, ModelBinding
 from .protocol.ids import MODEL_ID_PATTERN
-from .protocol.shapes import ModelKind
+from .protocol.shapes import ModelKind, ModelRole
 
 
 def slugify(text: str) -> str:
@@ -134,6 +134,10 @@ def _kind(value: str) -> ModelKind | None:
     return cast(ModelKind, value) if value in ("video", "image") else None
 
 
+def _role(value: str) -> ModelRole | None:
+    return cast(ModelRole, value) if value in MODEL_ROLES else None
+
+
 def derive_export(
     *,
     source: str,
@@ -184,6 +188,8 @@ def derive_export(
         description = _text(inputs, "description")
         raw_kind = _text(inputs, "kind")
         kind = _kind(raw_kind) or "video"
+        raw_role = _text(inputs, "role") or "generate"
+        role = _role(raw_role) or "generate"
         price = _float(inputs, "price_per_run_usd")
 
         if raw_id:
@@ -199,6 +205,9 @@ def derive_export(
 
         if _kind(raw_kind) is None:
             issues.append(f"model {model_id} has an unknown kind")
+
+        if _role(raw_role) is None:
+            issues.append(f"model {model_id} has an unknown role {raw_role!r}")
 
         outputs = sorted(outputs_by_model.get(model_node, ()))
         if not outputs:
@@ -238,6 +247,7 @@ def derive_export(
             bindings=bindings,
             capabilities=result.capabilities,
             price_per_run_usd=price,
+            role=role,
         )
 
         if model_id in seen_models:

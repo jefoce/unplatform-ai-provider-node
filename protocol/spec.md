@@ -178,6 +178,7 @@ Clients ignore feature names they do not know, so new names stay compatible with
       "name": "Wan 2.2 I2V (local)",
       "description": "",
       "kind": "video",
+      "role": "generate",
       "status": "ready",
       "status_reason": null,
       "updated_at": "2026-11-05T12:00:00Z",
@@ -197,6 +198,9 @@ Model fields:
 | `name` | string | Display name. |
 | `description` | string | May be empty. |
 | `kind` | `video` or `image` | Model kind. |
+| `role` | `generate`, `upscale`, `remove_background` or `segment` | Optional. Defaults to `generate`. |
+| `input_kind` | `video` or `image` | Optional. Kind of the primary input. Defaults to the model `kind` when absent. |
+| `output_kind` | `video` or `image` | Optional. Kind of the produced media. Defaults to the model `kind` when absent. |
 | `status` | `ready`, `stale` or `invalid` | Usability. |
 | `status_reason` | string or null | One user-facing line for `stale` and `invalid`. |
 | `updated_at` | string | ISO 8601 timestamp of the last export. |
@@ -209,6 +213,10 @@ Model fields:
 - `ready`: the model runs the current exported workflow.
 - `stale`: the source workflow is newer than the export. The model still runs the exported snapshot.
 - `invalid`: the model cannot run. The reason is in `status_reason`.
+
+### Tools list
+
+`GET /api/v1/tools/models` returns the same envelope with every enabled model, whatever its role. The closed role list is `generate`, `upscale`, `remove_background` and `segment`. The video and image model lists include only role `generate`.
 
 Capabilities common to every model:
 

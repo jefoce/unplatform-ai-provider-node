@@ -33,7 +33,7 @@ async def test_health(client: TestClient, runtime: Runtime) -> None:
     assert body["max_inline_bytes"] == (body["max_upload_bytes"] - INLINE_JSON_MARGIN) * 3 // 4
     assert body["disk_free_bytes"] > 0
     assert body["result_delete"] is True
-    assert "features" not in body
+    assert body["features"] == ["tools.v1"]
 
 
 async def test_health_reports_features(
@@ -112,6 +112,19 @@ async def test_models(client: TestClient, path: str, expected: list[str]) -> Non
     body = await json_body(response)
     assert_schema(body, "models")
     assert [model["id"] for model in body["data"]] == expected
+
+
+async def test_tools_models(client: TestClient) -> None:
+    response = await client.get("/upai/api/v1/tools/models")
+    assert response.status == 200
+    body = await json_body(response)
+    assert_schema(body, "models")
+    assert [model["id"] for model in body["data"]] == [
+        "wan22-i2v",
+        "wan22-t2v",
+        "sdxl-image",
+    ]
+    assert {model["role"] for model in body["data"]} == {"generate"}
 
 
 async def test_catalog_runs_off_event_loop(

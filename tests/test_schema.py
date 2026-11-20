@@ -25,6 +25,7 @@ _FIXTURE_SCHEMAS = {
     "models-video.json": "models",
     "models-image.json": "models",
     "models-invalid.json": "models",
+    "tools-models.json": "models",
     "job-pending.json": "job",
     "job-in_progress.json": "job",
     "job-completed.json": "job",

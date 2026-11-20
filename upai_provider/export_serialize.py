@@ -20,8 +20,8 @@ from .export_fields import (
     _str,
 )
 from .export_types import LoadedExport
-from .protocol import Export, ExportModel, ModelBinding, RefBinding
-from .protocol.shapes import ModelKind
+from .protocol import MODEL_ROLES, Export, ExportModel, ModelBinding, RefBinding
+from .protocol.shapes import ModelKind, ModelRole
 
 logger = logging.getLogger(__name__)
 
@@ -99,6 +99,9 @@ def export_to_data(
                 "name": model.name,
                 "description": model.description,
                 "kind": model.kind,
+                "role": model.role,
+                "input_kind": model.input_kind,
+                "output_kind": model.output_kind,
                 "enabled": model.enabled,
                 "price_per_run_usd": model.price_per_run_usd,
                 "output_node": model.output_node,
@@ -127,6 +130,10 @@ def _model_from_data(value: object) -> tuple[ExportModel, str | None]:
     if kind not in ("video", "image"):
         raise ValueError("model.kind must be video or image")
 
+    role = _optional_str(obj, "role") or "generate"
+    if role not in MODEL_ROLES:
+        raise ValueError("model.role must be generate, upscale, remove_background or segment")
+
     model = ExportModel(
         model_id=_str(obj, "model_id"),
         name=_str(obj, "name"),
@@ -139,8 +146,22 @@ def _model_from_data(value: object) -> tuple[ExportModel, str | None]:
         output_node=_str(obj, "output_node"),
         bindings=_binding_from_data(obj.get("bindings")),
         capabilities=capabilities_from_data(obj.get("capabilities")),
+        role=cast(ModelRole, role),
+        input_kind=_optional_kind(obj, "input_kind"),
+        output_kind=_optional_kind(obj, "output_kind"),
     )
     return model, _optional_str(obj, "invalid_reason")
+
+
+def _optional_kind(obj: Mapping[str, object], name: str) -> ModelKind | None:
+    value = _optional_str(obj, name)
+    if value is None:
+        return None
+
+    if value not in ("video", "image"):
+        raise ValueError(f"model.{name} must be video or image")
+
+    return cast(ModelKind, value)
 
 
 def export_from_data(raw: object) -> LoadedExport:

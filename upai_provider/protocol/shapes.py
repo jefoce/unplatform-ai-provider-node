@@ -11,7 +11,9 @@ MAX_PENDING_DEFAULT = 8
 RESULT_TTL_HOURS_DEFAULT = 24.0
 SYNC_TIMEOUT_SEC_DEFAULT = 600.0
 
+MODEL_ROLES = ("generate", "upscale", "remove_background", "segment")
 ModelKind = Literal["video", "image"]
+ModelRole = Literal["generate", "upscale", "remove_background", "segment"]
 ModelStatus = Literal["ready", "stale", "invalid"]
 ReferenceKind = Literal["image", "video", "audio"]
 FrameType = Literal["first_frame", "last_frame"]
@@ -40,6 +42,9 @@ class Model:
     pricing: Pricing
     capabilities: Capabilities
     workflow: WorkflowRef | None = None
+    role: ModelRole = "generate"
+    input_kind: ModelKind | None = None
+    output_kind: ModelKind | None = None
 
 
 @dataclass(frozen=True)

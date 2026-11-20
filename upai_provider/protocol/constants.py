@@ -3,7 +3,7 @@
 REFERENCE_LABEL_MAX_CHARS = 64
 
 # Wire feature strings, appended only once the matching route or field exists.
-FEATURES: tuple[str, ...] = ()
+FEATURES: tuple[str, ...] = ("tools.v1",)
 MAX_RUNNING_DEFAULT = 1
 MAX_RUNNING_MIN = 1
 MAX_RUNNING_MAX = 8

@@ -27,6 +27,8 @@ def test_model_schema_uses_contract_id_and_types() -> None:
 
     ids = [item.id for item in schema.inputs]
     assert ids.index("prompt_reference_label") == ids.index("price_per_run_usd") + 1
+    role = next(item for item in schema.inputs if item.id == "role")
+    assert role.kwargs["default"] == "generate"
 
 
 def test_model_execute_returns_the_spec() -> None:
@@ -47,6 +49,7 @@ def test_model_execute_returns_the_spec() -> None:
             "name": "Wan",
             "description": "local",
             "kind": "video",
+            "role": "generate",
             "enabled": True,
             "price_per_run_usd": 0.25,
             "prompt_reference_label": "<{kind}_{n}>",

@@ -95,6 +95,7 @@ def _model_to_wire(model: Model) -> dict[str, object]:
         "name": model.name,
         "description": model.description,
         "kind": model.kind,
+        "role": model.role,
         "status": model.status,
         "status_reason": model.status_reason,
         "updated_at": model.updated_at,
@@ -103,6 +104,12 @@ def _model_to_wire(model: Model) -> dict[str, object]:
     }
     if model.workflow is not None:
         data["workflow"] = {"id": model.workflow.id, "name": model.workflow.name}
+
+    if model.input_kind is not None:
+        data["input_kind"] = model.input_kind
+
+    if model.output_kind is not None:
+        data["output_kind"] = model.output_kind
 
     return data
 

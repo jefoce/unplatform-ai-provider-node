@@ -203,6 +203,16 @@ class Runtime:
 
         return ()
 
+    def tools(self) -> tuple[Model, ...]:
+        """Return every served model for the tools list."""
+        if self.is_mock:
+            return video_models() + image_models()
+
+        if self.exports is not None:
+            return self.exports.tools()
+
+        return ()
+
     def _content_urls(self, job: Job, count: int) -> tuple[str, ...]:
         return content_urls(job.base_url, job_id=job.id, kind=job.kind, count=count)
 

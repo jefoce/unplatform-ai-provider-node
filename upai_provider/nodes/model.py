@@ -3,7 +3,7 @@
 from comfy_api.latest import io  # pyright: ignore[reportMissingImports]
 
 from ..constants import NODE_UPAI_MODEL
-from ..protocol import validate_reference_label
+from ..protocol import MODEL_ROLES, validate_reference_label
 from .io_types import CATEGORY, UPAI_LIMITS, UPAI_MODEL
 
 
@@ -21,6 +21,7 @@ class UPaiModel(io.ComfyNode):
                 io.String.Input("name", default=""),
                 io.String.Input("description", default="", multiline=True),
                 io.Combo.Input("kind", options=["video", "image"], default="video"),
+                io.Combo.Input("role", options=list(MODEL_ROLES), default="generate"),
                 io.Boolean.Input("enabled", default=True),
                 io.Float.Input("price_per_run_usd", default=0.0, min=0.0, max=1000.0, step=0.001),
                 io.String.Input(
@@ -97,6 +98,7 @@ class UPaiModel(io.ComfyNode):
         kind: str,
         enabled: bool,
         price_per_run_usd: float,
+        role: str = "generate",
         prompt_reference_label: str = "",
         prompt_reference_label_image: str = "",
         prompt_reference_label_video: str = "",
@@ -108,6 +110,7 @@ class UPaiModel(io.ComfyNode):
             "name": (name or "").strip(),
             "description": description or "",
             "kind": kind,
+            "role": role or "generate",
             "enabled": bool(enabled),
             "price_per_run_usd": float(price_per_run_usd),
             "prompt_reference_label": (prompt_reference_label or "").strip(),

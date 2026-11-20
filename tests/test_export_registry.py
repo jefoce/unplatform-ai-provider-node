@@ -11,6 +11,7 @@ from conftest import make_client, make_runtime
 from helpers import assert_error, json_body
 from test_export_support import (
     copy_prompt,
+    image_prompt,
     node,
     two_model_prompt,
     video_prompt,
@@ -466,6 +467,15 @@ def test_registry_skips_disabled_models(tmp_path: Path) -> None:
     write_build(exports / "demo.json", build)
 
     assert ExportRegistry(exports, source_root=tmp_path).catalog("video") == ()
+
+
+def test_registry_keeps_tools_out_of_the_model_list(tmp_path: Path) -> None:
+    prompt = copy_prompt(image_prompt())
+    prompt["1"]["inputs"]["role"] = "upscale"
+    registry, _ = _registry(tmp_path, prompt=prompt)
+
+    assert registry.catalog("image") == ()
+    assert [model.id for model in registry.tools()] == ["demo.sdxl"]
 
 
 def test_registry_skips_broken_export_file(tmp_path: Path) -> None:

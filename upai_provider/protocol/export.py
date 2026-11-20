@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from .capabilities import Capabilities
-from .shapes import ModelKind
+from .shapes import ModelKind, ModelRole
 
 
 @dataclass(frozen=True)
@@ -36,6 +36,9 @@ class ExportModel:
     bindings: ModelBinding
     capabilities: Capabilities
     price_per_run_usd: float = 0.0
+    role: ModelRole = "generate"
+    input_kind: ModelKind | None = None
+    output_kind: ModelKind | None = None
 
 
 @dataclass(frozen=True)

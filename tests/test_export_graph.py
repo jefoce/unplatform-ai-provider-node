@@ -457,3 +457,13 @@ def test_no_model_is_a_workflow_error() -> None:
     build = derive({"1": node("UPAIOutput")})
     assert build.export.models == ()
     assert "no UPAI Model node found" in build.workflow_errors
+
+
+def test_unknown_role_is_reported_with_its_name() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["1"]["inputs"]["role"] = "rotate"
+
+    build = derive(prompt)
+
+    assert "unknown role" in build.invalid_reasons["wan"]
+    assert "rotate" in build.invalid_reasons["wan"]

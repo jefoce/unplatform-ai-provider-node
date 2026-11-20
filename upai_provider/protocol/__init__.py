@@ -29,6 +29,7 @@ from .ids import (
 from .parse_files import parse_config_file, parse_job
 from .parse_requests import parse_image_job_request, parse_video_job_request
 from .shapes import (
+    MODEL_ROLES,
     CreateJobResponse,
     FrameImage,
     Health,
@@ -38,6 +39,7 @@ from .shapes import (
     JobProgress,
     Model,
     ModelList,
+    ModelRole,
     Pricing,
     RawConfig,
     SyncImageItem,
@@ -65,6 +67,7 @@ __all__ = [
     "JOB_ID_PATTERN",
     "JOB_STATUSES",
     "MODEL_ID_PATTERN",
+    "MODEL_ROLES",
     "REFERENCE_LABEL_KINDS",
     "REFERENCE_LABEL_MAX_CHARS",
     "RUN_ID_SEPARATOR",
@@ -88,6 +91,7 @@ __all__ = [
     "Model",
     "ModelBinding",
     "ModelList",
+    "ModelRole",
     "Pricing",
     "PromptCapability",
     "ProtocolError",

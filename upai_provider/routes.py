@@ -172,7 +172,7 @@ def route_specs(runtime: Runtime) -> list[tuple[str, str, Handler, bool]]:
     from .endpoints.export import export_workflow
     from .endpoints.images import create_image, sync_images
     from .endpoints.jobs import cancel_job, delete_job, get_job
-    from .endpoints.system import health, models
+    from .endpoints.system import health, models, tools
     from .endpoints.uploads import content as mock_content
     from .endpoints.uploads import upload, upload_head
     from .endpoints.videos import create_video
@@ -182,6 +182,7 @@ def route_specs(runtime: Runtime) -> list[tuple[str, str, Handler, bool]]:
         ("GET", "/api/v1/health", health(runtime), False),
         ("GET", "/api/v1/videos/models", models(runtime, "video"), False),
         ("GET", "/api/v1/images/models", models(runtime, "image"), False),
+        ("GET", "/api/v1/tools/models", tools(runtime), False),
         ("POST", "/api/v1/uploads", upload(runtime), False),
         ("HEAD", "/api/v1/uploads/{sha256}", upload_head(runtime), False),
         ("POST", "/api/v1/videos", create_video(runtime), False),

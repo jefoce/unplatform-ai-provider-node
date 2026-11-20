@@ -44,3 +44,11 @@ def models(runtime: Runtime, kind: Kind) -> Handler:
         return web.json_response(models_to_wire(model_list.data))
 
     return handler
+
+
+def tools(runtime: Runtime) -> Handler:
+    async def handler(request: web.Request) -> web.StreamResponse:
+        model_list = ModelList(await asyncio.to_thread(runtime.tools))
+        return web.json_response(models_to_wire(model_list.data))
+
+    return handler
