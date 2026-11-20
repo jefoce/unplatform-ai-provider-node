@@ -36,6 +36,8 @@ _FIXTURE_SCHEMAS = {
     "upload.json": "upload",
     "create-job-video.json": "create-job",
     "create-job-image.json": "create-job",
+    "request-masks.json": "create-job-request",
+    "request-masks-size-mismatch.json": "create-job-request",
     "sync-images.json": "sync-images",
     "error-invalid_request.json": "error",
     "error-unauthorized.json": "error",

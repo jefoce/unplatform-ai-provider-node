@@ -87,6 +87,9 @@ def capabilities_to_wire(capabilities: Capabilities) -> dict[str, object]:
     if capabilities.count is not None:
         data["count"] = {"max": capabilities.count.max}
 
+    if capabilities.masks is not None:
+        data["masks"] = {"max": capabilities.masks.max, "required": capabilities.masks.required}
+
     return data
 
 

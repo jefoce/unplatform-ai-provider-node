@@ -134,6 +134,12 @@ class CountCapability:
 
 
 @dataclass(frozen=True)
+class MasksCapability:
+    max: int
+    required: bool
+
+
+@dataclass(frozen=True)
 class Capabilities:
     prompt: PromptCapability
     negative_prompt: bool
@@ -151,3 +157,4 @@ class Capabilities:
     frame_rule: FrameRule | None = None
     audio_output: bool | None = None
     count: CountCapability | None = None
+    masks: MasksCapability | None = None

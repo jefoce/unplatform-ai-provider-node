@@ -66,6 +66,9 @@ async def validate_media_urls(request: VideoJobRequest | ImageJobRequest, runtim
     for reference in request.input_references:
         await _check_media_url(reference.url, "input_references", runtime)
 
+    for position, mask in enumerate(request.masks):
+        await _check_media_url(mask.url, f"masks[{position}].url", runtime)
+
 
 async def create_job(
     runtime: Runtime,

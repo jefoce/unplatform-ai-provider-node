@@ -106,7 +106,7 @@
 
 Smaller cards run with offload to system RAM, slower. RAM must hold the models.
 
-9 workflows, 19 models (12 image, 7 video). Some workflows hold several models.
+9 workflows, 19 models (12 image, 7 video). Some workflows hold several models. A required UPAI Mask needs app 0.6.0.
 
 ## Docs
 

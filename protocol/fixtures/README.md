@@ -19,6 +19,8 @@ Example documents for `upai/1`. Every file is valid JSON and validates against t
 | `upload.json` | `../schema/upload.schema.json` |
 | `create-job-video.json` | `../schema/create-job.schema.json` |
 | `create-job-image.json` | `../schema/create-job.schema.json` |
+| `request-masks.json` | `../schema/create-job-request.schema.json` |
+| `request-masks-size-mismatch.json` | `../schema/create-job-request.schema.json` |
 | `sync-images.json` | `../schema/sync-images.schema.json` |
 | `error-invalid_request.json` | `../schema/error.schema.json` |
 | `error-unauthorized.json` | `../schema/error.schema.json` |

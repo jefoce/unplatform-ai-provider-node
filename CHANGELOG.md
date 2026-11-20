@@ -8,6 +8,7 @@ In progress.
 
 - Optional `features` list in the health response, so clients can detect supported protocol features.
 - Model roles and a tools list, so clients can offer upscale, background removal and segmentation models next to generation.
+- UPAI Mask node and an optional `masks` request field, so a model can take a mask next to an image reference.
 
 ## 0.1.1 - 2026-11-11
 

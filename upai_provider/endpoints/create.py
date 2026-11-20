@@ -17,7 +17,12 @@ from ..protocol import (
 )
 from ..registry import find_model
 from ..runtime import Runtime
-from ..validation import check_image_reference_limits, check_invalid_prompt, read_json
+from ..validation import (
+    check_image_reference_limits,
+    check_invalid_prompt,
+    check_mask_files,
+    read_json,
+)
 from ..validation_image import validate_image
 from ..validation_video import validate_video
 
@@ -65,6 +70,11 @@ async def create_from_request(
         references=payload.input_references,
         frames=payload.frame_images if isinstance(payload, VideoJobRequest) else (),
         limit=model.capabilities.reference_limits.image,
+        uploads=runtime.uploads,
+    )
+    await check_mask_files(
+        masks=payload.masks,
+        references=payload.input_references,
         uploads=runtime.uploads,
     )
     job = await create_job(

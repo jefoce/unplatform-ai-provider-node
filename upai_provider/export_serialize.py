@@ -20,7 +20,7 @@ from .export_fields import (
     _str,
 )
 from .export_types import LoadedExport
-from .protocol import MODEL_ROLES, Export, ExportModel, ModelBinding, RefBinding
+from .protocol import MODEL_ROLES, Export, ExportModel, MaskBinding, ModelBinding, RefBinding
 from .protocol.shapes import ModelKind, ModelRole
 
 logger = logging.getLogger(__name__)
@@ -60,6 +60,36 @@ def _refs_from_data(value: object) -> Mapping[str, tuple[RefBinding, ...]]:
     return refs
 
 
+def _masks_to_data(masks: tuple[MaskBinding, ...]) -> list[dict[str, object]]:
+    return [
+        {
+            "node": binding.node,
+            "index": binding.index,
+            "image_index": binding.image_index,
+            "required": binding.required,
+        }
+        for binding in masks
+    ]
+
+
+def _masks_from_data(value: object) -> tuple[MaskBinding, ...]:
+    if value is None:
+        return ()
+
+    if not isinstance(value, list):
+        raise ValueError("bindings.masks must be a list")
+
+    return tuple(
+        MaskBinding(
+            _str(entry := _obj(item, "bindings.masks"), "node"),
+            _int(entry, "index"),
+            _int(entry, "image_index"),
+            _bool(entry, "required"),
+        )
+        for item in value
+    )
+
+
 def _binding_to_data(binding: ModelBinding) -> dict[str, object]:
     return {
         "workflow": binding.workflow,
@@ -69,6 +99,7 @@ def _binding_to_data(binding: ModelBinding) -> dict[str, object]:
         "start": binding.start,
         "end": binding.end,
         "refs": _refs_to_data(binding.refs),
+        "masks": _masks_to_data(binding.masks),
     }
 
 
@@ -82,6 +113,7 @@ def _binding_from_data(value: object) -> ModelBinding:
         start=_optional_str(obj, "start"),
         end=_optional_str(obj, "end"),
         refs=_refs_from_data(obj.get("refs")),
+        masks=_masks_from_data(obj.get("masks")),
     )
 
 

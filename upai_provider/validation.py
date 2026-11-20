@@ -7,17 +7,20 @@ from pathlib import Path
 from typing import Protocol
 
 from aiohttp import web
+from PIL import Image, UnidentifiedImageError
 
 from .media_sniff import detect_image_format, normalize_image_format
 from .protocol import (
     Capabilities,
     FrameImage,
     InputReference,
+    MaskRequest,
     ProtocolError,
     ReferenceCapability,
     ReferenceLimit,
     Upload,
 )
+from .protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS
 
 _SNIFF_BYTES = 16
 
@@ -231,3 +234,143 @@ async def check_image_reference_limits(
     for reference in references:
         if reference.kind == "image":
             await _check_image_reference(reference.url, limit, uploads, "input_references")
+
+
+def validate_mask_request(masks: tuple[MaskRequest, ...], capabilities: Capabilities) -> None:
+    """Check mask presence and indexes against the model capability block."""
+    block = capabilities.masks
+    if block is None:
+        if masks:
+            raise ProtocolError(
+                "invalid_request",
+                "model does not accept a mask",
+                details={"field": "masks"},
+            )
+        return
+
+    if block.required and not masks:
+        raise ProtocolError(
+            "invalid_request",
+            "This model needs a mask",
+            details={"field": "masks"},
+        )
+
+    if len(masks) > block.max:
+        raise ProtocolError(
+            "invalid_request",
+            f"masks must have at most {block.max} entries",
+            details={"field": "masks"},
+        )
+
+    seen: set[int] = set()
+    for position, mask in enumerate(masks):
+        if mask.index < 1 or mask.index > block.max:
+            raise ProtocolError(
+                "invalid_request",
+                f"mask index must be between 1 and {block.max}",
+                details={"field": f"masks[{position}].index"},
+            )
+        if mask.index in seen:
+            raise ProtocolError(
+                "invalid_request",
+                "mask indexes must be unique",
+                details={"field": f"masks[{position}].index"},
+            )
+        seen.add(mask.index)
+
+
+def _upload_image_size(url: str, uploads: _UploadLookup) -> tuple[int, int] | None:
+    if not url.startswith("upai-upload:"):
+        return None
+
+    path = uploads.path(url.removeprefix("upai-upload:"))
+    if path is None:
+        return None
+
+    try:
+        with Image.open(path) as image:
+            return image.size
+    except (OSError, UnidentifiedImageError):
+        return None
+
+
+def _check_mask_file(path: Path, field: str, bound: tuple[int, int] | None) -> None:
+    if path.stat().st_size > MASK_MAX_BYTES:
+        raise ProtocolError(
+            "invalid_request",
+            f"mask exceeds {MASK_MAX_BYTES} bytes",
+            details={"field": field},
+        )
+
+    if detect_image_format(_read_prefix(path)) != "png":
+        raise ProtocolError(
+            "invalid_request",
+            "mask must be a PNG",
+            details={"field": field},
+        )
+
+    width, height = 0, 0
+    try:
+        with Image.open(path) as image:
+            width, height = image.size
+            if image.format != "PNG":
+                raise ProtocolError(
+                    "invalid_request",
+                    "mask must be a PNG",
+                    details={"field": field},
+                )
+            if image.mode != "L":
+                raise ProtocolError(
+                    "invalid_request",
+                    "mask must be 8-bit grayscale",
+                    details={"field": field},
+                )
+    except (OSError, UnidentifiedImageError) as exc:
+        raise ProtocolError(
+            "invalid_request",
+            "mask could not be read as a PNG",
+            details={"field": field},
+        ) from exc
+
+    if width * height > MASK_MAX_PIXELS:
+        raise ProtocolError(
+            "invalid_request",
+            f"mask exceeds {MASK_MAX_PIXELS} pixels",
+            details={"field": field},
+        )
+
+    if bound is not None and (width, height) != bound:
+        raise ProtocolError(
+            "invalid_request",
+            "mask size must match the bound image",
+            details={"field": field},
+        )
+
+
+async def check_mask_files(
+    *,
+    masks: tuple[MaskRequest, ...],
+    references: tuple[InputReference, ...],
+    uploads: _UploadLookup,
+) -> None:
+    """Check PNG magic, grayscale mode and the bound image size for every mask."""
+    sizes: dict[int, tuple[int, int]] = {}
+    for reference in references:
+        if reference.kind != "image":
+            continue
+        size = await asyncio.to_thread(_upload_image_size, reference.url, uploads)
+        if size is not None:
+            sizes[reference.slot] = size
+
+    for position, mask in enumerate(masks):
+        field = f"masks[{position}].url"
+        path = await asyncio.to_thread(uploads.path, mask.url.removeprefix("upai-upload:"))
+        if path is None:
+            raise ProtocolError(
+                "upload_not_found",
+                "upload not found",
+                details={"field": field, "ref": mask.url},
+                status=404,
+            )
+
+        await asyncio.to_thread(_check_mask_file, path, field, sizes.get(mask.image_index))

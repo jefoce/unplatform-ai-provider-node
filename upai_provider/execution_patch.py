@@ -11,6 +11,7 @@ from .protocol import ExportModel, ImageJobRequest, VideoJobRequest
 PROMPT_INPUT = "text"
 NEGATIVE_INPUT = "negative"
 FRAME_INPUT = "image"
+MASK_INPUT = "mask"
 OUTPUT_INPUT = "upai_job"
 SETTINGS_RESOLUTION = "test_resolution"
 SETTINGS_ASPECT = "test_aspect_ratio"
@@ -101,6 +102,10 @@ def build_prompt(
             inputs = _node_inputs(document, binding.node)
             path = media.reference_path(kind, binding.index)
             inputs[kind] = "" if path is None else str(path)
+
+    for binding in bindings.masks:
+        path = media.reference_path("mask", binding.index)
+        _node_inputs(document, binding.node)[MASK_INPUT] = "" if path is None else str(path)
 
     frames = request.frame_images if isinstance(request, VideoJobRequest) else ()
     for frame_type, node_id in (("first_frame", bindings.start), ("last_frame", bindings.end)):

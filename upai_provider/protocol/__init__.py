@@ -7,6 +7,7 @@ from .capabilities import (
     DurationCapability,
     FrameRule,
     FramesCapability,
+    MasksCapability,
     PromptCapability,
     ReferenceCapability,
     ReferenceLimit,
@@ -17,7 +18,7 @@ from .capabilities import (
 )
 from .constants import FEATURES, REFERENCE_LABEL_MAX_CHARS
 from .errors import ERROR_CODES, ErrorCode, ProtocolError, is_error_code
-from .export import Export, ExportModel, ModelBinding, RefBinding
+from .export import Export, ExportModel, MaskBinding, ModelBinding, RefBinding
 from .ids import (
     JOB_ID_PATTERN,
     MODEL_ID_PATTERN,
@@ -29,6 +30,7 @@ from .ids import (
 from .parse_files import parse_config_file, parse_job
 from .parse_requests import parse_image_job_request, parse_video_job_request
 from .shapes import (
+    MASK_REQUEST_KEYS,
     MODEL_ROLES,
     OUTPUT_ROLES,
     CreateJobResponse,
@@ -39,6 +41,7 @@ from .shapes import (
     Job,
     JobOutput,
     JobProgress,
+    MaskRequest,
     Model,
     ModelList,
     ModelRole,
@@ -71,6 +74,7 @@ __all__ = [
     "JOB_ID_PATTERN",
     "JOB_STATUSES",
     "MODEL_ID_PATTERN",
+    "MASK_REQUEST_KEYS",
     "MODEL_ROLES",
     "OUTPUT_ROLES",
     "REFERENCE_LABEL_KINDS",
@@ -95,6 +99,9 @@ __all__ = [
     "JobProgress",
     "JobStatus",
     "Model",
+    "MaskBinding",
+    "MaskRequest",
+    "MasksCapability",
     "ModelBinding",
     "ModelList",
     "ModelRole",

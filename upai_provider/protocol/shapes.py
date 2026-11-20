@@ -18,6 +18,7 @@ SYNC_TIMEOUT_SEC_DEFAULT = 600.0
 
 MODEL_ROLES = ("generate", "upscale", "remove_background", "segment")
 OUTPUT_ROLES = ("primary", "mask")
+MASK_REQUEST_KEYS = ("index", "image_index", "url")
 ModelKind = Literal["video", "image"]
 ModelRole = Literal["generate", "upscale", "remove_background", "segment"]
 ModelStatus = Literal["ready", "stale", "invalid"]
@@ -153,6 +154,13 @@ class FrameImage:
 
 
 @dataclass(frozen=True)
+class MaskRequest:
+    index: int
+    image_index: int
+    url: str
+
+
+@dataclass(frozen=True)
 class VideoJobRequest:
     model: str
     prompt: str
@@ -163,6 +171,7 @@ class VideoJobRequest:
     seed: int | None = None
     frame_images: tuple[FrameImage, ...] = ()
     input_references: tuple[InputReference, ...] = ()
+    masks: tuple[MaskRequest, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -175,6 +184,7 @@ class ImageJobRequest:
     aspect_ratio: str | None = None
     seed: int | None = None
     input_references: tuple[InputReference, ...] = ()
+    masks: tuple[MaskRequest, ...] = ()
 
 
 @dataclass(frozen=True)

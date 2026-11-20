@@ -15,6 +15,14 @@ class RefBinding:
 
 
 @dataclass(frozen=True)
+class MaskBinding:
+    node: str
+    index: int
+    image_index: int
+    required: bool
+
+
+@dataclass(frozen=True)
 class ModelBinding:
     workflow: str
     prompt: str | None
@@ -23,6 +31,7 @@ class ModelBinding:
     start: str | None
     end: str | None
     refs: Mapping[str, tuple[RefBinding, ...]]
+    masks: tuple[MaskBinding, ...] = ()
 
 
 @dataclass(frozen=True)

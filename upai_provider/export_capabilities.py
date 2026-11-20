@@ -27,6 +27,7 @@ from .protocol import (
     CountCapability,
     DurationCapability,
     FrameRule,
+    MasksCapability,
     PromptCapability,
     ReferenceCapability,
     ReferenceLimit,
@@ -199,6 +200,12 @@ def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
     frame_rule: FrameRule | None = None
     count: CountCapability | None = None
     audio_output: bool | None = None
+    masks: MasksCapability | None = None
+    if graph.masks:
+        masks = MasksCapability(
+            max(binding.index for binding in graph.masks),
+            any(binding.required for binding in graph.masks),
+        )
 
     if graph.kind == "video":
         duration = _duration(
@@ -243,6 +250,7 @@ def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
         frame_rule=frame_rule,
         audio_output=audio_output,
         count=count,
+        masks=masks,
     )
     reason = "; ".join(invalid) if invalid else None
     return CapabilityResult(capabilities, reason, tuple(warnings))

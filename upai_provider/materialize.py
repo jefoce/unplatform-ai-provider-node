@@ -102,6 +102,23 @@ async def materialize_inputs(
                 )
             )
 
+        for position, mask in enumerate(request.masks):
+            inputs.append(
+                await materialize_one(
+                    job_id=job_id,
+                    job_dir=target,
+                    kind="mask",
+                    slot=mask.index,
+                    url=mask.url,
+                    field=f"masks[{position}].url",
+                    capabilities=capabilities,
+                    uploads=uploads,
+                    allow_url_fetch=allow_url_fetch,
+                    session=session,
+                    max_bytes=max_bytes,
+                )
+            )
+
         frames: Sequence[FrameImage] = (
             request.frame_images if isinstance(request, VideoJobRequest) else ()
         )

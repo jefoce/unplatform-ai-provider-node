@@ -5,6 +5,7 @@ from .constants import (
     NODE_UPAI_END_FRAME,
     NODE_UPAI_IMAGE_REF,
     NODE_UPAI_LIMITS,
+    NODE_UPAI_MASK,
     NODE_UPAI_PROMPT,
     NODE_UPAI_SETTINGS,
     NODE_UPAI_START_FRAME,
@@ -21,7 +22,8 @@ from .export_graph import (
     link_nodes,
 )
 from .export_types import ModelGraph, NodeMap
-from .protocol import RefBinding
+from .protocol import MaskBinding, RefBinding
+from .protocol.constants import MASK_IMAGE_INDEX_MAX, MASK_INDEX_MAX
 from .protocol.shapes import ModelKind
 
 _REF_CLASSES = {
@@ -88,6 +90,30 @@ def model_graph(
         if indexes != expected:
             invalid.append(f"{kind_name} reference indexes must be unique and contiguous from 1")
 
+    masks: list[MaskBinding] = []
+    for node_id in sorted(members):
+        if _node_class(node_map.get(node_id)) != NODE_UPAI_MASK:
+            continue
+
+        inputs = _inputs(node_map.get(node_id))
+        index = _int(inputs, "index")
+        if index is None or not 1 <= index <= MASK_INDEX_MAX:
+            invalid.append(f"mask node {node_id} needs an index from 1 to {MASK_INDEX_MAX}")
+            index = 1
+
+        image_index = _int(inputs, "image_index") or 1
+        if not 1 <= image_index <= MASK_IMAGE_INDEX_MAX:
+            invalid.append(
+                f"mask node {node_id} needs an image_index from 1 to {MASK_IMAGE_INDEX_MAX}"
+            )
+            image_index = 1
+
+        masks.append(MaskBinding(node_id, index, image_index, _bool(inputs, "required")))
+
+    mask_indexes = [binding.index for binding in masks]
+    if len(mask_indexes) != len(set(mask_indexes)):
+        invalid.append("mask indexes must be unique")
+
     limits_sources = link_nodes(_inputs(model).get("limits"), set(node_map))
     limits_node: str | None = None
     if len(limits_sources) > 1:
@@ -119,6 +145,7 @@ def model_graph(
         refs=refs_tuple,
         prompt_negative_used=negative_used,
         nodes=node_map,
+        masks=tuple(masks),
     )
 
     output_inputs = _inputs(output)

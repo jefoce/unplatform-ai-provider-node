@@ -3,6 +3,7 @@
 from .protocol import ImageJobRequest, Model, ProtocolError
 from .validation import (
     check_references,
+    validate_mask_request,
     validate_negative_prompt,
     validate_prompt,
     validate_resolution_and_aspect,
@@ -32,5 +33,6 @@ def validate_image(request: ImageJobRequest, model: Model) -> int:
         )
 
     check_references(request.input_references, capabilities)
+    validate_mask_request(request.masks, capabilities)
 
     return count

@@ -19,6 +19,7 @@ from .protocol import (
     DurationCapability,
     FrameRule,
     FramesCapability,
+    MasksCapability,
     PromptCapability,
     ReferenceCapability,
     ReferenceLimit,
@@ -83,6 +84,11 @@ def capabilities_from_data(value: object) -> Capabilities:
     if obj.get("count") is not None:
         count = CountCapability(_int(_obj(obj.get("count"), "capabilities.count"), "max"))
 
+    masks = None
+    if obj.get("masks") is not None:
+        masks_obj = _obj(obj.get("masks"), "capabilities.masks")
+        masks = MasksCapability(_int(masks_obj, "max"), _bool(masks_obj, "required"))
+
     fps = _float(obj, "fps") if obj.get("fps") is not None else None
     audio_output = _bool(obj, "audio_output") if obj.get("audio_output") is not None else None
 
@@ -123,4 +129,5 @@ def capabilities_from_data(value: object) -> Capabilities:
         frame_rule=frame_rule,
         audio_output=audio_output,
         count=count,
+        masks=masks,
     )

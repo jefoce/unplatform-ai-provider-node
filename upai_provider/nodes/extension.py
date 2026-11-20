@@ -4,6 +4,7 @@ from comfy_api.latest import ComfyExtension, io  # pyright: ignore[reportMissing
 
 from .frames import UPaiEndFrame, UPaiStartFrame
 from .limits import UPaiLimits
+from .mask import UPaiMask
 from .model import UPaiModel
 from .output import UPaiOutput
 from .prompt import UPaiPrompt
@@ -20,6 +21,7 @@ NODE_CLASSES = (
     UPaiStartFrame,
     UPaiEndFrame,
     UPaiSettings,
+    UPaiMask,
     UPaiOutput,
 )
 

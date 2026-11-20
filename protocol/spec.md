@@ -238,6 +238,7 @@ Capabilities common to every model:
 | `seed` | boolean | Whether the model accepts a seed. |
 | `reference_limits.image.max_bytes` | integer | Maximum bytes for one image reference. |
 | `reference_limits.image.formats` | array of string | Accepted image file extensions without the dot. |
+| `masks` | object or absent | Optional `{max, required}` mask limits. Absent when the graph has no UPAI Mask node. |
 
 `prompt.reference_label` is an optional template a client may use to build reference labels. Placeholders are `{kind}` for the lowercase kind, `{Kind}` for the capitalized kind, `{n}` for the 1-based slot and `{i}` for the 0-based slot. The template is at most 64 characters and must contain `{n}` or `{i}`. When absent, the client decides the label format. Optional and additive in `upai/1`.
 
@@ -269,6 +270,12 @@ Capabilities present for image models:
 | `count.max` | integer | Maximum number of images in one request. |
 
 `count.max` bounds the `n` field of an image request.
+
+`masks.max` is the highest `index` of a UPAI Mask node in the graph, capped at 8. `masks.required` is true when any UPAI Mask node sets `required`. A request that omits a required mask returns `400` with `invalid_request` and the message `This model needs a mask`.
+
+### UPAI Mask node
+
+`UPAI Mask` binds one uploaded 8-bit grayscale PNG to a job. Its inputs are `index` (1 to 8), `image_index` (1 to 4), `required`, `invert`, `grow` (-64 to 64) and `blur` (0 to 64). It returns the mask as floats from 0 to 1, a gray preview image and a `present` boolean. With no bound file the mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`.
 
 ### Resolution labels
 
@@ -323,6 +330,7 @@ with no labels left is `invalid`.
 | `seed` | integer | no | `0` to `2147483647`. The server picks a random seed when omitted and returns it in the job. |
 | `frame_images` | array | no | First and last frame inputs. |
 | `input_references` | array | no | Reference media inputs. |
+| `masks` | array | no | Mask inputs for UPAI Mask nodes. |
 
 A `frame_images` item has:
 
@@ -344,6 +352,16 @@ An `input_references` item has:
 | `audio_url.url` | string | for `audio_url` | Audio URL or upload ref. |
 
 Reference slots are positional within each kind. The first `image_url` item is image slot 1, the second is image slot 2, and likewise for video and audio. The server validates each kind against `capabilities.references`.
+
+A `masks` item has:
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `index` | integer | yes | Mask slot, from 1 to `capabilities.masks.max`. |
+| `image_index` | integer | no | Image reference slot this mask belongs to, from 1 to 4. Default `1`. |
+| `url` | string | yes | `upai-upload:<sha256>` only. |
+
+Each mask must be an 8-bit grayscale PNG at most 20 MiB and 16 megapixels. Its width and height must equal the bound image reference. A format or size failure returns `400` with `invalid_request` and `details.field` set to `masks[i].url`.
 
 Accepted URL values:
 
@@ -383,6 +401,9 @@ A successful creation returns `202`:
 | `aspect_ratio` | string | no | One value from `capabilities.aspect_ratios`. |
 | `seed` | integer | no | `0` to `2147483647`. The server picks a random seed when omitted and returns it in the job. |
 | `input_references` | array | no | Image references only. |
+| `masks` | array | no | Mask inputs for UPAI Mask nodes. |
+
+Image requests accept the same `masks` items as video requests, with the same `index`, `image_index` and `url` rules.
 
 Image references use `type: "image_url"` and `image_url.url`, with the same URL rules and slot ordering as video references.
 

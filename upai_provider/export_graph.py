@@ -236,6 +236,7 @@ def derive_export(
             start=graph.start_node,
             end=graph.end_node,
             refs=graph.refs,
+            masks=graph.masks,
         )
         model = ExportModel(
             model_id=model_id,

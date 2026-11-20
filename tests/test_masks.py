@@ -1,0 +1,247 @@
+"""UPAI Mask node, mask request parsing and mask capability tests."""
+
+from __future__ import annotations
+
+import io
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+from PIL import Image
+from test_export_support import copy_prompt, image_prompt, node
+from test_nodes_support import set_directories
+
+from upai_provider.export_graph import derive_export
+from upai_provider.nodes.mask import UPaiMask
+from upai_provider.nodes.mask_ops import blur_mask, grow_mask
+from upai_provider.protocol import (
+    ImageJobRequest,
+    InputReference,
+    MaskRequest,
+    Model,
+    Pricing,
+    ProtocolError,
+    parse_image_job_request,
+)
+from upai_provider.uploads import UploadStore
+from upai_provider.validation import check_mask_files
+from upai_provider.validation_image import validate_image
+
+SHA_A = "a" * 64
+
+
+def derive(prompt: dict[str, Any]):
+    return derive_export(
+        source="workflows/demo.json",
+        prompt=prompt,
+        source_mtime=100.0,
+        exported_at="2026-11-06T00:00:00Z",
+        comfy_version="0.43.0",
+    )
+
+
+def protocol_model(prompt: dict[str, Any]) -> Model:
+    exported = derive(prompt).export.models[0]
+
+    return Model(
+        id=exported.model_id,
+        name=exported.name,
+        description=exported.description,
+        kind=exported.kind,
+        status="ready",
+        status_reason=None,
+        updated_at="2026-11-06T00:00:00Z",
+        pricing=Pricing(per_run_usd=0),
+        capabilities=exported.capabilities,
+    )
+
+
+def masked_image_prompt(*, index: int = 1, required: bool = False) -> dict[str, Any]:
+    prompt = copy_prompt(image_prompt())
+    prompt["7"] = node(
+        "UPAIMask",
+        index=index,
+        image_index=1,
+        required=required,
+        invert=False,
+        grow=0,
+        blur=0,
+        mask="",
+    )
+    prompt["5"]["inputs"]["mask"] = ["7", 0]
+
+    return prompt
+
+
+def png_bytes(width: int, height: int, mode: str, value: int = 255) -> bytes:
+    buffer = io.BytesIO()
+    Image.new(mode, (width, height), value).save(buffer, format="PNG")
+
+    return buffer.getvalue()
+
+
+def test_node_schema_has_the_mask_inputs_and_outputs() -> None:
+    schema = UPaiMask.define_schema()
+
+    assert schema.node_id == "UPAIMask"
+    assert schema.display_name == "UPAI Mask"
+    assert [item.id for item in schema.inputs] == [
+        "index",
+        "image_index",
+        "required",
+        "invert",
+        "grow",
+        "blur",
+        "mask",
+    ]
+    assert [item.id for item in schema.outputs] == ["mask", "image", "present"]
+
+
+def test_execute_returns_the_mask_at_file_size(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    image = Image.new("L", (8, 6), 0)
+    image.paste(255, (0, 0, 4, 6))
+    image.save(tmp_path / "mask.png")
+
+    result = UPaiMask.execute(
+        index=1,
+        image_index=1,
+        required=False,
+        invert=False,
+        grow=0,
+        blur=0,
+        mask="mask.png",
+    )
+
+    mask, preview, present = result.args
+    assert present is True
+    assert mask.shape == (1, 6, 8)
+    assert preview.shape == (1, 6, 8, 3)
+    assert mask[0, 0, 0] == pytest.approx(1.0)
+    assert mask[0, 0, 7] == pytest.approx(0.0)
+
+
+def test_execute_without_a_mask_returns_zeros(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+
+    result = UPaiMask.execute(
+        index=1,
+        image_index=1,
+        required=False,
+        invert=False,
+        grow=0,
+        blur=0,
+        mask="",
+    )
+
+    mask, _, present = result.args
+    assert present is False
+    assert not mask.any()
+
+
+def test_grow_blur_and_erode_on_a_known_mask() -> None:
+    mask = np.zeros((5, 5), dtype=np.float32)
+    mask[2, 2] = 1.0
+
+    grown = grow_mask(mask, 1)
+    assert grown[1:4, 1:4].sum() == pytest.approx(9.0)
+
+    eroded = grow_mask(np.ones((5, 5), dtype=np.float32), -1)
+    assert eroded[1:4, 1:4].sum() == pytest.approx(9.0)
+
+    blurred = blur_mask(mask, 1)
+    assert blurred[1:4, 1:4] == pytest.approx(1.0 / 9.0)
+
+
+def test_parse_masks_applies_defaults() -> None:
+    request = parse_image_job_request(
+        {
+            "model": "sdxl",
+            "prompt": "a car",
+            "masks": [{"index": 2, "url": f"upai-upload:{SHA_A}"}],
+        }
+    )
+
+    assert request.masks == (MaskRequest(index=2, image_index=1, url=f"upai-upload:{SHA_A}"),)
+
+
+@pytest.mark.parametrize(
+    "entry",
+    [
+        {"index": 0, "url": f"upai-upload:{SHA_A}"},
+        {"index": 9, "url": f"upai-upload:{SHA_A}"},
+        {"index": 1, "image_index": 5, "url": f"upai-upload:{SHA_A}"},
+        {"index": 1, "url": "https://example.com/mask.png"},
+        {"index": 1, "url": f"upai-upload:{'z' * 64}"},
+    ],
+)
+def test_parse_masks_rejects_bad_entries(entry: dict[str, Any]) -> None:
+    with pytest.raises(ProtocolError):
+        parse_image_job_request(
+            {"model": "sdxl", "prompt": "a car", "masks": [entry]},
+        )
+
+
+def test_capability_reports_the_highest_index_and_required() -> None:
+    model = derive(masked_image_prompt(index=3, required=True)).export.models[0]
+
+    assert model.capabilities.masks is not None
+    assert model.capabilities.masks.max == 3
+    assert model.capabilities.masks.required is True
+
+
+def test_capability_is_absent_without_a_mask_node() -> None:
+    model = derive(image_prompt()).export.models[0]
+
+    assert model.capabilities.masks is None
+
+
+def test_missing_required_mask_returns_the_exact_message() -> None:
+    model = protocol_model(masked_image_prompt(required=True))
+
+    with pytest.raises(ProtocolError) as raised:
+        validate_image(ImageJobRequest(model="sdxl", prompt="a car"), model)
+
+    assert raised.value.message == "This model needs a mask"
+
+
+def test_a_request_without_masks_still_validates() -> None:
+    model = protocol_model(image_prompt())
+
+    assert validate_image(ImageJobRequest(model="sdxl", prompt="a car"), model) == 1
+
+
+async def test_size_mismatch_names_the_mask_url(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.png", "image/png", png_bytes(32, 32, "RGB"))
+    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, "L"))
+    references = (InputReference(kind="image", url=image.ref, slot=1),)
+    masks = (MaskRequest(index=1, image_index=1, url=mask.ref),)
+
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(masks=masks, references=references, uploads=uploads)
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.details["field"] == "masks[0].url"
+
+
+async def test_rgb_mask_is_rejected(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
+    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, "RGB"))
+    references = (InputReference(kind="image", url=image.ref, slot=1),)
+    masks = (MaskRequest(index=1, image_index=1, url=mask.ref),)
+
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(masks=masks, references=references, uploads=uploads)
+
+    assert raised.value.details["field"] == "masks[0].url"
