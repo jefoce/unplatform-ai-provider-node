@@ -9,6 +9,7 @@ import pytest
 from test_exec_support import JOB_ID, SECOND_JOB_ID, FakeResponse, FakeSession, make_request
 
 import upai_provider.materialize_store as materialize_store_module
+from upai_provider.constants import REFERENCE_MAX_BYTES
 from upai_provider.materialize import materialize_inputs
 from upai_provider.materialize_cleanup import cleanup_job_files
 from upai_provider.mock import image_models, video_models
@@ -192,6 +193,32 @@ async def test_video_reference_is_not_sniffed_as_image(tmp_path: Path) -> None:
     assert path is not None
     assert path.suffix == ".mp4"
     assert path.read_bytes() == b"not-an-image"
+
+
+async def test_video_reference_above_image_cap_is_accepted(tmp_path: Path) -> None:
+    payload = b"x" * (REFERENCE_MAX_BYTES + 1)
+    session = FakeSession()
+    session.get_responses.append(
+        FakeResponse(headers={"Content-Type": "video/mp4"}, chunks=[payload])
+    )
+    request = make_request(
+        kind="video",
+        refs=(InputReference("video", "https://example.test/video.mp4", 1),),
+    )
+
+    media = await materialize_inputs(
+        job_id=JOB_ID,
+        request=request,
+        capabilities=video_models()[0].capabilities,
+        input_root=tmp_path / "input",
+        uploads=_uploads(tmp_path),
+        allow_url_fetch=True,
+        session=session,
+    )
+
+    path = media.reference_path("video", 1)
+    assert path is not None
+    assert path.stat().st_size == len(payload)
 
 
 async def test_frame_is_materialized(tmp_path: Path, png_bytes: bytes) -> None:

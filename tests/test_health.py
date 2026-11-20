@@ -33,7 +33,7 @@ async def test_health(client: TestClient, runtime: Runtime) -> None:
     assert body["max_inline_bytes"] == (body["max_upload_bytes"] - INLINE_JSON_MARGIN) * 3 // 4
     assert body["disk_free_bytes"] > 0
     assert body["result_delete"] is True
-    assert body["features"] == ["tools.v1", "masks.v1", "outputs.v1"]
+    assert body["features"] == ["tools.v1", "masks.v1", "outputs.v1", "range.v1"]
 
 
 async def test_health_reports_features(

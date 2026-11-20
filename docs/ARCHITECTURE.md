@@ -452,6 +452,7 @@ Values live in `upai_provider/constants.py`.
 | Error text | 300 chars |
 | Missing poll | 3 |
 | Reference max | 20971520 bytes (20 MiB) |
+| Video and audio reference max | 1073741824 bytes (1 GiB) |
 | Mock complete | 6 s |
 | Mock fail | 3 s |
 | Mock slow | 60 s |

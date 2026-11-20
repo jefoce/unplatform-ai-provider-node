@@ -102,7 +102,7 @@ ruff check . && ruff format --check . && pyright && pytest
 | `execution_cancel.py` | `execution_patch`, `execution_types` |
 | `materialize.py` | `materialize_store`, `uploads`, `protocol` |
 | `materialize_decode.py` | `media_sniff`, `protocol`, `constants` |
-| `materialize_store.py` | `materialize_decode`, `uploads`, `protocol`, `fileutil`, type-only `materialize` |
+| `materialize_store.py` | `materialize_decode`, `uploads`, `protocol`, `fileutil`, `constants`, type-only `materialize` |
 | `materialize_cleanup.py` | `protocol` |
 | `instance.py` | stdlib, `fileutil` |
 | `fileutil.py` | stdlib only |

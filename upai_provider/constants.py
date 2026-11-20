@@ -42,6 +42,7 @@ MOCK_TICK_SEC = 0.5
 
 ALLOWED_IMAGE_FORMATS = ("png", "jpg", "jpeg", "webp")
 REFERENCE_MAX_BYTES = 20_971_520
+MAX_VIDEO_UPLOAD_BYTES = 1024**3
 CONTENT_TYPES = {
     "png": "image/png",
     "jpg": "image/jpeg",

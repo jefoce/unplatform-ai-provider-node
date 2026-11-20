@@ -21,6 +21,17 @@ async def _client(aiohttp_client: Any, runtime: Any, kind: Kind = "image") -> Te
     return await aiohttp_client(app)
 
 
+async def _served(aiohttp_client: Any, tmp_path: Path, data: bytes) -> TestClient:
+    runtime = make_runtime(tmp_path)
+    root = tmp_path / "temp"
+    result = root / JOB_ID / "0.png"
+    result.parent.mkdir(parents=True)
+    result.write_bytes(data)
+    runtime.result_root = root  # type: ignore[attr-defined]
+    await runtime.store.create(make_job(status="completed", files=(str(result),)))
+    return await _client(aiohttp_client, runtime)
+
+
 async def test_serves_registered_file_with_length_and_type(
     aiohttp_client: Any, tmp_path: Path
 ) -> None:
@@ -287,3 +298,67 @@ async def test_symlink_inside_root_is_not_served(aiohttp_client: Any, tmp_path: 
     response = await client.get(f"/content/{JOB_ID}?index=0")
 
     assert response.status == 404
+
+
+async def test_plain_get_reports_accept_ranges(aiohttp_client: Any, tmp_path: Path) -> None:
+    data = b"0123456789"
+    client = await _served(aiohttp_client, tmp_path, data)
+
+    response = await client.get(f"/content/{JOB_ID}?index=0")
+
+    assert response.status == 200
+    assert response.headers["Accept-Ranges"] == "bytes"
+    assert response.headers["Content-Length"] == str(len(data))
+    assert await response.read() == data
+
+
+async def test_range_returns_206_with_exact_content_range(
+    aiohttp_client: Any, tmp_path: Path
+) -> None:
+    data = b"0123456789"
+    client = await _served(aiohttp_client, tmp_path, data)
+
+    response = await client.get(f"/content/{JOB_ID}?index=0", headers={"Range": "bytes=2-5"})
+
+    assert response.status == 206
+    assert response.headers["Accept-Ranges"] == "bytes"
+    assert response.headers["Content-Range"] == f"bytes 2-5/{len(data)}"
+    assert response.headers["Content-Length"] == "4"
+    assert await response.read() == b"2345"
+
+
+async def test_suffix_and_open_ranges(aiohttp_client: Any, tmp_path: Path) -> None:
+    data = b"0123456789"
+    client = await _served(aiohttp_client, tmp_path, data)
+
+    suffix = await client.get(f"/content/{JOB_ID}?index=0", headers={"Range": "bytes=-3"})
+    open_ended = await client.get(f"/content/{JOB_ID}?index=0", headers={"Range": "bytes=7-"})
+
+    assert suffix.status == 206
+    assert suffix.headers["Content-Range"] == f"bytes 7-9/{len(data)}"
+    assert await suffix.read() == b"789"
+    assert open_ended.status == 206
+    assert open_ended.headers["Content-Range"] == f"bytes 7-9/{len(data)}"
+    assert await open_ended.read() == b"789"
+
+
+async def test_unsatisfiable_range_returns_416(aiohttp_client: Any, tmp_path: Path) -> None:
+    data = b"0123456789"
+    client = await _served(aiohttp_client, tmp_path, data)
+
+    response = await client.get(f"/content/{JOB_ID}?index=0", headers={"Range": "bytes=100-"})
+
+    assert response.status == 416
+    assert response.headers["Content-Range"] == f"bytes */{len(data)}"
+    assert await response.read() == b""
+
+
+async def test_malformed_range_serves_full_file(aiohttp_client: Any, tmp_path: Path) -> None:
+    data = b"0123456789"
+    client = await _served(aiohttp_client, tmp_path, data)
+
+    for header in ("bytes=5-2", "items=0-1", "bytes=0-1,3-4"):
+        response = await client.get(f"/content/{JOB_ID}?index=0", headers={"Range": header})
+
+        assert response.status == 200
+        assert await response.read() == data

@@ -516,8 +516,8 @@ Rules:
 - A job that is not `completed` returns `400` with `invalid_request`.
 - A successful response carries the result bytes.
 - `Content-Type` is the real result media type: `video/mp4` for video results and `image/png`, `image/jpeg` or `image/webp` for image results. The protocol does not restrict the result image format. Clients must use the response header rather than assume a type.
-- `Content-Length` is set to the result size.
-- `Range` requests are not part of `upai/1` phase 1. Clients must not rely on partial content.
+- `Content-Length` is the size of the response body: the result size for `200` and the slice size for `206`.
+- A successful response carries `Accept-Ranges: bytes`, so a client may request one byte range. Ranges are byte based. A single satisfiable range returns `206` with `Content-Range: bytes <start>-<end>/<size>` and the result bytes for that range. Suffix ranges (`bytes=-500`) and open ranges (`bytes=500-`) follow RFC 9110. A range whose start is at or beyond the result size returns `416` with `Content-Range: bytes */<size>` and no body. A malformed `Range` header, or one that asks for more than one range, is ignored and the full result returns with `200`.
 
 Cancel routes:
 
