@@ -120,7 +120,10 @@ def test_error_codes_match_schema_and_fixtures() -> None:
 
 
 def test_every_fixture_is_mapped() -> None:
-    fixtures = {path.name for path in FIXTURE_DIR.glob("*.json")}
+    # forward-* fixtures are client tolerance documents and have no schema.
+    fixtures = {
+        path.name for path in FIXTURE_DIR.glob("*.json") if not path.name.startswith("forward-")
+    }
     mapped = set(_FIXTURE_SCHEMAS)
 
     unmapped = sorted(fixtures - mapped)

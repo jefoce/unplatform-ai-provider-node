@@ -12,6 +12,8 @@ Changes within `upai/1` are additive only. A client must ignore unknown response
 
 The JSON Schema files in `schema/` and the fixtures in `fixtures/` describe this version.
 
+A client must pass an unknown model `status` or an unknown job `waiting_on` string through unchanged. The server rejects an unknown `kind` on a create request with `400` and `invalid_request`. Clients must ignore unknown feature names, unknown response fields and unknown nested fields.
+
 ## 2. Transport
 
 - Requests and responses use JSON encoded as UTF-8.

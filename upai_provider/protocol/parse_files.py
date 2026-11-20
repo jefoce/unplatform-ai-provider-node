@@ -78,7 +78,7 @@ def parse_job(raw: object) -> Job:
 
     kind = obj.get("kind")
     if kind not in ("video", "image"):
-        _raise("kind", "kind must be video or image")
+        _raise("kind", f"kind must be video or image, got {kind!r}")
 
     status = obj.get("status")
     if not is_job_status(status):

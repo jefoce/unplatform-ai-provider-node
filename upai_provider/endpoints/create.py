@@ -33,6 +33,13 @@ async def create_from_request(
     kind: Kind,
 ) -> tuple[Job, int]:
     """Parse, validate and create one job from a request body."""
+    if kind not in ("video", "image"):
+        raise ProtocolError(
+            "invalid_request",
+            f"kind must be video or image, got {kind!r}",
+            details={"field": "kind"},
+        )
+
     body = await read_json(request)
     payload: VideoJobRequest | ImageJobRequest = (
         parse_video_job_request(body) if kind == "video" else parse_image_job_request(body)

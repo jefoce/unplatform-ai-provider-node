@@ -6,10 +6,13 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
+import aiohttp.web as web
 import pytest
-from conftest import FakeClock, load_fixture
+from conftest import FakeClock, load_fixture, make_runtime
 
+from upai_provider.endpoints.create import create_from_request
 from upai_provider.export_capabilities_io import capabilities_from_data, capabilities_to_data
+from upai_provider.job_service import Kind
 from upai_provider.jobs import JobStore
 from upai_provider.mock import video_models
 from upai_provider.protocol import (
@@ -37,6 +40,7 @@ from upai_provider.protocol import (
 from upai_provider.protocol.parse_files import parse_jobs_records
 from upai_provider.protocol.shapes import Health
 from upai_provider.protocol.wire import capabilities_to_wire, health_to_wire
+from upai_provider.routes import wrap_handler
 
 _REQUIRED_JOB_KEYS = {
     "id",
@@ -350,6 +354,40 @@ def test_parse_job_progress_waiting_on() -> None:
 
     progress = cast(dict[str, object], job_to_wire(job)["progress"])
     assert progress["waiting_on"] == "comfyui_busy"
+
+
+def test_forward_job_keeps_unknown_waiting_on() -> None:
+    job = parse_job(load_fixture("forward-job-unknown-waiting-on.json"))
+
+    assert job.progress is not None
+    assert job.progress.waiting_on == "remote_gpu"
+
+
+def test_forward_job_rejects_unknown_kind() -> None:
+    with pytest.raises(ProtocolError) as caught:
+        parse_job(load_fixture("forward-job-unknown-kind.json"))
+
+    assert "audio" in caught.value.message
+
+
+async def test_create_request_with_unknown_kind_is_invalid(
+    aiohttp_client: Any, tmp_path: Path
+) -> None:
+    runtime = make_runtime(tmp_path)
+
+    async def handler(request: web.Request) -> web.StreamResponse:
+        await create_from_request(runtime, request, cast(Kind, "audio"))
+        return web.json_response({})
+
+    app = web.Application()
+    app.router.add_post("/create", wrap_handler(handler, runtime.config))
+    client = await aiohttp_client(app)
+
+    response = await client.post("/create", json={"model": "sdxl-image", "prompt": "x"})
+    body = cast(dict[str, Any], await response.json())
+
+    assert response.status == 400
+    assert body["error"]["code"] == "invalid_request"
 
 
 def test_parse_jobs_records() -> None:

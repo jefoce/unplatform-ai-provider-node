@@ -19,6 +19,9 @@ from conftest import (
 from upai_provider.mock import MockTimings, mock_state
 from upai_provider.protocol import Job, JobProgress, job_to_wire
 
+# The forward-* fixtures are client tolerance documents. `kind`, `status` and
+# `waiting_on` are strict enums in the schemas, so those fixtures stay out of
+# this map and are covered by the parser tests instead.
 _FIXTURE_SCHEMAS = {
     "health.json": "health",
     "health-features.json": "health",

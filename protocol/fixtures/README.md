@@ -1,6 +1,6 @@
 # upai/1 fixtures
 
-Example documents for `upai/1`. Every file is valid JSON and validates against the schema listed here.
+Example documents for `upai/1`. Every listed file is valid JSON and validates against the schema listed here. The forward-compatibility fixtures are collected in their own table at the end.
 
 | Fixture | Schema |
 |---|---|
@@ -39,6 +39,14 @@ Example documents for `upai/1`. Every file is valid JSON and validates against t
 | `error-job_failed.json` | `../schema/error.schema.json` |
 | `error-internal.json` | `../schema/error.schema.json` |
 | `error-timeout.json` | `../schema/error.schema.json` |
+
+Forward-compatibility fixtures describe documents this pack never produces. They test client tolerance for values a future `upai/1` server may add, so they are not listed above and do not validate against the strict enums in the schemas.
+
+| Fixture | Target | Note |
+|---|---|---|
+| `forward-model-unknown-status.json` | model `status` | Client tolerance fixture. The value is not one this pack emits. |
+| `forward-job-unknown-waiting-on.json` | job `progress.waiting_on` | Client tolerance fixture. The value is not one this pack emits. |
+| `forward-job-unknown-kind.json` | job `kind` | Client tolerance fixture. This pack rejects an unknown kind. |
 
 All model and job fixtures use fixed timestamps. `models-video.json` and `models-image.json` are generated from the reference mock catalog with `updated_at` set to `2026-11-05T12:00:00Z`. Job fixtures use the fixed id `11111111-1111-4111-8111-111111111111`.
 
