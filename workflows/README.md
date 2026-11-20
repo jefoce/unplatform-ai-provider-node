@@ -13,6 +13,14 @@
 </thead>
 <tbody>
 <tr>
+<td width="90" align="center"></td>
+<td>Background Removal</td>
+<td>Image</td>
+<td>Image-to-image background removal with 1 reference. Returns the cutout and the mask.</td>
+<td>4 GB</td>
+<td><a href="background-removal-upai.json">JSON</a><br><a href="background-removal-readme.md">Guide</a><br><a href="background-removal-skill.md">Skill</a></td>
+</tr>
+<tr>
 <td width="90" align="center"><a href="flux-2-klein-readme.md"><img src="../docs/images/flux-2-klein.png" width="64" alt=""></a></td>
 <td>FLUX.2 Klein</td>
 <td>Image</td>
@@ -27,6 +35,14 @@
 <td>Text-to-image.</td>
 <td>24 GB</td>
 <td><a href="ideogram-4-upai.json">JSON</a><br><a href="ideogram-4-readme.md">Guide</a><br><a href="ideogram-4-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>Image Upscale</td>
+<td>Image</td>
+<td>Image upscale with 1 reference and a 4x upscale model.</td>
+<td>4 GB</td>
+<td><a href="image-upscale-upai.json">JSON</a><br><a href="image-upscale-readme.md">Guide</a><br><a href="image-upscale-skill.md">Skill</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="krea-2-readme.md"><img src="../docs/images/krea-2.png" width="64" alt=""></a></td>
@@ -67,6 +83,22 @@
 <td>Text-to-image / image-to-image with up to 10 references.<br>Image-to-image with 2 references. No prompt.<br>Image-to-image with 2 references. No prompt.<br>Image-to-image outpaint to the selected resolution and aspect. No prompt.</td>
 <td>12 GB</td>
 <td><a href="qwen-2-1-upai.json">JSON</a><br><a href="qwen-2-1-readme.md">Guide</a><br><a href="qwen-2-1-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>Qwen 2.1 Mask Edit</td>
+<td>Image</td>
+<td>Masked image-to-image with 1 reference and 1 mask.</td>
+<td>12 GB</td>
+<td><a href="qwen-2-1-mask-edit-upai.json">JSON</a><br><a href="qwen-2-1-mask-edit-readme.md">Guide</a><br><a href="qwen-2-1-mask-edit-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>SD Inpaint</td>
+<td>Image</td>
+<td>Masked image-to-image with 1 reference and 1 mask on an SD or SDXL checkpoint.</td>
+<td>8 GB</td>
+<td><a href="sd-inpaint-upai.json">JSON</a><br><a href="sd-inpaint-readme.md">Guide</a><br><a href="sd-inpaint-skill.md">Skill</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="wan-2-2-readme.md"><img src="../docs/images/wan-2-2.png" width="64" alt=""></a></td>
