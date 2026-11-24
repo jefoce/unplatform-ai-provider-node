@@ -122,8 +122,8 @@ async def test_execution_success_completes_job_and_excludes_cached_nodes() -> No
     )
     assert done.urls == urls
     assert done.outputs == (
-        JobOutput(1, urls[0], "image/png", "primary"),
-        JobOutput(2, urls[1], "image/png", "primary"),
+        JobOutput(0, urls[0], "image/png", "primary"),
+        JobOutput(1, urls[1], "image/png", "primary"),
     )
 
 

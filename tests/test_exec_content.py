@@ -1,6 +1,7 @@
 """Real result content route tests. Files live in a temp result root."""
 
 import os
+from dataclasses import replace
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import Any
 
@@ -10,8 +11,10 @@ from aiohttp.test_utils import TestClient
 from conftest import make_runtime
 from test_exec_support import JOB_ID, make_job
 
+from upai_provider.content_urls import content_urls
 from upai_provider.endpoints.content import content
 from upai_provider.job_service import Kind
+from upai_provider.protocol import build_outputs
 from upai_provider.routes import wrap_handler
 
 
@@ -75,6 +78,30 @@ async def test_index_is_zero_based_and_checked(aiohttp_client: Any, tmp_path: Pa
     assert await second_response.read() == b"two"
     assert missing.status == 404
     assert negative.status == 400
+
+
+async def test_outputs_index_matches_content_route(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime = make_runtime(tmp_path)
+    root = tmp_path / "temp"
+    first = root / JOB_ID / "0.png"
+    second = root / JOB_ID / "1.png"
+    first.parent.mkdir(parents=True)
+    first.write_bytes(b"one")
+    second.write_bytes(b"two")
+    runtime.result_root = root  # type: ignore[attr-defined]
+    files = (str(first), str(second))
+    urls = content_urls("http://client.local:8188", job_id=JOB_ID, kind="image", count=len(files))
+    outputs = build_outputs(urls, kind="image", files=files)
+    job = replace(make_job(status="completed", files=files), urls=urls, outputs=outputs)
+    await runtime.store.create(job)
+    client = await _client(aiohttp_client, runtime)
+
+    for position, output in enumerate(outputs):
+        assert output.index == position
+        assert output.url == urls[position]
+        response = await client.get(f"/content/{JOB_ID}?index={output.index}")
+        assert response.status == 200
+        assert await response.read() == Path(files[position]).read_bytes()
 
 
 async def test_path_outside_result_root_is_not_served(aiohttp_client: Any, tmp_path: Path) -> None:

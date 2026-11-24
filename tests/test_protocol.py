@@ -266,8 +266,8 @@ def test_parse_job_outputs_fixture() -> None:
     job = parse_job(load_fixture("job-image-outputs-mask.json"))
 
     assert [(output.index, output.media_type, output.role) for output in job.outputs] == [
-        (1, "image/png", "primary"),
-        (2, "image/png", "mask"),
+        (0, "image/png", "primary"),
+        (1, "image/png", "mask"),
     ]
     outputs = cast(list[dict[str, object]], job_to_wire(job)["outputs"])
     assert outputs[1]["role"] == "mask"
@@ -283,7 +283,7 @@ def test_completed_job_wire_outputs_primary() -> None:
     )
 
     assert job_to_wire(job)["outputs"] == [
-        {"index": 1, "url": urls[0], "media_type": "video/mp4", "role": "primary"}
+        {"index": 0, "url": urls[0], "media_type": "video/mp4", "role": "primary"}
     ]
 
 

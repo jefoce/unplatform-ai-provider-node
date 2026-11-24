@@ -86,7 +86,7 @@ def build_outputs(
         role = roles[position] if position < len(roles) else "primary"
         outputs.append(
             JobOutput(
-                index=position + 1,
+                index=position,
                 url=url,
                 media_type=media_type_for(name, kind),
                 role=role,

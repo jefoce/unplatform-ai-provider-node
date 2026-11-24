@@ -25,8 +25,9 @@ from .status import is_job_status
 
 
 def _parse_output(value: object, field: str) -> JobOutput:
+    """Parse one output entry. The index is zero-based and matches the content route."""
     obj = _object(value, field)
-    index = _optional_int(obj, "index", minimum=1)
+    index = _optional_int(obj, "index", minimum=0)
     if index is None:
         _raise(f"{field}.index", f"{field}.index is required")
 

@@ -11,6 +11,10 @@ In progress.
 - UPAI Mask node and an optional `masks` request field, so a model can take a mask next to an image reference.
 - Byte range requests on result content routes, so clients can seek video playback, plus a larger video and audio reference cap.
 
+### Changed
+
+- Output indexes are zero-based and match the content route index.
+
 ## 0.1.1 - 2026-11-11
 
 ### Added
