@@ -205,6 +205,8 @@ def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
         masks = MasksCapability(
             max(binding.index for binding in graph.masks),
             any(binding.required for binding in graph.masks),
+            prompts=False,
+            areas=False,
         )
 
     if graph.kind == "video":

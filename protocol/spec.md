@@ -240,7 +240,7 @@ Capabilities common to every model:
 | `seed` | boolean | Whether the model accepts a seed. |
 | `reference_limits.image.max_bytes` | integer | Maximum bytes for one image reference. |
 | `reference_limits.image.formats` | array of string | Accepted image file extensions without the dot. |
-| `masks` | object or absent | Optional `{max, required}` mask limits. Absent when the graph has no UPAI Mask node. |
+| `masks` | object or absent | Optional `{max, required, prompts, areas, max_prompt_chars}` mask limits. Absent when the graph has no UPAI Mask node. |
 
 `prompt.reference_label` is an optional template a client may use to build reference labels. Placeholders are `{kind}` for the lowercase kind, `{Kind}` for the capitalized kind, `{n}` for the 1-based slot and `{i}` for the 0-based slot. The template is at most 64 characters and must contain `{n}` or `{i}`. When absent, the client decides the label format. Optional and additive in `upai/1`.
 
@@ -273,7 +273,7 @@ Capabilities present for image models:
 
 `count.max` bounds the `n` field of an image request.
 
-`masks.max` is the highest `index` of a UPAI Mask node in the graph, capped at 8. `masks.required` is true when any UPAI Mask node sets `required`. A request that omits a required mask returns `400` with `invalid_request` and the message `This model needs a mask`.
+`masks.max` is the highest `index` of a UPAI Mask node in the graph, capped at 8. `masks.required` is true when any UPAI Mask node sets `required`. A request that omits a required mask returns `400` with `invalid_request` and the message `This model needs a mask`. `masks.prompts` and `masks.areas` are booleans that are always present. `masks.max_prompt_chars` is an integer present only when `prompts` is true.
 
 ### UPAI Mask node
 
@@ -362,8 +362,49 @@ A `masks` item has:
 | `index` | integer | yes | Mask slot, from 1 to `capabilities.masks.max`. |
 | `image_index` | integer | no | Image reference slot this mask belongs to, from 1 to 4. Default `1`. |
 | `url` | string | yes | `upai-upload:<sha256>` only. |
+| `prompt` | string | no | Area prompt, 1 to `capabilities.masks.max_prompt_chars` characters. Accepted when `capabilities.masks.prompts` is true. |
+| `ref_index` | integer | no | Image reference slot for the area, from 2 to the image reference count. Must differ from `image_index`. Accepted when `capabilities.masks.areas` is true. |
 
 Each mask must be an 8-bit grayscale (`L`) PNG at most 20 MiB and 16 megapixels. A 1-bit (`1`) or `LA` PNG is also accepted, and the `L` channel is used. Its width and height must equal the bound image reference. A file over 20 MiB or over 16 megapixels returns `413` with `too_large` and `details.field` set to `masks[i].url`. A format failure or a size mismatch returns `400` with `invalid_request` and `details.field` set to `masks[i].url`. A mask whose `image_index` names an image reference slot the request does not carry returns `400` with `invalid_request`, message `mask needs image reference <n>`, and `details.field` set to `masks[i].image_index`.
+
+### Mask areas
+
+An area is one mask item that masks one image reference and pairs it with a second image reference and its own prompt. The masked region comes from the image at `image_index`, the content to place there comes from the image at `ref_index`, and `prompt` describes the edit. This is the UPAI Mask node in areas mode.
+
+- `prompt` is optional and holds 1 to `capabilities.masks.max_prompt_chars` characters. An empty string or a longer prompt returns `400` with `invalid_request` and `details.field` set to `masks[i].prompt`.
+- `ref_index` is optional and names an image reference slot. It must be at least 2, within the image references sent, and different from `image_index`, so the first image reference can never be the area's own ref. A value outside those rules returns `400` with `invalid_request` and `details.field` set to `masks[i].ref_index`.
+- Several areas may share one `ref_index` with different prompts, and several areas may target the same `image_index`.
+
+`capabilities.masks.prompts` is true when the model accepts a prompt per area. `capabilities.masks.areas` is true when the model accepts `ref_index` areas. `capabilities.masks.max_prompt_chars` is the prompt length limit and is present only when `prompts` is true. A `prompt` or `ref_index` sent while `areas` is false is ignored and never returns an error.
+
+Two areas that share one `ref_index`:
+
+```json
+{
+  "model": "sdxl",
+  "prompt": "a red car on a road",
+  "input_references": [
+    { "type": "image_url", "image_url": { "url": "upai-upload:1111..." } },
+    { "type": "image_url", "image_url": { "url": "upai-upload:2222..." } }
+  ],
+  "masks": [
+    {
+      "index": 1,
+      "image_index": 1,
+      "ref_index": 2,
+      "prompt": "replace the sky with sunset clouds",
+      "url": "upai-upload:aaaa..."
+    },
+    {
+      "index": 2,
+      "image_index": 1,
+      "ref_index": 2,
+      "prompt": "replace the road with a river",
+      "url": "upai-upload:bbbb..."
+    }
+  ]
+}
+```
 
 Accepted URL values:
 

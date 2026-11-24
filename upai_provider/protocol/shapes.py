@@ -157,6 +157,8 @@ class MaskRequest:
     index: int
     image_index: int
     url: str
+    prompt: str | None = None
+    ref_index: int | None = None
 
 
 @dataclass(frozen=True)

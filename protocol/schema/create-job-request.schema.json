@@ -31,6 +31,15 @@
           },
           "url": {
             "type": "string"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "ref_index": {
+            "type": "integer",
+            "minimum": 2
           }
         },
         "additionalProperties": true

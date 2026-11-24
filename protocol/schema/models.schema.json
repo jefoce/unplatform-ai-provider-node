@@ -416,6 +416,16 @@
         },
         "required": {
           "type": "boolean"
+        },
+        "prompts": {
+          "type": "boolean"
+        },
+        "areas": {
+          "type": "boolean"
+        },
+        "max_prompt_chars": {
+          "type": "integer",
+          "minimum": 1
         }
       },
       "additionalProperties": true

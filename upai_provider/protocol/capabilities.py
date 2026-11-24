@@ -137,6 +137,9 @@ class CountCapability:
 class MasksCapability:
     max: int
     required: bool
+    prompts: bool = False
+    areas: bool = False
+    max_prompt_chars: int | None = None
 
 
 @dataclass(frozen=True)

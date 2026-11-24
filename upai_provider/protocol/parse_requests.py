@@ -50,6 +50,8 @@ def _parse_masks(value: object) -> tuple[MaskRequest, ...]:
                 )
                 or 1,
                 url=url,
+                prompt=_optional_str(entry, "prompt"),
+                ref_index=_optional_int(entry, "ref_index"),
             )
         )
 

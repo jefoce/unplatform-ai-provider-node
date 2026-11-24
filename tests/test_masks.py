@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import io
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -26,12 +27,13 @@ from upai_provider.protocol import (
     ProtocolError,
     parse_image_job_request,
 )
-from upai_provider.protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS
+from upai_provider.protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS, MASK_MAX_PROMPT_CHARS
 from upai_provider.uploads import UploadStore
 from upai_provider.validation import check_mask_files
 from upai_provider.validation_image import validate_image
 
 SHA_A = "a" * 64
+SHA_B = "b" * 64
 
 
 def derive(prompt: dict[str, Any]):
@@ -231,6 +233,46 @@ def test_parse_masks_applies_defaults() -> None:
     assert request.masks == (MaskRequest(index=2, image_index=1, url=f"upai-upload:{SHA_A}"),)
 
 
+def test_parse_masks_reads_prompt_and_ref_index() -> None:
+    request = parse_image_job_request(
+        {
+            "model": "sdxl",
+            "prompt": "a car",
+            "masks": [
+                {
+                    "index": 1,
+                    "image_index": 2,
+                    "url": f"upai-upload:{SHA_A}",
+                    "prompt": "a clear sky",
+                    "ref_index": 3,
+                }
+            ],
+        }
+    )
+
+    assert request.masks == (
+        MaskRequest(
+            index=1,
+            image_index=2,
+            url=f"upai-upload:{SHA_A}",
+            prompt="a clear sky",
+            ref_index=3,
+        ),
+    )
+
+
+def test_parse_masks_accepts_an_empty_prompt() -> None:
+    request = parse_image_job_request(
+        {
+            "model": "sdxl",
+            "prompt": "a car",
+            "masks": [{"index": 1, "url": f"upai-upload:{SHA_A}", "prompt": ""}],
+        }
+    )
+
+    assert request.masks[0].prompt == ""
+
+
 @pytest.mark.parametrize(
     "entry",
     [
@@ -275,6 +317,98 @@ def test_a_request_without_masks_still_validates() -> None:
     model = protocol_model(image_prompt())
 
     assert validate_image(ImageJobRequest(model="sdxl", prompt="a car"), model) == 1
+
+
+def areas_model(*, areas: bool = True) -> Model:
+    """Image model with room for two image references and area support."""
+    model = protocol_model(masked_image_prompt())
+    capabilities = model.capabilities
+    references = replace(
+        capabilities.references,
+        image=replace(capabilities.references.image, max=4),
+    )
+    assert capabilities.masks is not None
+    masks = replace(
+        capabilities.masks,
+        prompts=True,
+        areas=areas,
+        max_prompt_chars=MASK_MAX_PROMPT_CHARS,
+    )
+
+    return replace(
+        model,
+        capabilities=replace(capabilities, references=references, masks=masks),
+    )
+
+
+def area_request(
+    *,
+    prompt: str | None = None,
+    ref_index: int | None = None,
+    image_index: int = 1,
+) -> ImageJobRequest:
+    return ImageJobRequest(
+        model="sdxl",
+        prompt="a car",
+        input_references=(
+            InputReference(kind="image", url=f"upai-upload:{SHA_A}", slot=1),
+            InputReference(kind="image", url=f"upai-upload:{SHA_B}", slot=2),
+        ),
+        masks=(
+            MaskRequest(
+                index=1,
+                image_index=image_index,
+                url=f"upai-upload:{SHA_A}",
+                prompt=prompt,
+                ref_index=ref_index,
+            ),
+        ),
+    )
+
+
+def test_empty_area_prompt_is_rejected() -> None:
+    with pytest.raises(ProtocolError) as raised:
+        validate_image(area_request(prompt=""), areas_model())
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.details["field"] == "masks[0].prompt"
+
+
+def test_long_area_prompt_is_rejected() -> None:
+    prompt = "x" * (MASK_MAX_PROMPT_CHARS + 1)
+
+    with pytest.raises(ProtocolError) as raised:
+        validate_image(area_request(prompt=prompt), areas_model())
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.details["field"] == "masks[0].prompt"
+
+
+@pytest.mark.parametrize("ref_index", [1, 3])
+def test_ref_index_outside_the_image_references_is_rejected(ref_index: int) -> None:
+    with pytest.raises(ProtocolError) as raised:
+        validate_image(area_request(ref_index=ref_index), areas_model())
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.details["field"] == "masks[0].ref_index"
+
+
+def test_ref_index_equal_to_image_index_is_rejected() -> None:
+    with pytest.raises(ProtocolError) as raised:
+        validate_image(area_request(ref_index=2, image_index=2), areas_model())
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.details["field"] == "masks[0].ref_index"
+
+
+def test_a_valid_area_passes() -> None:
+    assert validate_image(area_request(prompt="a clear sky", ref_index=2), areas_model()) == 1
+
+
+def test_single_mode_ignores_prompt_and_ref_index() -> None:
+    model = areas_model(areas=False)
+
+    assert validate_image(area_request(prompt="", ref_index=1), model) == 1
 
 
 async def test_size_mismatch_names_the_mask_url(tmp_path: Path) -> None:

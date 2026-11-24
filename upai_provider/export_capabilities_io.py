@@ -87,7 +87,15 @@ def capabilities_from_data(value: object) -> Capabilities:
     masks = None
     if obj.get("masks") is not None:
         masks_obj = _obj(obj.get("masks"), "capabilities.masks")
-        masks = MasksCapability(_int(masks_obj, "max"), _bool(masks_obj, "required"))
+        masks = MasksCapability(
+            _int(masks_obj, "max"),
+            _bool(masks_obj, "required"),
+            _bool(masks_obj, "prompts"),
+            _bool(masks_obj, "areas"),
+            _int(masks_obj, "max_prompt_chars")
+            if masks_obj.get("max_prompt_chars") is not None
+            else None,
+        )
 
     fps = _float(obj, "fps") if obj.get("fps") is not None else None
     audio_output = _bool(obj, "audio_output") if obj.get("audio_output") is not None else None

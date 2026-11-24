@@ -9,9 +9,11 @@ from typing import Any, cast
 import aiohttp.web as web
 import pytest
 from conftest import FakeClock, load_fixture, make_runtime
+from test_export_support import copy_prompt, image_prompt, node
 
 from upai_provider.endpoints.create import create_from_request
 from upai_provider.export_capabilities_io import capabilities_from_data, capabilities_to_data
+from upai_provider.export_graph import derive_export
 from upai_provider.job_service import Kind
 from upai_provider.jobs import JobStore
 from upai_provider.mock import video_models
@@ -22,6 +24,7 @@ from upai_provider.protocol import (
     Export,
     ExportModel,
     Job,
+    MasksCapability,
     Model,
     ModelBinding,
     ProtocolError,
@@ -597,6 +600,64 @@ def test_capabilities_data_reference_label_only_when_set() -> None:
     labeled = replace(base, prompt=prompt)
     for data in (capabilities_to_data(labeled), capabilities_to_wire(labeled)):
         assert cast(dict[str, object], data["prompt"])["reference_label"] == "<{kind}_{n}>"
+
+
+def test_mask_capability_single_mode_defaults() -> None:
+    prompt = copy_prompt(image_prompt())
+    prompt["7"] = node(
+        "UPAIMask",
+        index=1,
+        image_index=1,
+        required=False,
+        invert=False,
+        grow=0,
+        blur=0,
+        mask="",
+    )
+    prompt["5"]["inputs"]["mask"] = ["7", 0]
+    exported = derive_export(
+        source="workflows/demo.json",
+        prompt=prompt,
+        source_mtime=100.0,
+        exported_at="2026-11-06T00:00:00Z",
+        comfy_version="0.43.0",
+    )
+    masks = exported.export.models[0].capabilities.masks
+
+    assert masks is not None
+    assert masks.prompts is False
+    assert masks.areas is False
+    assert masks.max_prompt_chars is None
+
+
+def test_mask_capability_round_trips_area_fields() -> None:
+    base = video_models()[1].capabilities
+    masks = MasksCapability(max=3, required=True, prompts=True, areas=True, max_prompt_chars=500)
+    capabilities = replace(base, masks=masks)
+    data = capabilities_to_data(capabilities)
+
+    assert cast(dict[str, object], data["masks"]) == {
+        "max": 3,
+        "required": True,
+        "prompts": True,
+        "areas": True,
+        "max_prompt_chars": 500,
+    }
+    assert capabilities_from_data(data).masks == masks
+
+
+def test_mask_capability_old_data_loads_area_defaults() -> None:
+    base = video_models()[1].capabilities
+    capabilities = replace(
+        base, masks=MasksCapability(max=2, required=False, prompts=True, areas=True)
+    )
+    data = capabilities_to_data(capabilities)
+    masks_data = cast(dict[str, object], data["masks"])
+    masks_data.pop("prompts")
+    masks_data.pop("areas")
+    masks_data.pop("max_prompt_chars", None)
+
+    assert capabilities_from_data(data).masks == MasksCapability(max=2, required=False)
 
 
 def test_health_wire_instance_fields() -> None:

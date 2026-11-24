@@ -3,6 +3,7 @@
 from .protocol import Model, ProtocolError, VideoJobRequest
 from .validation import (
     check_references,
+    reference_count,
     validate_mask_request,
     validate_negative_prompt,
     validate_prompt,
@@ -49,7 +50,11 @@ def validate_video(request: VideoJobRequest, model: Model) -> None:
     )
 
     check_references(request.input_references, capabilities)
-    validate_mask_request(request.masks, capabilities)
+    validate_mask_request(
+        request.masks,
+        capabilities,
+        image_reference_count=reference_count(request.input_references, "image"),
+    )
 
     frames = capabilities.frames
     if request.frame_images and frames is None:

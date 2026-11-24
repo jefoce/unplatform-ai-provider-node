@@ -21,7 +21,7 @@ from .protocol import (
     ReferenceLimit,
     Upload,
 )
-from .protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS
+from .protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS, MASK_MAX_PROMPT_CHARS
 
 _SNIFF_BYTES = 16
 MASK_MODES = ("L", "1", "LA")
@@ -242,7 +242,12 @@ async def check_image_reference_limits(
             await _check_image_reference(reference.url, limit, uploads, "input_references")
 
 
-def validate_mask_request(masks: tuple[MaskRequest, ...], capabilities: Capabilities) -> None:
+def validate_mask_request(
+    masks: tuple[MaskRequest, ...],
+    capabilities: Capabilities,
+    *,
+    image_reference_count: int,
+) -> None:
     """Check mask presence and indexes against the model capability block."""
     block = capabilities.masks
     if block is None:
@@ -283,6 +288,36 @@ def validate_mask_request(masks: tuple[MaskRequest, ...], capabilities: Capabili
                 details={"field": f"masks[{position}].index"},
             )
         seen.add(mask.index)
+
+        if block.areas and mask.prompt is not None:
+            if not mask.prompt:
+                raise ProtocolError(
+                    "invalid_request",
+                    "mask prompt must not be empty",
+                    details={"field": f"masks[{position}].prompt"},
+                )
+            if len(mask.prompt) > MASK_MAX_PROMPT_CHARS:
+                raise ProtocolError(
+                    "invalid_request",
+                    f"mask prompt exceeds {MASK_MAX_PROMPT_CHARS} characters",
+                    details={"field": f"masks[{position}].prompt"},
+                )
+
+        if (
+            block.areas
+            and mask.ref_index is not None
+            and (
+                mask.ref_index < 2
+                or mask.ref_index > image_reference_count
+                or mask.ref_index == mask.image_index
+            )
+        ):
+            raise ProtocolError(
+                "invalid_request",
+                f"mask ref_index must be between 2 and {image_reference_count} "
+                "and differ from image_index",
+                details={"field": f"masks[{position}].ref_index"},
+            )
 
 
 def _image_size(source: Path | io.BytesIO) -> tuple[int, int] | None:

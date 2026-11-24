@@ -9,6 +9,7 @@ In progress.
 - Optional `features` list in the health response, so clients can detect supported protocol features.
 - Model roles and a tools list, so clients can offer upscale, background removal and segmentation models next to generation.
 - UPAI Mask node and an optional `masks` request field, so a model can take a mask next to an image reference.
+- Optional area prompt and second image reference per mask item, so a mask can describe an edit and name the image it draws from. The mask capability block reports `prompts`, `areas` and `max_prompt_chars`.
 - Byte range requests on result content routes, so clients can seek video playback, plus a larger video and audio reference cap.
 
 ### Changed

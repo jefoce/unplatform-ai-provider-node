@@ -40,6 +40,7 @@ _FIXTURE_SCHEMAS = {
     "create-job-video.json": "create-job",
     "create-job-image.json": "create-job",
     "request-masks.json": "create-job-request",
+    "request-masks-areas.json": "create-job-request",
     "request-masks-size-mismatch.json": "create-job-request",
     "request-masks-missing-image.json": "create-job-request",
     "sync-images.json": "sync-images",
