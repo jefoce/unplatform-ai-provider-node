@@ -87,6 +87,7 @@ def _patch_areas(
                 "mask": "" if mask_path is None else str(mask_path),
                 "prompt": mask.prompt or "",
                 "ref": None if ref_path is None else str(ref_path),
+                "ref_index": mask.ref_index,
             }
         )
 

@@ -88,7 +88,7 @@ class UPaiMask(io.ComfyNode):
                 io.Int.Output("area_count"),
                 io.String.Output("area_prompt"),
                 io.Image.Output("area_refs"),
-                io.Boolean.Output("area_ref_present"),
+                io.String.Output("area_ref_present"),
                 io.String.Output("area_ref_slots"),
                 io.Conditioning.Output("conditioning"),
             ],
@@ -157,7 +157,7 @@ class UPaiMask(io.ComfyNode):
                 0,
                 "",
                 _empty_refs(ref_size),
-                False,
+                "0",
                 "",
                 conditioning,
             )
@@ -179,7 +179,7 @@ class UPaiMask(io.ComfyNode):
             0,
             "",
             _empty_refs(ref_size),
-            False,
+            "0",
             "",
             conditioning,
         )
@@ -215,7 +215,7 @@ class UPaiMask(io.ComfyNode):
                 0,
                 "",
                 _empty_refs(ref_size),
-                False,
+                "",
                 "",
                 conditioning,
             )
@@ -240,9 +240,9 @@ class UPaiMask(io.ComfyNode):
             True,
             area_masks,
             bundle.count,
-            "\n".join(bundle.prompts),
+            bundle.prompt_text,
             area_refs,
-            bundle.has_refs,
+            bundle.ref_present,
             bundle.ref_slots,
             combined,
         )

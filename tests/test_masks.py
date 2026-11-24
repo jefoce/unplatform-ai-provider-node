@@ -28,7 +28,12 @@ from upai_provider.protocol import (
     ProtocolError,
     parse_image_job_request,
 )
-from upai_provider.protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS, MASK_MAX_PROMPT_CHARS
+from upai_provider.protocol.constants import (
+    MASK_AREAS_MAX,
+    MASK_MAX_BYTES,
+    MASK_MAX_PIXELS,
+    MASK_MAX_PROMPT_CHARS,
+)
 from upai_provider.uploads import UploadStore
 from upai_provider.validation import check_mask_files
 from upai_provider.validation_image import validate_image
@@ -140,6 +145,29 @@ def test_node_schema_has_the_mask_inputs_and_outputs() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    "name",
+    ["sd-inpaint-upai.json", "qwen-2-1-mask-edit-upai.json"],
+)
+def test_saved_graph_mask_link_resolves_to_the_same_output_slot(name: str) -> None:
+    schema = UPaiMask.define_schema()
+    path = Path(__file__).resolve().parents[1] / "workflows" / name
+    graph = json.loads(path.read_text(encoding="utf-8"))
+    source = next(item for item in graph["nodes"] if item["type"] == "UPAIMask")
+
+    saved_outputs = source["outputs"]
+    assert [output.id for output in schema.outputs[: len(saved_outputs)]] == [
+        output["name"] for output in saved_outputs
+    ]
+    for link in graph["links"]:
+        if link[1] != source["id"]:
+            continue
+
+        output = schema.outputs[link[2]]
+        assert output.id == saved_outputs[link[2]]["name"]
+        assert output.io_type == link[5]
+
+
 def test_execute_returns_the_mask_at_file_size(tmp_path: Path) -> None:
     set_directories(input=tmp_path)
     image = Image.new("L", (8, 6), 0)
@@ -212,6 +240,18 @@ def _area_mask(path: Path, *, left: bool) -> None:
     image.save(path)
 
 
+def _mask_file(
+    path: Path,
+    box: tuple[int, int, int, int],
+    *,
+    size: tuple[int, int] = (8, 6),
+    value: int = 255,
+) -> None:
+    image = Image.new("L", size, 0)
+    image.paste(value, box)
+    image.save(path)
+
+
 class FakeClip:
     def tokenize(self, text: str) -> str:
         return text
@@ -228,8 +268,20 @@ def test_execute_areas_builds_the_union_and_prompts(tmp_path: Path) -> None:
     Image.new("RGB", (16, 8), (255, 0, 0)).save(ref)
 
     areas = [
-        {"index": 2, "mask": str(tmp_path / "right.png"), "prompt": "right", "ref": str(ref)},
-        {"index": 1, "mask": str(tmp_path / "left.png"), "prompt": "left", "ref": str(ref)},
+        {
+            "index": 2,
+            "mask": str(tmp_path / "right.png"),
+            "prompt": "right",
+            "ref": str(ref),
+            "ref_index": 2,
+        },
+        {
+            "index": 1,
+            "mask": str(tmp_path / "left.png"),
+            "prompt": "left",
+            "ref": str(ref),
+            "ref_index": 1,
+        },
     ]
     result = UPaiMask.execute(
         mode="areas",
@@ -245,9 +297,9 @@ def test_execute_areas_builds_the_union_and_prompts(tmp_path: Path) -> None:
     assert mask.shape == (1, 6, 8)
     assert preview.shape == (1, 6, 8, 3)
     assert area_masks.shape == (2, 6, 8)
-    assert prompt == "left\nright"
+    assert prompt == "Area 1: left\nArea 2: right"
     assert refs.shape == (2, 8, 8, 3)
-    assert ref_present is True
+    assert ref_present == "1,1"
     assert slots == "1,2"
     assert combined is None
     assert mask[0, 0, 0] == pytest.approx(1.0)
@@ -286,6 +338,166 @@ def test_execute_single_mode_keeps_the_input_conditioning(tmp_path: Path) -> Non
     result = UPaiMask.execute(mode="single", conditioning=base, mask="")
 
     assert result.args[9] is base
+
+
+def test_three_areas_build_a_union_equal_to_the_element_wise_max(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "one.png", (0, 0, 4, 3), value=255)
+    _mask_file(tmp_path / "two.png", (2, 1, 6, 5), value=200)
+    _mask_file(tmp_path / "three.png", (4, 3, 8, 6), value=100)
+    areas = [
+        {"index": 2, "mask": str(tmp_path / "two.png")},
+        {"index": 3, "mask": str(tmp_path / "three.png")},
+        {"index": 1, "mask": str(tmp_path / "one.png")},
+    ]
+
+    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+
+    union, area_masks = result.args[0], result.args[3]
+    assert area_masks.shape == (3, 6, 8)
+    np.testing.assert_allclose(np.asarray(union[0]), np.maximum.reduce(np.asarray(area_masks)))
+    assert np.asarray(area_masks[0]).max() == pytest.approx(1.0)
+    assert np.asarray(area_masks[1]).max() == pytest.approx(200 / 255)
+    assert np.asarray(area_masks[2]).max() == pytest.approx(100 / 255)
+
+
+def test_grow_and_blur_apply_to_each_area_mask(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "one.png", (1, 1, 2, 2), size=(9, 9))
+    _mask_file(tmp_path / "two.png", (7, 7, 8, 8), size=(9, 9))
+    areas = [
+        {"index": 1, "mask": str(tmp_path / "one.png")},
+        {"index": 2, "mask": str(tmp_path / "two.png")},
+    ]
+
+    result = UPaiMask.execute(
+        mode="areas",
+        grow=1,
+        blur=1,
+        ref_size=8,
+        upai_areas=json.dumps(areas),
+    )
+
+    union = np.asarray(result.args[0][0])
+    first, second = np.asarray(result.args[3])
+    assert first.sum() == pytest.approx(9.0)
+    assert second.sum() == pytest.approx(9.0)
+    assert first[3, 3] > 0
+    assert first[4, 4] == pytest.approx(0.0)
+    assert second[5, 5] > 0
+    assert second[4, 4] == pytest.approx(0.0)
+
+    np.testing.assert_allclose(union, np.maximum(first, second))
+    assert union.sum() == pytest.approx(first.sum() + second.sum())
+
+
+def test_areas_without_masks_and_required_off_report_nothing(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+
+    result = UPaiMask.execute(mode="areas", required=False, ref_size=8, upai_areas="")
+
+    mask, _, present, area_masks, count, prompt, refs, ref_present, slots, _ = result.args
+    assert present is False
+    assert count == 0
+    assert prompt == ""
+    assert area_masks.shape[0] == 0
+    assert refs.shape == (0, 8, 8, 3)
+    assert ref_present == ""
+    assert slots == ""
+    assert not np.asarray(mask).any()
+
+
+def test_conditioning_adds_one_entry_per_prompted_area(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "one.png", (0, 0, 2, 6))
+    _mask_file(tmp_path / "two.png", (3, 0, 5, 6))
+    _mask_file(tmp_path / "three.png", (6, 0, 8, 6))
+    areas = [
+        {"index": 1, "mask": str(tmp_path / "one.png"), "prompt": "left"},
+        {"index": 2, "mask": str(tmp_path / "two.png"), "prompt": ""},
+        {"index": 3, "mask": str(tmp_path / "three.png"), "prompt": "right"},
+    ]
+    base: list[Any] = [[{"tokens": "base"}, {"weight": 1.0}], [{"tokens": "neg"}, {}]]
+
+    result = UPaiMask.execute(
+        mode="areas",
+        clip=FakeClip(),
+        conditioning=base,
+        area_strength=0.25,
+        area_bounds="default",
+        ref_size=8,
+        upai_areas=json.dumps(areas),
+    )
+
+    combined = result.args[9]
+    assert len(combined) == len(base) + 2
+    assert combined[: len(base)] == base
+    added = combined[len(base) :]
+    assert [entry[0]["tokens"] for entry in added] == ["left", "right"]
+    for entry in added:
+        assert set(entry[1]) >= {"mask", "mask_strength", "set_area_to_bounds"}
+        assert entry[1]["mask"].shape == (1, 6, 8)
+        assert entry[1]["mask_strength"] == pytest.approx(0.25)
+        assert entry[1]["set_area_to_bounds"] is False
+
+
+def test_area_prompt_lists_prompted_areas_in_index_order(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "one.png", (0, 0, 2, 6))
+    _mask_file(tmp_path / "two.png", (3, 0, 5, 6))
+    _mask_file(tmp_path / "three.png", (6, 0, 8, 6))
+    areas = [
+        {"index": 3, "mask": str(tmp_path / "three.png"), "prompt": "tree"},
+        {"index": 1, "mask": str(tmp_path / "one.png"), "prompt": "sky"},
+        {"index": 2, "mask": str(tmp_path / "two.png"), "prompt": ""},
+    ]
+
+    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+
+    assert result.args[5] == "Area 1: sky\nArea 3: tree"
+
+
+def test_area_refs_are_black_without_a_ref_and_cover_fitted_with_one(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "one.png", (0, 0, 4, 6))
+    _mask_file(tmp_path / "two.png", (4, 0, 8, 6))
+    ref = tmp_path / "red.png"
+    Image.new("RGB", (16, 8), (255, 0, 0)).save(ref)
+    areas = [
+        {"index": 1, "mask": str(tmp_path / "one.png"), "ref": str(ref), "ref_index": 2},
+        {"index": 2, "mask": str(tmp_path / "two.png")},
+    ]
+
+    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+
+    refs = np.asarray(result.args[6])
+    assert refs.shape == (2, 8, 8, 3)
+    np.testing.assert_allclose(refs[0, :, :, 0], np.ones((8, 8)), atol=1e-6)
+    np.testing.assert_allclose(refs[0, :, :, 1:], np.zeros((8, 8, 2)))
+    assert not refs[1].any()
+    assert result.args[7] == "1,0"
+    assert result.args[8] == "2,0"
+
+
+def test_area_ref_present_and_slots_name_each_area(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "one.png", (0, 0, 2, 6))
+    _mask_file(tmp_path / "two.png", (3, 0, 5, 6))
+    _mask_file(tmp_path / "three.png", (6, 0, 8, 6))
+    red = tmp_path / "red.png"
+    blue = tmp_path / "blue.png"
+    Image.new("RGB", (8, 8), (255, 0, 0)).save(red)
+    Image.new("RGB", (8, 8), (0, 0, 255)).save(blue)
+    areas = [
+        {"index": 1, "mask": str(tmp_path / "one.png"), "ref": str(red), "ref_index": 2},
+        {"index": 2, "mask": str(tmp_path / "two.png")},
+        {"index": 3, "mask": str(tmp_path / "three.png"), "ref": str(blue), "ref_index": 3},
+    ]
+
+    result = UPaiMask.execute(mode="areas", ref_size=4, upai_areas=json.dumps(areas))
+
+    assert result.args[7] == "1,0,1"
+    assert result.args[8] == "2,0,3"
 
 
 def test_grow_blur_and_erode_on_a_known_mask() -> None:
@@ -435,6 +647,31 @@ def test_areas_mode_reports_prompts_and_areas() -> None:
     assert masks.max_prompt_chars == MASK_MAX_PROMPT_CHARS
 
 
+@pytest.mark.parametrize("required", [False, True])
+def test_areas_capability_follows_the_required_input(required: bool) -> None:
+    model = derive(areas_image_prompt(required=required)).export.models[0]
+
+    assert model.capabilities.masks is not None
+    masks = model.capabilities.masks
+    assert masks.max == MASK_AREAS_MAX
+    assert masks.required is required
+    assert masks.prompts is True
+    assert masks.areas is True
+    assert masks.max_prompt_chars == MASK_MAX_PROMPT_CHARS
+
+
+def test_single_capability_omits_prompt_and_area_fields() -> None:
+    model = derive(masked_image_prompt(index=2, required=True)).export.models[0]
+
+    assert model.capabilities.masks is not None
+    masks = model.capabilities.masks
+    assert masks.max == 2
+    assert masks.required is True
+    assert masks.prompts is False
+    assert masks.areas is False
+    assert masks.max_prompt_chars is None
+
+
 def test_two_areas_nodes_are_invalid() -> None:
     prompt = areas_image_prompt()
     prompt["8"] = node("UPAIMask", mode="areas", index=2, image_index=1)
@@ -442,10 +679,7 @@ def test_two_areas_nodes_are_invalid() -> None:
 
     build = derive(prompt)
 
-    assert any(
-        "Use one UPAI Mask in areas mode per workflow." in reason
-        for reason in build.invalid_reasons.values()
-    )
+    assert set(build.invalid_reasons.values()) == {"Use one UPAI Mask in areas mode per workflow."}
 
 
 def test_areas_and_single_nodes_are_invalid() -> None:
@@ -455,9 +689,7 @@ def test_areas_and_single_nodes_are_invalid() -> None:
 
     build = derive(prompt)
 
-    assert any(
-        "Use one mask mode per workflow." in reason for reason in build.invalid_reasons.values()
-    )
+    assert set(build.invalid_reasons.values()) == {"Use one mask mode per workflow."}
 
 
 def test_missing_required_mask_returns_the_exact_message() -> None:
@@ -537,7 +769,46 @@ def test_long_area_prompt_is_rejected() -> None:
         validate_image(area_request(prompt=prompt), areas_model())
 
     assert raised.value.code == "invalid_request"
+    assert raised.value.message == f"mask prompt exceeds {MASK_MAX_PROMPT_CHARS} characters"
     assert raised.value.details["field"] == "masks[0].prompt"
+
+
+def test_duplicate_mask_indexes_are_rejected() -> None:
+    request = ImageJobRequest(
+        model="sdxl",
+        prompt="a car",
+        input_references=(
+            InputReference(kind="image", url=f"upai-upload:{SHA_A}", slot=1),
+            InputReference(kind="image", url=f"upai-upload:{SHA_B}", slot=2),
+        ),
+        masks=(
+            MaskRequest(
+                index=1,
+                image_index=1,
+                url=f"upai-upload:{SHA_A}",
+                prompt="left",
+                ref_index=2,
+            ),
+            MaskRequest(
+                index=1,
+                image_index=1,
+                url=f"upai-upload:{SHA_B}",
+                prompt="right",
+                ref_index=2,
+            ),
+        ),
+    )
+
+    model = areas_model()
+    assert model.capabilities.masks is not None
+    masks = replace(model.capabilities.masks, max=3)
+    model = replace(model, capabilities=replace(model.capabilities, masks=masks))
+
+    with pytest.raises(ProtocolError) as raised:
+        validate_image(request, model)
+
+    assert raised.value.message == "mask indexes must be unique"
+    assert raised.value.details["field"] == "masks[1].index"
 
 
 @pytest.mark.parametrize("ref_index", [1, 3])
@@ -546,6 +817,9 @@ def test_ref_index_outside_the_image_references_is_rejected(ref_index: int) -> N
         validate_image(area_request(ref_index=ref_index), areas_model())
 
     assert raised.value.code == "invalid_request"
+    assert (
+        raised.value.message == "mask ref_index must be between 2 and 2 and differ from image_index"
+    )
     assert raised.value.details["field"] == "masks[0].ref_index"
 
 
@@ -554,6 +828,9 @@ def test_ref_index_equal_to_image_index_is_rejected() -> None:
         validate_image(area_request(ref_index=2, image_index=2), areas_model())
 
     assert raised.value.code == "invalid_request"
+    assert (
+        raised.value.message == "mask ref_index must be between 2 and 2 and differ from image_index"
+    )
     assert raised.value.details["field"] == "masks[0].ref_index"
 
 

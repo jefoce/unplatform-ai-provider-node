@@ -23,6 +23,7 @@ class Area:
     mask: str
     prompt: str
     ref: str | None
+    ref_index: int | None
 
 
 @dataclass(frozen=True)
@@ -32,16 +33,14 @@ class AreaBundle:
     masks: np.ndarray
     union: np.ndarray
     prompts: tuple[str, ...]
+    prompt_text: str
     refs: np.ndarray
+    ref_present: str
     ref_slots: str
 
     @property
     def count(self) -> int:
         return len(self.prompts)
-
-    @property
-    def has_refs(self) -> bool:
-        return len(self.refs) > 0
 
 
 def parse_areas(value: str) -> tuple[Area, ...]:
@@ -70,12 +69,20 @@ def parse_areas(value: str) -> tuple[Area, ...]:
         mask = item.get("mask")
         prompt = item.get("prompt")
         ref = item.get("ref")
+        ref_index = item.get("ref_index")
         areas.append(
             Area(
                 index=index,
                 mask=mask if isinstance(mask, str) else "",
                 prompt=prompt if isinstance(prompt, str) else "",
                 ref=ref if isinstance(ref, str) and ref else None,
+                ref_index=(
+                    ref_index
+                    if isinstance(ref_index, int)
+                    and not isinstance(ref_index, bool)
+                    and ref_index >= 1
+                    else None
+                ),
             )
         )
 
@@ -160,7 +167,9 @@ def build_areas(
             masks=np.zeros((0, 0, 0), dtype=np.float32),
             union=np.zeros((0, 0), dtype=np.float32),
             prompts=(),
+            prompt_text="",
             refs=np.zeros((0, ref_size, ref_size, 3), dtype=np.float32),
+            ref_present="",
             ref_slots="",
         )
 
@@ -168,22 +177,31 @@ def build_areas(
     masks = [_resize(mask, shape) for _, mask in loaded]
     union = np.maximum.reduce(masks)
     prompts = tuple(area.prompt for area, _ in loaded)
+    prompt_text = "\n".join(
+        f"Area {area.index}: {area.prompt}" for area, _ in loaded if area.prompt
+    )
 
     frames: list[np.ndarray] = []
+    present: list[str] = []
     slots: list[str] = []
     for area, _ in loaded:
         frame = _cover_fit(area.ref, ref_size)
         if frame is None:
+            frames.append(np.zeros((ref_size, ref_size, 3), dtype=np.float32))
+            present.append("0")
+            slots.append("0")
             continue
 
         frames.append(frame)
-        slots.append(str(area.index))
+        present.append("1")
+        slots.append("0" if area.ref_index is None else str(area.ref_index))
 
-    refs = np.stack(frames) if frames else np.zeros((0, ref_size, ref_size, 3), dtype=np.float32)
     return AreaBundle(
         masks=np.stack(masks),
         union=union,
         prompts=prompts,
-        refs=refs,
+        prompt_text=prompt_text,
+        refs=np.stack(frames),
+        ref_present=",".join(present),
         ref_slots=",".join(slots),
     )

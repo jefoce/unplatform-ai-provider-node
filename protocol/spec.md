@@ -307,10 +307,10 @@ Outputs:
 | `present` | boolean | False when no mask file is bound. |
 | `area_masks` | MASK | One mask per area, ordered by area index. |
 | `area_count` | integer | Number of areas. |
-| `area_prompt` | string | Area prompts, one per line, ordered by area index. |
-| `area_refs` | IMAGE | Cover-fit ref frames of `ref_size` square pixels. |
-| `area_ref_present` | boolean | True when at least one area carries a ref. |
-| `area_ref_slots` | string | Comma-separated area indexes that carry a ref. |
+| `area_prompt` | string | `Area k: <prompt>` lines for areas with a prompt, ordered by area index. |
+| `area_refs` | IMAGE | One cover-fit ref frame of `ref_size` square pixels per area, a black frame when the area has no ref. |
+| `area_ref_present` | string | `1` or `0` per area, ordered by area index. |
+| `area_ref_slots` | string | Image ref slot per area, `0` when the area has no ref, ordered by area index. |
 | `conditioning` | CONDITIONING | Input conditioning plus one masked conditioning per area prompt. The input passes through when `clip` or `conditioning` is unconnected. |
 
 With no bound file the single mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`. In areas mode the mask files keep their own size and the sampler resizes each area mask to the latent.
