@@ -5,7 +5,7 @@ from pathlib import Path
 REFERENCE_LABEL_MAX_CHARS = 64
 
 # Wire feature strings, appended only once the matching route or field exists.
-FEATURES: tuple[str, ...] = ("tools.v1", "masks.v1", "outputs.v1", "range.v1")
+FEATURES: tuple[str, ...] = ("tools.v1", "masks.v1", "outputs.v1", "range.v1", "masks.v2")
 
 MASK_INDEX_MAX = 8
 MASK_IMAGE_INDEX_MAX = 4
