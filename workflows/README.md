@@ -21,6 +21,14 @@
 <td><a href="background-removal-upai.json">JSON</a><br><a href="background-removal-readme.md">Guide</a><br><a href="background-removal-skill.md">Skill</a></td>
 </tr>
 <tr>
+<td width="90" align="center"></td>
+<td>Clean Up Core Inpaint</td>
+<td>Image</td>
+<td>Object removal with 1 reference and 1 required mask. No prompt. Core chain, result at input size.</td>
+<td>8 GB</td>
+<td><a href="clean-up-core-inpaint-upai.json">JSON</a><br><a href="clean-up-core-inpaint-readme.md">Guide</a><br><a href="clean-up-core-inpaint-skill.md">Skill</a></td>
+</tr>
+<tr>
 <td width="90" align="center"><a href="flux-2-klein-readme.md"><img src="../docs/images/flux-2-klein.png" width="64" alt=""></a></td>
 <td>FLUX.2 Klein</td>
 <td>Image</td>
@@ -86,6 +94,14 @@
 </tr>
 <tr>
 <td width="90" align="center"></td>
+<td>Qwen 2.1 Mask Areas</td>
+<td>Image</td>
+<td>Region edit on Qwen 2.1 with 1 reference, 1 to 8 painted areas and one prompt per area.</td>
+<td>12 GB</td>
+<td><a href="qwen-2-1-mask-areas-upai.json">JSON</a><br><a href="qwen-2-1-mask-areas-readme.md">Guide</a><br><a href="qwen-2-1-mask-areas-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
 <td>Qwen 2.1 Mask Edit</td>
 <td>Image</td>
 <td>Masked image-to-image with 1 reference and 1 mask.</td>
@@ -99,6 +115,14 @@
 <td>Masked image-to-image with 1 reference and 1 mask on an SD or SDXL checkpoint.</td>
 <td>8 GB</td>
 <td><a href="sd-inpaint-upai.json">JSON</a><br><a href="sd-inpaint-readme.md">Guide</a><br><a href="sd-inpaint-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>SDXL Mask Areas</td>
+<td>Image</td>
+<td>Regional inpainting on SDXL with 1 reference, 1 to 8 painted areas and one global prompt.</td>
+<td>8 GB</td>
+<td><a href="sdxl-mask-areas-upai.json">JSON</a><br><a href="sdxl-mask-areas-readme.md">Guide</a><br><a href="sdxl-mask-areas-skill.md">Skill</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="wan-2-2-readme.md"><img src="../docs/images/wan-2-2.png" width="64" alt=""></a></td>
