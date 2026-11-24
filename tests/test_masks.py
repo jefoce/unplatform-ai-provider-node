@@ -12,6 +12,7 @@ from typing import Any
 
 import numpy as np
 import pytest
+from conftest import load_fixture
 from PIL import Image
 from test_export_support import copy_prompt, image_prompt, node
 from test_nodes_support import set_directories
@@ -729,6 +730,21 @@ def areas_model(*, areas: bool = True) -> Model:
     )
 
 
+def mask_areas_fixture_model() -> Model:
+    """Image model matching models-mask-areas.json."""
+    model = areas_model()
+    capabilities = model.capabilities
+    assert capabilities.masks is not None
+
+    return replace(
+        model,
+        capabilities=replace(
+            capabilities,
+            masks=replace(capabilities.masks, max=MASK_AREAS_MAX),
+        ),
+    )
+
+
 def area_request(
     *,
     prompt: str | None = None,
@@ -809,6 +825,25 @@ def test_duplicate_mask_indexes_are_rejected() -> None:
 
     assert raised.value.message == "mask indexes must be unique"
     assert raised.value.details["field"] == "masks[1].index"
+
+
+@pytest.mark.parametrize(
+    ("fixture", "field"),
+    [
+        ("request-masks-areas-bad-ref-index.json", "masks[0].ref_index"),
+        ("request-masks-areas-duplicate-index.json", "masks[1].index"),
+        ("request-masks-areas-prompt-too-long.json", "masks[0].prompt"),
+    ],
+)
+def test_invalid_area_fixture_is_rejected_by_the_validator(fixture: str, field: str) -> None:
+    request = parse_image_job_request(load_fixture(fixture))
+
+    with pytest.raises(ProtocolError) as raised:
+        validate_image(request, mask_areas_fixture_model())
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.status == 400
+    assert raised.value.details["field"] == field
 
 
 @pytest.mark.parametrize("ref_index", [1, 3])

@@ -1,0 +1,52 @@
+{
+  "data": [
+    {
+      "id": "demo.clean-up",
+      "name": "Demo Clean Up",
+      "description": "",
+      "kind": "image",
+      "role": "clean_up",
+      "input_kind": "image",
+      "output_kind": "image",
+      "status": "ready",
+      "status_reason": null,
+      "updated_at": "2026-11-05T12:00:00Z",
+      "pricing": {
+        "per_run_usd": 0
+      },
+      "capabilities": {
+        "prompt": {
+          "required": false,
+          "max_chars": 0
+        },
+        "negative_prompt": false,
+        "references": {
+          "image": {
+            "max": 1,
+            "required": 1
+          },
+          "video": {
+            "max": 0,
+            "required": 0
+          },
+          "audio": {
+            "max": 0,
+            "required": 0
+          }
+        },
+        "resolutions": [],
+        "default_resolution": "",
+        "aspect_ratios": [],
+        "default_aspect_ratio": "",
+        "sizes": {},
+        "seed": false,
+        "reference_limits": {
+          "image": {
+            "max_bytes": 0,
+            "formats": []
+          }
+        }
+      }
+    }
+  ]
+}

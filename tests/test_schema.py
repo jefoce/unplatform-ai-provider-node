@@ -25,10 +25,13 @@ from upai_provider.protocol import Job, JobProgress, job_to_wire
 _FIXTURE_SCHEMAS = {
     "health.json": "health",
     "health-features.json": "health",
+    "health-features-masks-v2.json": "health",
     "models-video.json": "models",
     "models-image.json": "models",
     "models-invalid.json": "models",
+    "models-mask-areas.json": "models",
     "tools-models.json": "models",
+    "tools-models-clean-up.json": "models",
     "job-pending.json": "job",
     "job-in_progress.json": "job",
     "job-completed.json": "job",
@@ -41,6 +44,7 @@ _FIXTURE_SCHEMAS = {
     "create-job-image.json": "create-job",
     "request-masks.json": "create-job-request",
     "request-masks-areas.json": "create-job-request",
+    "request-masks-areas-duplicate-index.json": "create-job-request",
     "request-masks-size-mismatch.json": "create-job-request",
     "request-masks-missing-image.json": "create-job-request",
     "sync-images.json": "sync-images",
@@ -64,9 +68,22 @@ _FIXTURE_SCHEMAS = {
 }
 
 
+# The schema enforces these rules, so each fixture must fail validation.
+_INVALID_FIXTURE_SCHEMAS = {
+    "request-masks-areas-bad-ref-index.json": "create-job-request",
+    "request-masks-areas-prompt-too-long.json": "create-job-request",
+}
+
+
 @pytest.mark.parametrize(("fixture", "schema"), _FIXTURE_SCHEMAS.items())
 def test_fixture_validates(fixture: str, schema: str) -> None:
     assert_schema(load_fixture(fixture), schema)
+
+
+@pytest.mark.parametrize(("fixture", "schema"), _INVALID_FIXTURE_SCHEMAS.items())
+def test_invalid_fixture_fails_schema(fixture: str, schema: str) -> None:
+    with pytest.raises(jsonschema.ValidationError):
+        assert_schema(load_fixture(fixture), schema)
 
 
 def test_every_schema_file_is_draft_2020_12() -> None:

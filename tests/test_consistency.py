@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from conftest import FIXTURE_DIR, SCHEMA_DIR, assert_schema, load_fixture
-from test_schema import _FIXTURE_SCHEMAS
+from test_schema import _FIXTURE_SCHEMAS, _INVALID_FIXTURE_SCHEMAS
 
 import upai_provider.protocol.constants as protocol_constants
 from upai_provider.config import Config
@@ -124,7 +124,7 @@ def test_every_fixture_is_mapped() -> None:
     fixtures = {
         path.name for path in FIXTURE_DIR.glob("*.json") if not path.name.startswith("forward-")
     }
-    mapped = set(_FIXTURE_SCHEMAS)
+    mapped = set(_FIXTURE_SCHEMAS) | set(_INVALID_FIXTURE_SCHEMAS)
 
     unmapped = sorted(fixtures - mapped)
     assert not unmapped, f"fixtures without a schema mapping: {unmapped}"

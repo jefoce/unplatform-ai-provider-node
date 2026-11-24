@@ -1,14 +1,17 @@
 # upai/1 fixtures
 
-Example documents for `upai/1`. Every listed file is valid JSON and validates against the schema listed here. The forward-compatibility fixtures are collected in their own table at the end.
+Example documents for `upai/1`. Every fixture outside the invalid and forward-compatibility tables is valid JSON and validates against the schema listed here. The forward-compatibility fixtures are collected in their own table at the end.
 
 | Fixture | Schema |
 |---|---|
 | `health.json` | `../schema/health.schema.json` |
 | `health-features.json` | `../schema/health.schema.json` |
+| `health-features-masks-v2.json` | `../schema/health.schema.json` |
 | `models-video.json` | `../schema/models.schema.json` |
 | `models-image.json` | `../schema/models.schema.json` |
+| `models-mask-areas.json` | `../schema/models.schema.json` |
 | `tools-models.json` | `../schema/models.schema.json` |
+| `tools-models-clean-up.json` | `../schema/models.schema.json` |
 | `job-pending.json` | `../schema/job.schema.json` |
 | `job-in_progress.json` | `../schema/job.schema.json` |
 | `job-completed.json` | `../schema/job.schema.json` |
@@ -20,6 +23,7 @@ Example documents for `upai/1`. Every listed file is valid JSON and validates ag
 | `create-job-video.json` | `../schema/create-job.schema.json` |
 | `create-job-image.json` | `../schema/create-job.schema.json` |
 | `request-masks.json` | `../schema/create-job-request.schema.json` |
+| `request-masks-areas-duplicate-index.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-size-mismatch.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-missing-image.json` | `../schema/create-job-request.schema.json` |
 | `sync-images.json` | `../schema/sync-images.schema.json` |
@@ -40,6 +44,15 @@ Example documents for `upai/1`. Every listed file is valid JSON and validates ag
 | `error-job_failed.json` | `../schema/error.schema.json` |
 | `error-internal.json` | `../schema/error.schema.json` |
 | `error-timeout.json` | `../schema/error.schema.json` |
+
+Invalid request fixtures are bodies the pack rejects. They fail the schema below.
+
+| Fixture | Schema | Rejected for |
+|---|---|---|
+| `request-masks-areas-bad-ref-index.json` | `../schema/create-job-request.schema.json` | `ref_index` below 2 |
+| `request-masks-areas-prompt-too-long.json` | `../schema/create-job-request.schema.json` | mask `prompt` over 500 characters |
+
+A duplicate mask index is a runtime rule the schema cannot express, so its fixture validates above and the validator tests cover it.
 
 Forward-compatibility fixtures describe documents this pack never produces. They test client tolerance for values a future `upai/1` server may add, so they are not listed above and do not validate against the strict enums in the schemas.
 
