@@ -384,7 +384,14 @@ async def check_mask_files(
             )
 
         bound = sizes.get(mask.image_index)
-        if mask.image_index in sizes and bound is None:
+        if mask.image_index not in sizes:
+            raise ProtocolError(
+                "invalid_request",
+                f"mask needs image reference {mask.image_index}",
+                details={"field": f"masks[{position}].image_index"},
+            )
+
+        if bound is None:
             raise ProtocolError(
                 "invalid_request",
                 "mask bound image size cannot be measured",

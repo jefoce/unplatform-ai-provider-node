@@ -41,6 +41,7 @@ _FIXTURE_SCHEMAS = {
     "create-job-image.json": "create-job",
     "request-masks.json": "create-job-request",
     "request-masks-size-mismatch.json": "create-job-request",
+    "request-masks-missing-image.json": "create-job-request",
     "sync-images.json": "sync-images",
     "error-invalid_request.json": "error",
     "error-unauthorized.json": "error",
