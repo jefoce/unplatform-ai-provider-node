@@ -24,6 +24,7 @@ from .protocol import (
 from .protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS
 
 _SNIFF_BYTES = 16
+MASK_MODES = ("L", "1", "LA")
 
 
 class _UploadLookup(Protocol):
@@ -324,19 +325,19 @@ def _check_mask_file(path: Path, field: str, bound: tuple[int, int] | None) -> N
     width, height = 0, 0
     try:
         with Image.open(path) as image:
-            width, height = image.size
             if image.format != "PNG":
                 raise ProtocolError(
                     "invalid_request",
                     "mask must be a PNG",
                     details={"field": field},
                 )
-            if image.mode != "L":
+            if image.mode not in MASK_MODES:
                 raise ProtocolError(
                     "invalid_request",
-                    "mask must be 8-bit grayscale",
+                    "mask must be L, 1 or LA PNG",
                     details={"field": field},
                 )
+            width, height = image.convert("L").size
     except (OSError, UnidentifiedImageError, Image.DecompressionBombError) as exc:
         raise ProtocolError(
             "invalid_request",
@@ -361,7 +362,7 @@ async def check_mask_files(
     references: tuple[InputReference, ...],
     uploads: _UploadLookup,
 ) -> None:
-    """Check PNG magic, grayscale mode and the bound image size for every mask."""
+    """Check PNG magic, L, 1 or LA mode and the bound image size for every mask."""
     sizes: dict[int, tuple[int, int] | None] = {}
     for reference in references:
         if reference.kind != "image":

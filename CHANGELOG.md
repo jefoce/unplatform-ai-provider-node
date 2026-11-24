@@ -14,6 +14,7 @@ In progress.
 ### Changed
 
 - Output indexes are zero-based and match the content route index.
+- Mask uploads also accept 1-bit and LA PNGs, using the L channel.
 
 ## 0.1.1 - 2026-11-11
 

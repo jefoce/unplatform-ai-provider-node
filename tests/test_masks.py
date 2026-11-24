@@ -125,6 +125,30 @@ def test_execute_returns_the_mask_at_file_size(tmp_path: Path) -> None:
     assert mask[0, 0, 7] == pytest.approx(0.0)
 
 
+@pytest.mark.parametrize("mode", ["1", "LA"])
+def test_one_bit_and_la_masks_match_the_l_plane(tmp_path: Path, mode: str) -> None:
+    set_directories(input=tmp_path)
+    base = Image.new("L", (8, 6), 0)
+    base.paste(255, (0, 0, 4, 6))
+    base.save(tmp_path / "base.png")
+    base.convert(mode).save(tmp_path / "converted.png")
+
+    def plane(name: str) -> np.ndarray:
+        result = UPaiMask.execute(
+            index=1,
+            image_index=1,
+            required=False,
+            invert=False,
+            grow=0,
+            blur=0,
+            mask=name,
+        )
+
+        return np.asarray(result.args[0][0])
+
+    np.testing.assert_array_equal(plane("converted.png"), plane("base.png"))
+
+
 def test_execute_without_a_mask_returns_zeros(tmp_path: Path) -> None:
     set_directories(input=tmp_path)
 
@@ -286,6 +310,44 @@ async def test_rgb_mask_is_rejected(tmp_path: Path) -> None:
         await check_mask_files(masks=masks, references=references, uploads=uploads)
 
     assert raised.value.details["field"] == "masks[0].url"
+
+
+@pytest.mark.parametrize("mode", ["1", "LA"])
+async def test_one_bit_and_la_masks_are_accepted(tmp_path: Path, mode: str) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
+    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, mode))
+
+    await check_mask_files(
+        masks=(MaskRequest(index=1, image_index=1, url=mask.ref),),
+        references=(InputReference(kind="image", url=image.ref, slot=1),),
+        uploads=uploads,
+    )
+
+
+async def test_palette_mask_is_rejected(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
+    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, "P"))
+
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(
+            masks=(MaskRequest(index=1, image_index=1, url=mask.ref),),
+            references=(InputReference(kind="image", url=image.ref, slot=1),),
+            uploads=uploads,
+        )
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.details["field"] == "masks[0].url"
+    assert raised.value.message == "mask must be L, 1 or LA PNG"
 
 
 async def test_data_bound_reference_size_is_measured(tmp_path: Path) -> None:
