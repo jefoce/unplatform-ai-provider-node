@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import io
+import time
 from pathlib import Path
 from typing import Any
 
@@ -154,6 +155,44 @@ def test_grow_blur_and_erode_on_a_known_mask() -> None:
 
     blurred = blur_mask(mask, 1)
     assert blurred[1:4, 1:4] == pytest.approx(1.0 / 9.0)
+
+
+def reference_grow(mask: np.ndarray, pixels: int) -> np.ndarray:
+    radius = abs(int(pixels))
+    if radius == 0:
+        return mask
+
+    result = np.asarray(mask, dtype=np.float32)
+    height, width = result.shape
+    for _ in range(radius):
+        padded = np.pad(result, 1, mode="edge")
+        neighbours = [padded[y : y + height, x : x + width] for y in range(3) for x in range(3)]
+        result = np.maximum.reduce(neighbours) if pixels > 0 else np.minimum.reduce(neighbours)
+
+    return result
+
+
+@pytest.mark.parametrize("size", [(1, 1), (3, 4), (7, 9), (32, 16)])
+@pytest.mark.parametrize("radius", [0, 1, 2, 5, 64])
+@pytest.mark.parametrize("sign", [1, -1])
+def test_grow_mask_matches_a_step_loop_on_random_masks(
+    size: tuple[int, int], radius: int, sign: int
+) -> None:
+    mask = np.random.default_rng(radius + size[0]).random(size, dtype=np.float32)
+    pixels = sign * radius
+
+    np.testing.assert_array_equal(grow_mask(mask, pixels), reference_grow(mask, pixels))
+
+
+def test_grow_mask_radius_64_on_256_square_completes_under_a_generous_bound() -> None:
+    mask = np.random.default_rng(0).random((256, 256), dtype=np.float32)
+    grow_mask(mask, 64)  # Warm the allocation path before timing it
+
+    started = time.perf_counter()
+    grow_mask(mask, 64)
+    elapsed = time.perf_counter() - started
+
+    assert elapsed < 0.05
 
 
 def test_parse_masks_applies_defaults() -> None:
