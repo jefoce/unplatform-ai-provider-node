@@ -2,20 +2,30 @@
 
 ## 0.2.0 - unreleased
 
-In progress.
-
 ### Added
 
 - Optional `features` list in the health response, so clients can detect supported protocol features.
-- Model roles and a tools list, so clients can offer upscale, background removal and segmentation models next to generation.
+- Model roles and a tools list, so clients can offer upscale, background removal, segmentation and clean up models next to generation.
+- `outputs` array in the job object with a zero-based `index`, media type and role, so a client can address each result on the content route.
 - UPAI Mask node and an optional `masks` request field, so a model can take a mask next to an image reference.
+- Mask single and areas modes. Single mode binds one mask to one image reference. Areas mode returns the union of the area masks and one mask per area.
 - Optional area prompt and second image reference per mask item, so a mask can describe an edit and name the image it draws from. The mask capability block reports `prompts`, `areas` and `max_prompt_chars`.
-- Byte range requests on result content routes, so clients can seek video playback, plus a larger video and audio reference cap.
+- `clean_up` model role that removes content inside one mask from one image and restores the input size on the result.
+- RGBA PNG output when a mask is connected, and optional mask output next to the result.
+- Byte range requests on result content routes, so clients can seek video playback.
+- Example workflows for mask edit, mask areas, inpainting, background removal, image upscale and clean up.
 
 ### Changed
 
-- Output indexes are zero-based and match the content route index.
 - Mask uploads also accept 1-bit and LA PNGs, using the L channel.
+- The masks request carries `image_index`, `prompt` and `ref_index` per item.
+- Video and audio references may be up to 1 GiB.
+
+### Fixed
+
+- An oversized mask returns `413` with `too_large`.
+- A mask that names an absent image reference returns `400` with `invalid_request`.
+- Growing and eroding a mask use a separable window, so large masks no longer stall.
 
 ## 0.1.1 - 2026-11-11
 
