@@ -169,14 +169,18 @@ def _decode_data_url(url: str, field: str) -> bytes:
         ) from exc
 
 
+def _too_large(message: str, field: str) -> ProtocolError:
+    return ProtocolError(
+        "too_large",
+        message,
+        details={"field": field},
+        status=413,
+    )
+
+
 def _check_size(size: int, limit: ReferenceLimit, field: str) -> None:
     if size > limit.max_bytes:
-        raise ProtocolError(
-            "too_large",
-            f"image reference exceeds {limit.max_bytes} bytes",
-            details={"field": field},
-            status=413,
-        )
+        raise _too_large(f"image reference exceeds {limit.max_bytes} bytes", field)
 
 
 def _check_format(data: bytes, limit: ReferenceLimit, field: str) -> None:
@@ -308,11 +312,7 @@ def _upload_image_size(url: str, uploads: _UploadLookup) -> tuple[int, int] | No
 
 def _check_mask_file(path: Path, field: str, bound: tuple[int, int] | None) -> None:
     if path.stat().st_size > MASK_MAX_BYTES:
-        raise ProtocolError(
-            "invalid_request",
-            f"mask exceeds {MASK_MAX_BYTES} bytes",
-            details={"field": field},
-        )
+        raise _too_large(f"mask exceeds {MASK_MAX_BYTES} bytes", field)
 
     if detect_image_format(_read_prefix(path)) != "png":
         raise ProtocolError(
@@ -345,11 +345,7 @@ def _check_mask_file(path: Path, field: str, bound: tuple[int, int] | None) -> N
         ) from exc
 
     if width * height > MASK_MAX_PIXELS:
-        raise ProtocolError(
-            "invalid_request",
-            f"mask exceeds {MASK_MAX_PIXELS} pixels",
-            details={"field": field},
-        )
+        raise _too_large(f"mask exceeds {MASK_MAX_PIXELS} pixels", field)
 
     if bound is not None and (width, height) != bound:
         raise ProtocolError(

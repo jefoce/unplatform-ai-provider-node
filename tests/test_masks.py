@@ -25,6 +25,7 @@ from upai_provider.protocol import (
     ProtocolError,
     parse_image_job_request,
 )
+from upai_provider.protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS
 from upai_provider.uploads import UploadStore
 from upai_provider.validation import check_mask_files
 from upai_provider.validation_image import validate_image
@@ -321,6 +322,67 @@ async def test_present_image_reference_at_image_index_one_passes(tmp_path: Path)
         references=(InputReference(kind="image", url=image.ref, slot=1),),
         uploads=uploads,
     )
+
+
+async def test_mask_over_byte_cap_returns_too_large(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
+    sha = "b" * 64
+    path = uploads.root / f"{sha}.png"
+    with path.open("wb") as file:
+        file.truncate(MASK_MAX_BYTES + 1)
+    references = (InputReference(kind="image", url=image.ref, slot=1),)
+    masks = (MaskRequest(index=1, image_index=1, url=f"upai-upload:{sha}"),)
+
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(masks=masks, references=references, uploads=uploads)
+
+    assert raised.value.status == 413
+    assert raised.value.code == "too_large"
+    assert raised.value.details["field"] == "masks[0].url"
+
+
+async def test_mask_over_pixel_cap_returns_too_large(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
+    width = MASK_MAX_PIXELS // 4000 + 1
+    mask = await uploads.save("mask.png", "image/png", png_bytes(width, 4000, "L"))
+    references = (InputReference(kind="image", url=image.ref, slot=1),)
+    masks = (MaskRequest(index=1, image_index=1, url=mask.ref),)
+
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(masks=masks, references=references, uploads=uploads)
+
+    assert raised.value.status == 413
+    assert raised.value.code == "too_large"
+    assert raised.value.details["field"] == "masks[0].url"
+
+
+async def test_malformed_png_stays_invalid_request(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
+    mask = await uploads.save("mask.png", "image/png", b"not a png")
+    references = (InputReference(kind="image", url=image.ref, slot=1),)
+    masks = (MaskRequest(index=1, image_index=1, url=mask.ref),)
+
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(masks=masks, references=references, uploads=uploads)
+
+    assert raised.value.status == 400
+    assert raised.value.code == "invalid_request"
+    assert raised.value.details["field"] == "masks[0].url"
 
 
 async def test_decompression_bomb_mask_is_rejected(

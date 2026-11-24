@@ -363,7 +363,7 @@ A `masks` item has:
 | `image_index` | integer | no | Image reference slot this mask belongs to, from 1 to 4. Default `1`. |
 | `url` | string | yes | `upai-upload:<sha256>` only. |
 
-Each mask must be an 8-bit grayscale PNG at most 20 MiB and 16 megapixels. Its width and height must equal the bound image reference. A format or size failure returns `400` with `invalid_request` and `details.field` set to `masks[i].url`. A mask whose `image_index` names an image reference slot the request does not carry returns `400` with `invalid_request`, message `mask needs image reference <n>`, and `details.field` set to `masks[i].image_index`.
+Each mask must be an 8-bit grayscale PNG at most 20 MiB and 16 megapixels. Its width and height must equal the bound image reference. A file over 20 MiB or over 16 megapixels returns `413` with `too_large` and `details.field` set to `masks[i].url`. A format failure or a size mismatch returns `400` with `invalid_request` and `details.field` set to `masks[i].url`. A mask whose `image_index` names an image reference slot the request does not carry returns `400` with `invalid_request`, message `mask needs image reference <n>`, and `details.field` set to `masks[i].image_index`.
 
 Accepted URL values:
 
