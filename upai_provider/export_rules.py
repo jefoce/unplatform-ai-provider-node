@@ -18,6 +18,7 @@ from .export_graph import (
     _linked_output_used,
     _node,
     _node_class,
+    _text,
     ancestor_ids,
     link_nodes,
 )
@@ -108,11 +109,26 @@ def model_graph(
             )
             image_index = 1
 
-        masks.append(MaskBinding(node_id, index, image_index, _bool(inputs, "required")))
+        masks.append(
+            MaskBinding(
+                node_id,
+                index,
+                image_index,
+                _bool(inputs, "required"),
+                _text(inputs, "mode") or "single",
+            )
+        )
 
     mask_indexes = [binding.index for binding in masks]
     if len(mask_indexes) != len(set(mask_indexes)):
         invalid.append("mask indexes must be unique")
+
+    area_masks = [binding for binding in masks if binding.mode == "areas"]
+    single_masks = [binding for binding in masks if binding.mode != "areas"]
+    if len(area_masks) > 1:
+        invalid.append("Use one UPAI Mask in areas mode per workflow.")
+    elif area_masks and single_masks:
+        invalid.append("Use one mask mode per workflow.")
 
     limits_sources = link_nodes(_inputs(model).get("limits"), set(node_map))
     limits_node: str | None = None

@@ -20,6 +20,7 @@ class MaskBinding:
     index: int
     image_index: int
     required: bool
+    mode: str = "single"
 
 
 @dataclass(frozen=True)

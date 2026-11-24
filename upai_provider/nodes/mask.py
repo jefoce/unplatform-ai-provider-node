@@ -13,6 +13,8 @@ from PIL import Image
 from ..constants import NODE_UPAI_MASK
 from ..protocol.constants import MASK_IMAGE_INDEX_MAX, MASK_INDEX_MAX
 from .io_types import CATEGORY
+from .mask_areas import build_areas, parse_areas
+from .mask_cond import regional_conditioning
 from .mask_ops import blur_mask, grow_mask
 from .media import input_files, placeholder_image, resolve_file
 
@@ -40,7 +42,15 @@ class UPaiMask(io.ComfyNode):
             display_name="UPAI Mask",
             category=CATEGORY,
             inputs=[
-                io.Int.Input("index", default=1, min=1, max=MASK_INDEX_MAX, step=1),
+                io.Combo.Input("mode", options=["single", "areas"], default="single"),
+                io.Int.Input(
+                    "index",
+                    default=1,
+                    min=1,
+                    max=MASK_INDEX_MAX,
+                    step=1,
+                    tooltip="Single mode only.",
+                ),
                 io.Int.Input(
                     "image_index",
                     default=1,
@@ -57,39 +67,100 @@ class UPaiMask(io.ComfyNode):
                     options=input_files(("png",)),
                     upload=io.UploadType.image,
                 ),
+                io.Int.Input("ref_size", default=1024, min=256, max=2048, step=1),
+                io.Clip.Input("clip", optional=True),
+                io.Conditioning.Input("conditioning", optional=True),
+                io.Float.Input("area_strength", default=1.0, min=0.0, max=2.0, step=0.01),
+                io.Combo.Input(
+                    "area_bounds", options=["default", "mask bounds"], default="default"
+                ),
+                io.String.Input(
+                    "upai_areas",
+                    default="",
+                    tooltip="Set by the job route, never typed by users.",
+                ),
             ],
             outputs=[
                 io.Mask.Output("mask"),
                 io.Image.Output("image"),
                 io.Boolean.Output("present"),
+                io.Mask.Output("area_masks"),
+                io.Int.Output("area_count"),
+                io.String.Output("area_prompt"),
+                io.Image.Output("area_refs"),
+                io.Boolean.Output("area_ref_present"),
+                io.String.Output("area_ref_slots"),
+                io.Conditioning.Output("conditioning"),
             ],
         )
 
     @classmethod
-    def validate_inputs(cls, index: int, image_index: int, **kwargs: Any) -> bool | str:
+    def validate_inputs(
+        cls,
+        index: int,
+        image_index: int,
+        mode: str = "single",
+        ref_size: int = 1024,
+        **kwargs: Any,
+    ) -> bool | str:
+        if mode not in ("single", "areas"):
+            return "mode must be single or areas"
         if int(index) < 1 or int(index) > MASK_INDEX_MAX:
             return f"index must be between 1 and {MASK_INDEX_MAX}"
         if int(image_index) < 1 or int(image_index) > MASK_IMAGE_INDEX_MAX:
             return f"image_index must be between 1 and {MASK_IMAGE_INDEX_MAX}"
+        if int(ref_size) < 256 or int(ref_size) > 2048:
+            return "ref_size must be between 256 and 2048"
 
         return True
 
     @classmethod
     def execute(
         cls,
-        index: int,
-        image_index: int,
-        required: bool,
-        invert: bool,
-        grow: int,
-        blur: int,
-        mask: str,
+        mode: str = "single",
+        index: int = 1,
+        image_index: int = 1,
+        required: bool = False,
+        invert: bool = False,
+        grow: int = 0,
+        blur: int = 0,
+        mask: str = "",
+        ref_size: int = 1024,
+        clip: Any = None,
+        conditioning: Any = None,
+        area_strength: float = 1.0,
+        area_bounds: str = "default",
+        upai_areas: str = "",
     ) -> io.NodeOutput:
         del index, image_index, required
+        if mode == "areas":
+            return cls._execute_areas(
+                invert=invert,
+                grow=grow,
+                blur=blur,
+                ref_size=ref_size,
+                clip=clip,
+                conditioning=conditioning,
+                area_strength=area_strength,
+                area_bounds=area_bounds,
+                upai_areas=upai_areas,
+            )
+
         array = _load_mask(mask)
         if array is None:
             image, empty = placeholder_image()
-            return io.NodeOutput(empty, image, False)
+            return io.NodeOutput(
+                empty,
+                image,
+                False,
+                empty[:0],
+                0,
+                "",
+                _empty_refs(ref_size),
+                False,
+                "",
+                conditioning,
+            )
 
         if invert:
             array = 1.0 - array
@@ -100,4 +171,106 @@ class UPaiMask(io.ComfyNode):
         preview = np.repeat(array[:, :, None], 3, axis=2)
         image_tensor = torch.from_numpy(np.ascontiguousarray(preview))[None,]
 
-        return io.NodeOutput(mask_tensor, image_tensor, True)
+        return io.NodeOutput(
+            mask_tensor,
+            image_tensor,
+            True,
+            mask_tensor[:0],
+            0,
+            "",
+            _empty_refs(ref_size),
+            False,
+            "",
+            conditioning,
+        )
+
+    @classmethod
+    def _execute_areas(
+        cls,
+        *,
+        invert: bool,
+        grow: int,
+        blur: int,
+        ref_size: int,
+        clip: Any,
+        conditioning: Any,
+        area_strength: float,
+        area_bounds: str,
+        upai_areas: str,
+    ) -> io.NodeOutput:
+        bundle = build_areas(
+            parse_areas(upai_areas),
+            invert=invert,
+            grow=grow,
+            blur=blur,
+            ref_size=ref_size,
+        )
+        if bundle.count == 0:
+            image, empty = placeholder_image()
+            return io.NodeOutput(
+                empty,
+                image,
+                False,
+                empty[:0],
+                0,
+                "",
+                _empty_refs(ref_size),
+                False,
+                "",
+                conditioning,
+            )
+
+        mask_tensor = torch.from_numpy(np.ascontiguousarray(bundle.union))[None,]
+        preview = np.repeat(bundle.union[:, :, None], 3, axis=2)
+        image_tensor = torch.from_numpy(np.ascontiguousarray(preview))[None,]
+        area_masks = torch.from_numpy(np.ascontiguousarray(bundle.masks))
+        area_refs = torch.from_numpy(np.ascontiguousarray(bundle.refs))
+
+        combined = _area_conditioning(
+            clip,
+            conditioning,
+            bundle.masks,
+            bundle.prompts,
+            area_strength,
+            area_bounds,
+        )
+        return io.NodeOutput(
+            mask_tensor,
+            image_tensor,
+            True,
+            area_masks,
+            bundle.count,
+            "\n".join(bundle.prompts),
+            area_refs,
+            bundle.has_refs,
+            bundle.ref_slots,
+            combined,
+        )
+
+
+def _empty_refs(size: int) -> Any:
+    return torch.zeros((0, size, size, 3))
+
+
+def _area_conditioning(
+    clip: Any,
+    conditioning: Any,
+    masks: np.ndarray,
+    prompts: tuple[str, ...],
+    strength: float,
+    bounds: str,
+) -> Any:
+    if clip is None or conditioning is None:
+        return conditioning
+
+    base = list(conditioning)
+    combined = list(base)
+    for array, prompt in zip(masks, prompts, strict=False):
+        if not prompt:
+            continue
+
+        tensor = torch.from_numpy(np.ascontiguousarray(array))[None,]
+        result = regional_conditioning(clip, base, tensor, strength, bounds, prompt=prompt)
+        combined.extend(result[len(base) :])
+
+    return combined if len(combined) > len(base) else conditioning

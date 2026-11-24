@@ -273,11 +273,49 @@ Capabilities present for image models:
 
 `count.max` bounds the `n` field of an image request.
 
-`masks.max` is the highest `index` of a UPAI Mask node in the graph, capped at 8. `masks.required` is true when any UPAI Mask node sets `required`. A request that omits a required mask returns `400` with `invalid_request` and the message `This model needs a mask`. `masks.prompts` and `masks.areas` are booleans that are always present. `masks.max_prompt_chars` is an integer present only when `prompts` is true.
+`masks.max` is the highest `index` of a single-mode UPAI Mask node in the graph, capped at 8. In areas mode it is `8`. `masks.required` is true when any UPAI Mask node sets `required`. A request that omits a required mask returns `400` with `invalid_request` and the message `This model needs a mask`. `masks.prompts` and `masks.areas` are booleans that are always present. `masks.max_prompt_chars` is an integer present only when `prompts` is true.
 
 ### UPAI Mask node
 
-`UPAI Mask` binds one uploaded 8-bit grayscale PNG to a job. A 1-bit or `LA` PNG is also accepted, and the `L` channel is used. Its inputs are `index` (1 to 8), `image_index` (1 to 4), `required`, `invert`, `grow` (-64 to 64) and `blur` (0 to 64). It returns the mask as floats from 0 to 1, a gray preview image and a `present` boolean. With no bound file the mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`.
+`UPAI Mask` binds one uploaded 8-bit grayscale PNG to a job. A 1-bit or `LA` PNG is also accepted, and the `L` channel is used. It has two modes, `single` and `areas`. Single mode returns one mask aligned to the image reference at `image_index`. Areas mode returns the union of the area masks and one masked region per area prompt.
+
+Inputs:
+
+| Input | Type | Default | Meaning |
+|---|---|---|---|
+| `mode` | `single` or `areas` | `single` | Mask mode. |
+| `index` | integer | `1` | Single mode only. Mask slot from 1 to 8. |
+| `image_index` | integer | `1` | Image reference slot from 1 to 4. |
+| `required` | boolean | `false` | A request must carry a mask. |
+| `invert` | boolean | `false` | Invert the mask. |
+| `grow` | integer | `0` | Grow or erode from -64 to 64 pixels. |
+| `blur` | integer | `0` | Blur from 0 to 64 pixels. |
+| `mask` | file | empty | The uploaded PNG in single mode. |
+| `ref_size` | integer | `1024` | Area ref frame size from 256 to 2048. |
+| `clip` | CLIP | unconnected | Encodes the area prompts. |
+| `conditioning` | CONDITIONING | unconnected | Base conditioning for the area prompts. |
+| `area_strength` | number | `1.0` | Area mask strength from 0 to 2. |
+| `area_bounds` | `default` or `mask bounds` | `default` | Restrict sampling to the mask bounds. |
+| `upai_areas` | string | empty | Area JSON written by the job route. Never typed by users. |
+
+Outputs:
+
+| Output | Type | Meaning |
+|---|---|---|
+| `mask` | MASK | Single mask or the union of the area masks as floats from 0 to 1. |
+| `image` | IMAGE | Gray preview of the mask. |
+| `present` | boolean | False when no mask file is bound. |
+| `area_masks` | MASK | One mask per area, ordered by area index. |
+| `area_count` | integer | Number of areas. |
+| `area_prompt` | string | Area prompts, one per line, ordered by area index. |
+| `area_refs` | IMAGE | Cover-fit ref frames of `ref_size` square pixels. |
+| `area_ref_present` | boolean | True when at least one area carries a ref. |
+| `area_ref_slots` | string | Comma-separated area indexes that carry a ref. |
+| `conditioning` | CONDITIONING | Input conditioning plus one masked conditioning per area prompt. The input passes through when `clip` or `conditioning` is unconnected. |
+
+With no bound file the single mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`. In areas mode the mask files keep their own size and the sampler resizes each area mask to the latent.
+
+An export with two areas-mode UPAI Mask nodes is invalid with the message `Use one UPAI Mask in areas mode per workflow.` An export that mixes areas mode with single mode is invalid with the message `Use one mask mode per workflow.`
 
 ### Resolution labels
 

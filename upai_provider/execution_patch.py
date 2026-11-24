@@ -1,6 +1,7 @@
 """Patch an exported prompt with job values."""
 
 import copy
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import cast
@@ -12,6 +13,7 @@ PROMPT_INPUT = "text"
 NEGATIVE_INPUT = "negative"
 FRAME_INPUT = "image"
 MASK_INPUT = "mask"
+AREAS_INPUT = "upai_areas"
 OUTPUT_INPUT = "upai_job"
 SETTINGS_RESOLUTION = "test_resolution"
 SETTINGS_ASPECT = "test_aspect_ratio"
@@ -67,6 +69,33 @@ def _patch_settings(
         inputs[SETTINGS_DURATION] = capabilities.duration.default if duration is None else duration
 
 
+def _patch_areas(
+    document: dict[str, object],
+    node_id: str,
+    request: VideoJobRequest | ImageJobRequest,
+    media: MaterializedMedia,
+) -> None:
+    entries: list[dict[str, object]] = []
+    for mask in request.masks:
+        mask_path = media.reference_path("mask", mask.index)
+        ref_path = (
+            media.reference_path("image", mask.ref_index) if mask.ref_index is not None else None
+        )
+        entries.append(
+            {
+                "index": mask.index,
+                "mask": "" if mask_path is None else str(mask_path),
+                "prompt": mask.prompt or "",
+                "ref": None if ref_path is None else str(ref_path),
+            }
+        )
+
+    entries.sort(key=lambda entry: cast(int, entry["index"]))
+    inputs = _node_inputs(document, node_id)
+    inputs[MASK_INPUT] = ""
+    inputs[AREAS_INPUT] = json.dumps(entries, separators=(",", ":"))
+
+
 def build_prompt(
     prompt: Mapping[str, object],
     model: ExportModel,
@@ -103,9 +132,13 @@ def build_prompt(
             path = media.reference_path(kind, binding.index)
             inputs[kind] = "" if path is None else str(path)
 
-    for binding in bindings.masks:
-        path = media.reference_path("mask", binding.index)
-        _node_inputs(document, binding.node)[MASK_INPUT] = "" if path is None else str(path)
+    area_masks = [binding for binding in bindings.masks if binding.mode == "areas"]
+    if area_masks:
+        _patch_areas(document, area_masks[0].node, request, media)
+    else:
+        for binding in bindings.masks:
+            path = media.reference_path("mask", binding.index)
+            _node_inputs(document, binding.node)[MASK_INPUT] = "" if path is None else str(path)
 
     frames = request.frame_images if isinstance(request, VideoJobRequest) else ()
     for frame_type, node_id in (("first_frame", bindings.start), ("last_frame", bindings.end)):

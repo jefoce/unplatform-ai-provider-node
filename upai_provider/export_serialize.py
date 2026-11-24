@@ -67,6 +67,7 @@ def _masks_to_data(masks: tuple[MaskBinding, ...]) -> list[dict[str, object]]:
             "index": binding.index,
             "image_index": binding.image_index,
             "required": binding.required,
+            "mode": binding.mode,
         }
         for binding in masks
     ]
@@ -85,6 +86,7 @@ def _masks_from_data(value: object) -> tuple[MaskBinding, ...]:
             _int(entry, "index"),
             _int(entry, "image_index"),
             _bool(entry, "required"),
+            _optional_str(entry, "mode") or "single",
         )
         for item in value
     )

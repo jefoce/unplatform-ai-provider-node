@@ -210,7 +210,19 @@ def _make_io() -> ModuleType:
         ("Custom", lambda io_type: Leaf(io_type)),
     ):
         setattr(module, name, value)
-    for name in ("String", "Int", "Float", "Boolean", "Combo", "Image", "Video", "Audio", "Mask"):
+    for name in (
+        "String",
+        "Int",
+        "Float",
+        "Boolean",
+        "Combo",
+        "Image",
+        "Video",
+        "Audio",
+        "Mask",
+        "Clip",
+        "Conditioning",
+    ):
         setattr(module, name, Leaf(name.upper()))
     return module
 

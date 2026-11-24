@@ -21,7 +21,12 @@ from .protocol import (
     ReferenceLimit,
     Upload,
 )
-from .protocol.constants import MASK_MAX_BYTES, MASK_MAX_PIXELS, MASK_MAX_PROMPT_CHARS
+from .protocol.constants import (
+    MASK_AREAS_MAX,
+    MASK_MAX_BYTES,
+    MASK_MAX_PIXELS,
+    MASK_MAX_PROMPT_CHARS,
+)
 
 _SNIFF_BYTES = 16
 MASK_MODES = ("L", "1", "LA")
@@ -263,6 +268,13 @@ def validate_mask_request(
         raise ProtocolError(
             "invalid_request",
             "This model needs a mask",
+            details={"field": "masks"},
+        )
+
+    if block.areas and len(masks) > MASK_AREAS_MAX:
+        raise ProtocolError(
+            "invalid_request",
+            f"masks must have at most {MASK_AREAS_MAX} entries",
             details={"field": "masks"},
         )
 

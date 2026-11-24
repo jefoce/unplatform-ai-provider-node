@@ -36,6 +36,7 @@ from .protocol import (
     split_reference_labels,
     validate_reference_label,
 )
+from .protocol.constants import MASK_AREAS_MAX, MASK_MAX_PROMPT_CHARS
 
 _RESOLUTION_LABELS = {"video": VIDEO_RESOLUTIONS, "image": IMAGE_RESOLUTIONS}
 _REFERENCE_LABEL_PREFIX = "prompt_reference_label_"
@@ -202,12 +203,19 @@ def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
     audio_output: bool | None = None
     masks: MasksCapability | None = None
     if graph.masks:
-        masks = MasksCapability(
-            max(binding.index for binding in graph.masks),
-            any(binding.required for binding in graph.masks),
-            prompts=False,
-            areas=False,
-        )
+        if any(binding.mode == "areas" for binding in graph.masks):
+            masks = MasksCapability(
+                MASK_AREAS_MAX,
+                any(binding.required for binding in graph.masks),
+                prompts=True,
+                areas=True,
+                max_prompt_chars=MASK_MAX_PROMPT_CHARS,
+            )
+        else:
+            masks = MasksCapability(
+                max(binding.index for binding in graph.masks),
+                any(binding.required for binding in graph.masks),
+            )
 
     if graph.kind == "video":
         duration = _duration(
