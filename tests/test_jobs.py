@@ -4,11 +4,12 @@ import asyncio
 import json
 import logging
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import pytest
 from conftest import FakeClock, make_runtime
+from PIL import Image
 
 import upai_provider.jobs as jobs_module
 import upai_provider.jobs_file as jobs_file_module
@@ -36,6 +37,7 @@ def _job(
     expires_at: int | None = None,
     urls: tuple[str, ...] | None = None,
     queue_position: int | None = None,
+    bound: tuple[int, int] | None = None,
 ) -> Job:
     return Job(
         id=job_id,
@@ -51,6 +53,8 @@ def _job(
         started_at=None,
         finished_at=None,
         expires_at=expires_at,
+        bound_width=bound[0] if bound is not None else None,
+        bound_height=bound[1] if bound is not None else None,
     )
 
 
@@ -115,6 +119,34 @@ async def test_register_output_ignores_final_jobs(tmp_path: Path, clock: FakeClo
     stored = await store.get(job.id)
     assert stored is not None
     assert stored.files == ()
+
+
+async def test_register_output_resizes_bound_result(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "result.png"
+    Image.new("RGB", (8, 6)).save(path)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    with Image.open(path) as image:
+        assert image.size == (4, 3)
+
+
+async def test_register_output_keeps_other_results_untouched(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "result.png"
+    Image.new("RGB", (8, 6)).save(path)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    with Image.open(path) as image:
+        assert image.size == (8, 6)
 
 
 async def test_register_output_times_out_safely(
@@ -188,6 +220,39 @@ async def test_old_job_file_without_outputs_loads(tmp_path: Path, clock: FakeClo
     loaded = await store.get(job.id)
     assert loaded is not None
     assert loaded.outputs == ()
+
+
+async def test_old_job_file_without_bound_size_skips_resize(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    job = _job(
+        _uuid(1),
+        status="completed",
+        expires_at=int(clock.now) + 3600,
+    )
+    record = asdict(job)
+    record.pop("bound_width")
+    record.pop("bound_height")
+    path = tmp_path / "jobs.json"
+    path.write_text(json.dumps({"jobs": [record]}), encoding="utf-8")
+
+    store = _store(tmp_path, clock)
+    await store.load()
+
+    loaded = await store.get(job.id)
+    assert loaded is not None
+    assert loaded.bound_width is None
+    assert loaded.bound_height is None
+
+    await store.create(replace(loaded, status="pending"))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    result = tmp_path / "result.png"
+    Image.new("RGB", (8, 6)).save(result)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as image:
+        assert image.size == (8, 6)
 
 
 async def test_invalid_jobs_file_is_ignored(tmp_path: Path, clock: FakeClock) -> None:

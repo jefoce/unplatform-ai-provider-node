@@ -3,6 +3,7 @@
 from typing import Any
 
 from test_export_support import (
+    clean_up_prompt,
     copy_prompt,
     image_prompt,
     node,
@@ -467,3 +468,60 @@ def test_unknown_role_is_reported_with_its_name() -> None:
 
     assert "unknown role" in build.invalid_reasons["wan"]
     assert "rotate" in build.invalid_reasons["wan"]
+
+
+def test_clean_up_role_is_valid_and_image_kind() -> None:
+    build = derive(clean_up_prompt())
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "clean_up"
+    assert model.input_kind == "image"
+    assert model.output_kind == "image"
+
+
+def test_clean_up_needs_a_required_image_ref() -> None:
+    prompt = clean_up_prompt()
+    prompt["4"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    reason = build.invalid_reasons["sdxl"]
+    assert "clean_up needs one Image Ref at slot 1 with required on" in reason
+
+
+def test_clean_up_needs_one_mask() -> None:
+    prompt = clean_up_prompt()
+    del prompt["7"]
+    del prompt["6"]["inputs"]["mask"]
+
+    build = derive(prompt)
+
+    assert "clean_up needs one UPAI Mask in single mode" in build.invalid_reasons["sdxl"]
+
+
+def test_clean_up_mask_needs_single_mode() -> None:
+    prompt = clean_up_prompt()
+    prompt["7"]["inputs"]["mode"] = "areas"
+
+    build = derive(prompt)
+
+    assert "clean_up needs one UPAI Mask in single mode" in build.invalid_reasons["sdxl"]
+
+
+def test_clean_up_mask_needs_required_on() -> None:
+    prompt = clean_up_prompt()
+    prompt["7"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    assert "clean_up needs the UPAI Mask with required on" in build.invalid_reasons["sdxl"]
+
+
+def test_clean_up_mask_needs_image_one() -> None:
+    prompt = clean_up_prompt()
+    prompt["7"]["inputs"]["image_index"] = 2
+
+    build = derive(prompt)
+
+    assert "clean_up needs the UPAI Mask bound to image 1" in build.invalid_reasons["sdxl"]

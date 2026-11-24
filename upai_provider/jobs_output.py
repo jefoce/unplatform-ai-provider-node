@@ -5,6 +5,8 @@ import logging
 from collections.abc import Sequence
 from pathlib import Path
 
+from PIL import Image
+
 from .constants import REGISTER_OUTPUT_TIMEOUT
 from .jobs import JobStore
 from .protocol import FINAL_JOB_STATUSES, JOB_ID_PATTERN, OutputRole, parse_run_id
@@ -28,6 +30,16 @@ def _output_sort_key(path: str) -> tuple[tuple[int, int, str], ...]:
     return tuple((0, int(part), "") if part.isdigit() else (1, 0, part) for part in parts)
 
 
+def _resize_files(files: Sequence[str], size: tuple[int, int]) -> None:
+    for name in files:
+        path = Path(name)
+        with Image.open(path) as image:
+            if image.size == size:
+                continue
+            resized = image.resize(size, Image.Resampling.LANCZOS)
+            resized.save(path, format=image.format)
+
+
 async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) -> None:
     if _active_store is None:
         return
@@ -35,6 +47,10 @@ async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) 
     job = await _active_store.get(job_id)
     if job is None or job.status in FINAL_JOB_STATUSES:
         return
+
+    if role == "primary" and job.bound_width is not None and job.bound_height is not None:
+        await asyncio.to_thread(_resize_files, files, (job.bound_width, job.bound_height))
+        logger.info("resized clean_up output for job %s", job_id)
 
     roles = dict(zip(job.files, job.output_roles, strict=False))
     for name in files:

@@ -80,6 +80,7 @@ async def create_job(
     count: int,
     base_url: str,
     request: Mapping[str, object],
+    bound_size: tuple[int, int] | None = None,
 ) -> Job:
     """Create a pending job and start its mock driver."""
     await runtime.enforce_results_quota()
@@ -109,6 +110,8 @@ async def create_job(
         expires_at=None,
         files=(),
         base_url=base_url,
+        bound_width=bound_size[0] if bound_size is not None else None,
+        bound_height=bound_size[1] if bound_size is not None else None,
     )
     runtime.remember_request(job.id, request)
     created = await runtime.store.create_pending(job, runtime.config.max_pending)

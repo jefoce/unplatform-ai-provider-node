@@ -10,6 +10,7 @@ import pytest
 from conftest import make_client, make_runtime
 from helpers import assert_error, json_body
 from test_export_support import (
+    clean_up_prompt,
     copy_prompt,
     image_prompt,
     node,
@@ -497,3 +498,13 @@ def test_registry_skips_dangling_export_file(tmp_path: Path) -> None:
     (registry.exports_dir / "dangling.json").symlink_to(registry.exports_dir / "missing.json")
 
     assert [model.id for model in registry.catalog("video")] == ["demo.wan"]
+
+
+def test_registry_tools_include_clean_up_kinds(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path, prompt=clean_up_prompt())
+
+    [model] = registry.tools()
+    assert model.id == "demo.sdxl"
+    assert model.role == "clean_up"
+    assert model.input_kind == "image"
+    assert model.output_kind == "image"

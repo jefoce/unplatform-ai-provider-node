@@ -200,7 +200,7 @@ Model fields:
 | `name` | string | Display name. |
 | `description` | string | May be empty. |
 | `kind` | `video` or `image` | Model kind. |
-| `role` | `generate`, `upscale`, `remove_background` or `segment` | Optional. Defaults to `generate`. |
+| `role` | `generate`, `upscale`, `remove_background`, `segment` or `clean_up` | Optional. Defaults to `generate`. |
 | `input_kind` | `video` or `image` | Optional. Kind of the primary input. Defaults to the model `kind` when absent. |
 | `output_kind` | `video` or `image` | Optional. Kind of the produced media. Defaults to the model `kind` when absent. |
 | `status` | `ready`, `stale` or `invalid` | Usability. |
@@ -218,7 +218,15 @@ Model fields:
 
 ### Tools list
 
-`GET /api/v1/tools/models` returns the same envelope with every enabled model whose role is not `generate`. The closed role list is `generate`, `upscale`, `remove_background` and `segment`. The video and image model lists include only role `generate`.
+`GET /api/v1/tools/models` returns the same envelope with every enabled model whose role is not `generate`. The closed role list is `generate`, `upscale`, `remove_background`, `segment` and `clean_up`. The video and image model lists include only role `generate`.
+
+### Clean up role
+
+A `clean_up` model removes content inside one mask from one image. It appears in the tools list with `kind: image`, `input_kind: image` and `output_kind: image`.
+
+The export needs exactly one required Image Ref at slot 1 and exactly one UPAI Mask in single mode with `required` true and `image_index` 1. Any other graph fails the export with one reason per missing item.
+
+A clean_up job is an image job with one mask. The result is returned at the size of the bound input image. The prompt, negative prompt and mask area fields are ignored, never an error.
 
 Capabilities common to every model:
 

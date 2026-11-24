@@ -16,10 +16,10 @@ MAX_PENDING_DEFAULT = 8
 RESULT_TTL_HOURS_DEFAULT = 24.0
 SYNC_TIMEOUT_SEC_DEFAULT = 600.0
 
-MODEL_ROLES = ("generate", "upscale", "remove_background", "segment")
+MODEL_ROLES = ("generate", "upscale", "remove_background", "segment", "clean_up")
 OUTPUT_ROLES = ("primary", "mask")
 ModelKind = Literal["video", "image"]
-ModelRole = Literal["generate", "upscale", "remove_background", "segment"]
+ModelRole = Literal["generate", "upscale", "remove_background", "segment", "clean_up"]
 ModelStatus = Literal["ready", "stale", "invalid"]
 OutputRole = Literal["primary", "mask"]
 ReferenceKind = Literal["image", "video", "audio"]
@@ -116,6 +116,8 @@ class Job:
     output_roles: tuple[OutputRole, ...] = ()
     base_url: str = ""
     sequence: int = 0
+    bound_width: int | None = None
+    bound_height: int | None = None
 
 
 @dataclass(frozen=True)

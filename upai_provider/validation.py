@@ -408,7 +408,7 @@ async def check_mask_files(
     masks: tuple[MaskRequest, ...],
     references: tuple[InputReference, ...],
     uploads: _UploadLookup,
-) -> None:
+) -> tuple[int, int] | None:
     """Check PNG magic, L, 1 or LA mode and the bound image size for every mask."""
     sizes: dict[int, tuple[int, int] | None] = {}
     for reference in references:
@@ -416,6 +416,7 @@ async def check_mask_files(
             continue
         sizes[reference.slot] = await asyncio.to_thread(_upload_image_size, reference.url, uploads)
 
+    measured: tuple[int, int] | None = None
     for position, mask in enumerate(masks):
         field = f"masks[{position}].url"
         path = await asyncio.to_thread(uploads.path, mask.url.removeprefix("upai-upload:"))
@@ -443,3 +444,7 @@ async def check_mask_files(
             )
 
         await asyncio.to_thread(_check_mask_file, path, field, bound)
+        if measured is None:
+            measured = bound
+
+    return measured

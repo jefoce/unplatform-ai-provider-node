@@ -15,8 +15,9 @@ from .validation import (
 def validate_image(request: ImageJobRequest, model: Model) -> int:
     """Validate an image request and return the requested count."""
     capabilities = model.capabilities
-    validate_prompt(request.prompt, capabilities)
-    validate_negative_prompt(request.negative_prompt, capabilities)
+    if model.role != "clean_up":
+        validate_prompt(request.prompt, capabilities)
+        validate_negative_prompt(request.negative_prompt, capabilities)
     validate_seed(request.seed, capabilities)
     validate_resolution_and_aspect(
         capabilities,

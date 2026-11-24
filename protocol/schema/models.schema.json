@@ -51,7 +51,8 @@
             "generate",
             "upscale",
             "remove_background",
-            "segment"
+            "segment",
+            "clean_up"
           ]
         },
         "input_kind": {

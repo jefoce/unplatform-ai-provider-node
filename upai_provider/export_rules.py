@@ -25,7 +25,7 @@ from .export_graph import (
 from .export_types import ModelGraph, NodeMap
 from .protocol import MaskBinding, RefBinding
 from .protocol.constants import MASK_IMAGE_INDEX_MAX, MASK_INDEX_MAX
-from .protocol.shapes import ModelKind
+from .protocol.shapes import ModelKind, ModelRole
 
 _REF_CLASSES = {
     NODE_UPAI_IMAGE_REF: "image",
@@ -40,6 +40,7 @@ def model_graph(
     model_node: str,
     kind: ModelKind,
     output_node: str,
+    role: ModelRole = "generate",
 ) -> tuple[ModelGraph, list[str]]:
     """Build the graph for one model and list its issues."""
     invalid: list[str] = []
@@ -130,6 +131,9 @@ def model_graph(
     elif area_masks and single_masks:
         invalid.append("Use one mask mode per workflow.")
 
+    if role == "clean_up":
+        invalid.extend(_clean_up_issues(refs["image"], masks))
+
     limits_sources = link_nodes(_inputs(model).get("limits"), set(node_map))
     limits_node: str | None = None
     if len(limits_sources) > 1:
@@ -177,3 +181,28 @@ def model_graph(
         invalid.append("video model output needs a video or image input")
 
     return graph, invalid
+
+
+def _clean_up_issues(refs: list[RefBinding], masks: list[MaskBinding]) -> list[str]:
+    issues: list[str] = []
+    bound_refs = [ref for ref in refs if ref.index == 1 and ref.required]
+    if len(bound_refs) != 1:
+        issues.append("clean_up needs one Image Ref at slot 1 with required on")
+
+    if not masks:
+        issues.append("clean_up needs one UPAI Mask in single mode")
+        return issues
+
+    if len(masks) > 1:
+        issues.append("clean_up needs exactly one UPAI Mask")
+        return issues
+
+    mask = masks[0]
+    if mask.mode != "single":
+        issues.append("clean_up needs one UPAI Mask in single mode")
+    if not mask.required:
+        issues.append("clean_up needs the UPAI Mask with required on")
+    if mask.image_index != 1:
+        issues.append("clean_up needs the UPAI Mask bound to image 1")
+
+    return issues

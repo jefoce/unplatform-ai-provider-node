@@ -15,7 +15,7 @@ from .content_urls import content_urls
 from .export_registry import ExportRegistry
 from .jobs import JobStore
 from .materialize_cleanup import cleanup_job_files, orphan_job_ids
-from .mock import MockTimings, image_models, mock_state, video_models
+from .mock import MockTimings, clean_up_models, image_models, mock_state, video_models
 from .mock_assets import MockAssets, ensure_mock_assets
 from .protocol import (
     FINAL_JOB_STATUSES,
@@ -214,7 +214,7 @@ class Runtime:
         """Return the served models whose role is not generate."""
         if self.is_mock:
             models = video_models() + image_models()
-            return tuple(model for model in models if model.role != "generate")
+            return tuple(model for model in models if model.role != "generate") + clean_up_models()
 
         if self.exports is not None:
             return self.exports.tools()

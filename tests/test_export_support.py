@@ -121,6 +121,16 @@ def image_prompt() -> dict[str, Any]:
     }
 
 
+def clean_up_prompt() -> dict[str, Any]:
+    """One valid clean_up model with a required image and one single mask."""
+    prompt = image_prompt()
+    prompt["1"]["inputs"]["role"] = "clean_up"
+    prompt["4"]["inputs"]["required"] = True
+    prompt["7"] = node("UPAIMask", index=1, image_index=1, mode="single", required=True)
+    prompt["6"]["inputs"]["mask"] = ["7", 0]
+    return prompt
+
+
 def two_model_prompt() -> dict[str, Any]:
     """Two outputs sharing one prompt and settings node."""
     prompt = video_prompt()

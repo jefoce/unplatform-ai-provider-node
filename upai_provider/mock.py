@@ -23,6 +23,7 @@ from .protocol import (
     FrameRule,
     FramesCapability,
     JobStatus,
+    MasksCapability,
     Model,
     Pricing,
     PromptCapability,
@@ -219,6 +220,46 @@ _IMAGE_MODELS: tuple[Model, ...] = (
 )
 
 
+_CLEAN_UP_CAPABILITIES = Capabilities(
+    prompt=PromptCapability(False, 4000),
+    negative_prompt=False,
+    references=ReferencesCapability(
+        image=ReferenceCapability(1, 1),
+        video=ReferenceCapability(0, 0),
+        audio=ReferenceCapability(0, 0),
+    ),
+    resolutions=IMAGE_RESOLUTIONS,
+    default_resolution="1K",
+    aspect_ratios=IMAGE_ASPECT_RATIOS,
+    default_aspect_ratio="1:1",
+    sizes=_IMAGE_SIZES,
+    seed=True,
+    reference_limits=_reference_limits(),
+    count=CountCapability(1),
+    masks=MasksCapability(max=1, required=True),
+)
+
+_CLEAN_UP_MODEL = Model(
+    id="clean-up-image",
+    name="Clean Up (local)",
+    description="",
+    kind="image",
+    status="ready",
+    status_reason=None,
+    updated_at=_UPDATED_AT,
+    pricing=Pricing(0),
+    capabilities=_CLEAN_UP_CAPABILITIES,
+    role="clean_up",
+    input_kind="image",
+    output_kind="image",
+)
+
+
 def image_models() -> tuple[Model, ...]:
     """Return the local SDXL mock model."""
     return _IMAGE_MODELS
+
+
+def clean_up_models() -> tuple[Model, ...]:
+    """Return the local clean_up mock model."""
+    return (_CLEAN_UP_MODEL,)

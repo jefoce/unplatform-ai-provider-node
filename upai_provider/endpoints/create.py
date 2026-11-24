@@ -47,6 +47,9 @@ async def create_from_request(
     catalog = await asyncio.to_thread(runtime.catalog, kind)
     model = find_model(catalog, payload.model, kind)
     if model is None:
+        tools = await asyncio.to_thread(runtime.tools)
+        model = find_model(tools, payload.model, kind)
+    if model is None:
         raise ProtocolError(
             "model_not_found",
             "model not found",
@@ -71,7 +74,7 @@ async def create_from_request(
     else:
         count = validate_image(payload, model)
 
-    if runtime.is_mock:
+    if runtime.is_mock and model.role != "clean_up":
         check_invalid_prompt(payload.prompt)
     await check_image_reference_limits(
         references=payload.input_references,
@@ -79,7 +82,7 @@ async def create_from_request(
         limit=model.capabilities.reference_limits.image,
         uploads=runtime.uploads,
     )
-    await check_mask_files(
+    bound_size = await check_mask_files(
         masks=payload.masks,
         references=payload.input_references,
         uploads=runtime.uploads,
@@ -93,6 +96,7 @@ async def create_from_request(
         count=count,
         base_url=str(request.url.origin()),
         request=cast(Mapping[str, object], body),
+        bound_size=bound_size if model.role == "clean_up" else None,
     )
     if not runtime.is_mock and runtime.scheduler is not None:
         await runtime.scheduler.enqueue(job.id)

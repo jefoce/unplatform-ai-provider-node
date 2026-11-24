@@ -221,6 +221,7 @@ def derive_export(
             model_node=model_node,
             kind=kind,
             output_node=output_node,
+            role=role,
         )
         issues.extend(graph_issues)
         result = derive_capabilities(graph)
@@ -249,6 +250,8 @@ def derive_export(
             capabilities=result.capabilities,
             price_per_run_usd=price,
             role=role,
+            input_kind="image" if role == "clean_up" else None,
+            output_kind="image" if role == "clean_up" else None,
         )
 
         if model_id in seen_models:

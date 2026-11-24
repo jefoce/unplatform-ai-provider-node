@@ -1,5 +1,6 @@
 """Image generation route tests."""
 
+import asyncio
 import base64
 import io
 from dataclasses import replace
@@ -12,8 +13,9 @@ from conftest import assert_schema, make_client, make_runtime, wait_for_status
 from helpers import assert_error, json_body, upload
 from PIL import Image
 
+import upai_provider.jobs_output as jobs_output
 from upai_provider.config import Config
-from upai_provider.mock import image_models
+from upai_provider.mock import MockTimings, image_models
 from upai_provider.runtime import Runtime
 
 _REAL_IMAGE_BYTES = b"\x89PNG\r\n\x1a\nreal-job-bytes"
@@ -269,6 +271,42 @@ async def test_image_known_upload_ref(client: TestClient, png_bytes: bytes) -> N
     stored = await json_body(await upload(client, png_bytes))
     response = await client.post("/upai/api/v1/images/jobs", json=_image_payload(stored["ref"]))
     assert response.status == 202
+
+
+async def test_mock_clean_up_job_stores_bound_size(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime = make_runtime(tmp_path, timings=MockTimings(complete_sec=60))
+    client = await make_client(aiohttp_client, runtime)
+    image_buffer = io.BytesIO()
+    Image.new("RGB", (16, 8), (0, 128, 0)).save(image_buffer, format="PNG")
+    mask_buffer = io.BytesIO()
+    Image.new("L", (16, 8), 0).save(mask_buffer, format="PNG")
+    image_ref = await json_body(await upload(client, image_buffer.getvalue()))
+    mask_ref = await json_body(await upload(client, mask_buffer.getvalue()))
+
+    response = await client.post(
+        "/upai/api/v1/images/jobs",
+        json={
+            "model": "clean-up-image",
+            "prompt": "ignored",
+            "input_references": [{"type": "image_url", "image_url": {"url": image_ref["ref"]}}],
+            "masks": [{"index": 1, "image_index": 1, "url": mask_ref["ref"]}],
+        },
+    )
+
+    assert response.status == 202
+    created = await json_body(response)
+    job = await runtime.store.get(created["id"])
+    assert job is not None
+    assert job.bound_width == 16
+    assert job.bound_height == 8
+
+    jobs_output.configure_output(runtime.store, asyncio.get_running_loop())
+    result = tmp_path / "clean-up.png"
+    Image.new("RGB", (32, 16)).save(result)
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as resized:
+        assert resized.size == (16, 8)
 
 
 async def test_count_above_capability(client: TestClient) -> None:

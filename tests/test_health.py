@@ -119,7 +119,10 @@ async def test_tools_models(client: TestClient) -> None:
     assert response.status == 200
     body = await json_body(response)
     assert_schema(body, "models")
-    assert body["data"] == []
+    [model] = body["data"]
+    assert model["role"] == "clean_up"
+    assert model["input_kind"] == "image"
+    assert model["output_kind"] == "image"
 
 
 async def test_catalog_runs_off_event_loop(

@@ -166,7 +166,7 @@ def _model_from_data(value: object) -> tuple[ExportModel, str | None]:
 
     role = _optional_str(obj, "role") or "generate"
     if role not in MODEL_ROLES:
-        raise ValueError("model.role must be generate, upscale, remove_background or segment")
+        raise ValueError(f"model.role must be one of {', '.join(MODEL_ROLES)}")
 
     model = ExportModel(
         model_id=_str(obj, "model_id"),

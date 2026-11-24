@@ -105,6 +105,8 @@ def parse_job(raw: object) -> Job:
         output_roles=_parse_output_roles(obj.get("output_roles")),
         base_url=_optional_str(obj, "base_url") or "",
         sequence=_optional_int(obj, "sequence", minimum=0) or 0,
+        bound_width=_optional_int(obj, "bound_width", minimum=1),
+        bound_height=_optional_int(obj, "bound_height", minimum=1),
     )
 
 
