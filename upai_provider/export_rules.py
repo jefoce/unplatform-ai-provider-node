@@ -120,9 +120,9 @@ def model_graph(
             )
         )
 
-    mask_indexes = [binding.index for binding in masks]
-    if len(mask_indexes) != len(set(mask_indexes)):
-        invalid.append("mask indexes must be unique")
+    mask_indexes = sorted(binding.index for binding in masks)
+    if mask_indexes != list(range(1, len(mask_indexes) + 1)):
+        invalid.append("mask indexes must be unique and contiguous from 1")
 
     area_masks = [binding for binding in masks if binding.mode == "areas"]
     single_masks = [binding for binding in masks if binding.mode != "areas"]

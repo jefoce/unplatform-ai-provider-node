@@ -25,6 +25,17 @@ def derive(prompt: dict[str, Any], *, source: str = "workflows/demo.json"):
     )
 
 
+def masked_prompt(*indexes: int) -> dict[str, Any]:
+    prompt = copy_prompt(image_prompt())
+    for offset, index in enumerate(indexes, start=20):
+        node_id = str(offset)
+        prompt[node_id] = node(
+            "UPAIMask", index=index, image_index=1, mode="single", required=False
+        )
+        prompt["6"]["inputs"][f"mask{offset}"] = [node_id, 0]
+    return prompt
+
+
 def test_video_capabilities_and_bindings() -> None:
     build = derive(video_prompt())
     model = build.export.models[0]
@@ -525,3 +536,23 @@ def test_clean_up_mask_needs_image_one() -> None:
     build = derive(prompt)
 
     assert "clean_up needs the UPAI Mask bound to image 1" in build.invalid_reasons["sdxl"]
+
+
+def test_mask_index_two_alone_is_invalid() -> None:
+    build = derive(masked_prompt(2))
+
+    assert build.invalid_reasons["sdxl"] == "mask indexes must be unique and contiguous from 1"
+
+
+def test_mask_indexes_one_and_three_are_invalid() -> None:
+    build = derive(masked_prompt(1, 3))
+
+    assert "mask indexes must be unique and contiguous from 1" in build.invalid_reasons["sdxl"]
+
+
+def test_mask_indexes_one_and_two_are_valid() -> None:
+    build = derive(masked_prompt(1, 2))
+
+    assert "sdxl" not in build.invalid_reasons
+    assert build.export.models[0].capabilities.masks is not None
+    assert build.export.models[0].capabilities.masks.max == 2
