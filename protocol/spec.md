@@ -201,7 +201,7 @@ Model fields:
 | `name` | string | Display name. |
 | `description` | string | May be empty. |
 | `kind` | `video` or `image` | Model kind. |
-| `role` | `generate`, `upscale`, `remove_background`, `segment` or `clean_up` | Optional. Defaults to `generate`. |
+| `role` | `generate`, `upscale`, `remove_background`, `segment`, `clean_up`, `restore`, `blur_background` or `interpolate` | Optional. Defaults to `generate`. |
 | `input_kind` | `video` or `image` | Optional. Kind of the primary input. Defaults to the model `kind` when absent. |
 | `output_kind` | `video` or `image` | Optional. Kind of the produced media. Defaults to the model `kind` when absent. |
 | `status` | `ready`, `stale` or `invalid` | Usability. |
@@ -219,7 +219,7 @@ Model fields:
 
 ### Tools list
 
-`GET /api/v1/tools/models` returns the same envelope with every enabled model whose role is not `generate`. The closed role list is `generate`, `upscale`, `remove_background`, `segment` and `clean_up`. The video and image model lists include only role `generate`.
+`GET /api/v1/tools/models` returns the same envelope with every enabled model whose role is not `generate`. The closed role list is `generate`, `upscale`, `remove_background`, `segment`, `clean_up`, `restore`, `blur_background` and `interpolate`. The video and image model lists include only role `generate`.
 
 ### Clean up role
 
@@ -227,7 +227,17 @@ A `clean_up` model removes content inside one mask from one image. It appears in
 
 The export needs exactly one required Image Ref at slot 1 and exactly one UPAI Mask in single mode with `required` true and `image_index` 1. Any other graph fails the export with one reason per missing item.
 
-A clean_up job is an image job with one mask. The result is returned at the size of the bound input image. Every output of a clean_up job, including the mask companion, is returned at the bound input size. The prompt, negative prompt and mask area fields are optional and ignored, never an error.
+A clean_up job is an image job with one mask. The prompt, negative prompt and mask area fields are optional and ignored, never an error.
+
+### Restore, blur background and interpolate roles
+
+A `restore` model repairs one image. A `blur_background` model blurs the background of one image. Both appear in the tools list with `kind: image`, `input_kind: image` and `output_kind: image`. An `interpolate` model produces frames between two videos and appears with `kind: video`, `input_kind: video` and `output_kind: video`.
+
+The export needs exactly one required Image Ref at slot 1 for `restore` and `blur_background`, and exactly one required Video Ref at slot 1 for `interpolate`. Any other graph fails the export with one reason per missing item.
+
+A `restore` or `blur_background` job is an image job with one required Image Ref at slot 1. An `interpolate` job is a video job with one required Video Ref at slot 1.
+
+`clean_up`, `restore` and `blur_background` jobs return every output, including the mask companion when present, at the bound input size. An output already at that size is left unchanged.
 
 Capabilities common to every model:
 
@@ -250,6 +260,7 @@ Capabilities common to every model:
 | `reference_limits.image.max_bytes` | integer | Maximum bytes for one image reference. |
 | `reference_limits.image.formats` | array of string | Accepted image file extensions without the dot. |
 | `masks` | object or absent | Optional `{max, required, prompts, areas, max_prompt_chars}` mask limits. Absent when the graph has no UPAI Mask node. |
+| `restore` | object or absent | Optional `{label, description}` display block. Present only for role `restore`. |
 
 `prompt.reference_label` is an optional template a client may use to build reference labels. Placeholders are `{kind}` for the lowercase kind, `{Kind}` for the capitalized kind, `{n}` for the 1-based slot and `{i}` for the 0-based slot. The template is at most 64 characters and must contain `{n}` or `{i}`. When absent, the client decides the label format. Optional and additive in `upai/1`.
 
@@ -283,6 +294,8 @@ Capabilities present for image models:
 `count.max` bounds the `n` field of an image request.
 
 `masks.max` is the highest `index` of a single-mode UPAI Mask node in the graph, capped at 8. In areas mode it is `8`. `masks.required` is true when any UPAI Mask node sets `required`. A request that omits a required mask returns `400` with `invalid_request` and the message `This model needs a mask`. `masks.prompts` and `masks.areas` are booleans that are always present. `masks.max_prompt_chars` is an integer present only when `prompts` is true.
+
+`restore.label` is the 1 to 40 character label shown for a restore tool. It defaults to the model display name when the export label is empty. `restore.description` is optional, at most 80 characters, and present only when non-empty. The block is absent for every role other than `restore`. Optional and additive in `upai/1`.
 
 ### UPAI Mask node
 

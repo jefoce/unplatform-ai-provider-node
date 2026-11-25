@@ -52,7 +52,10 @@
             "upscale",
             "remove_background",
             "segment",
-            "clean_up"
+            "clean_up",
+            "restore",
+            "blur_background",
+            "interpolate"
           ]
         },
         "input_kind": {
@@ -227,6 +230,9 @@
         },
         "masks": {
           "$ref": "#/$defs/masks"
+        },
+        "restore": {
+          "$ref": "#/$defs/restore"
         }
       },
       "additionalProperties": true
@@ -427,6 +433,24 @@
         "max_prompt_chars": {
           "type": "integer",
           "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "restore": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 80
         }
       },
       "additionalProperties": true

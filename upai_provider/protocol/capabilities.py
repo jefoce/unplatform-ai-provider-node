@@ -143,6 +143,12 @@ class MasksCapability:
 
 
 @dataclass(frozen=True)
+class RestoreCapability:
+    label: str
+    description: str | None = None
+
+
+@dataclass(frozen=True)
 class Capabilities:
     prompt: PromptCapability
     negative_prompt: bool
@@ -161,3 +167,4 @@ class Capabilities:
     audio_output: bool | None = None
     count: CountCapability | None = None
     masks: MasksCapability | None = None
+    restore: RestoreCapability | None = None

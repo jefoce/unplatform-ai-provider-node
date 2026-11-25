@@ -21,6 +21,7 @@ from ..validation import (
     check_image_reference_limits,
     check_invalid_prompt,
     check_mask_files,
+    image_reference_size,
     read_json,
 )
 from ..validation_image import validate_image
@@ -82,11 +83,21 @@ async def create_from_request(
         limit=model.capabilities.reference_limits.image,
         uploads=runtime.uploads,
     )
-    bound_size = await check_mask_files(
+    mask_size = await check_mask_files(
         masks=payload.masks,
         references=payload.input_references,
         uploads=runtime.uploads,
     )
+    if model.role == "clean_up":
+        bound_size = mask_size
+    elif model.role in ("restore", "blur_background"):
+        bound_size = await image_reference_size(
+            references=payload.input_references,
+            uploads=runtime.uploads,
+            slot=1,
+        )
+    else:
+        bound_size = None
     job = await create_job(
         runtime,
         kind=kind,
@@ -96,7 +107,7 @@ async def create_from_request(
         count=count,
         base_url=str(request.url.origin()),
         request=cast(Mapping[str, object], body),
-        bound_size=bound_size if model.role == "clean_up" else None,
+        bound_size=bound_size,
     )
     if not runtime.is_mock and runtime.scheduler is not None:
         await runtime.scheduler.enqueue(job.id)

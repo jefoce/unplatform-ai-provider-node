@@ -69,6 +69,18 @@ class UPaiSettings(io.ComfyNode):
                 io.Float.Input("test_duration", default=5.0, min=0.0, max=3600.0, step=0.5),
                 io.Int.Input("test_count", default=1, min=1, max=64),
                 io.Int.Input("test_seed", default=0, min=0, max=0xFFFFFFFF),
+                io.String.Input(
+                    "restore_label",
+                    default="",
+                    optional=True,
+                    tooltip="Label for the restore tool. Empty uses the model name.",
+                ),
+                io.String.Input(
+                    "restore_description",
+                    default="",
+                    optional=True,
+                    tooltip="Description for the restore tool.",
+                ),
             ],
             outputs=[
                 io.Int.Output("width"),
@@ -133,6 +145,8 @@ class UPaiSettings(io.ComfyNode):
         test_duration: float,
         test_count: int,
         test_seed: int,
+        restore_label: str = "",
+        restore_description: str = "",
     ) -> io.NodeOutput:
         resolution = test_resolution or default_resolution
         aspect_ratio = test_aspect_ratio or default_aspect_ratio

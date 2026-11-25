@@ -131,6 +131,33 @@ def clean_up_prompt() -> dict[str, Any]:
     return prompt
 
 
+def restore_prompt(*, label: str = "", description: str = "") -> dict[str, Any]:
+    """One valid restore model with a required image at slot 1."""
+    prompt = image_prompt()
+    prompt["1"]["inputs"]["role"] = "restore"
+    prompt["4"]["inputs"]["required"] = True
+    prompt["3"]["inputs"]["restore_label"] = label
+    prompt["3"]["inputs"]["restore_description"] = description
+    return prompt
+
+
+def blur_background_prompt() -> dict[str, Any]:
+    """One valid blur_background model with a required image at slot 1."""
+    prompt = image_prompt()
+    prompt["1"]["inputs"]["role"] = "blur_background"
+    prompt["4"]["inputs"]["required"] = True
+    return prompt
+
+
+def interpolate_prompt() -> dict[str, Any]:
+    """One valid interpolate model with a required video at slot 1."""
+    prompt = video_prompt()
+    prompt["1"]["inputs"]["role"] = "interpolate"
+    prompt["12"] = node("UPAIVideoRef", index=1, required=True, video="a.mp4")
+    prompt["9"]["inputs"]["video"] = ["12", 0]
+    return prompt
+
+
 def two_model_prompt() -> dict[str, Any]:
     """Two outputs sharing one prompt and settings node."""
     prompt = video_prompt()

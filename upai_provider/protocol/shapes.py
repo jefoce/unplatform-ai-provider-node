@@ -16,10 +16,28 @@ MAX_PENDING_DEFAULT = 8
 RESULT_TTL_HOURS_DEFAULT = 24.0
 SYNC_TIMEOUT_SEC_DEFAULT = 600.0
 
-MODEL_ROLES = ("generate", "upscale", "remove_background", "segment", "clean_up")
+MODEL_ROLES = (
+    "generate",
+    "upscale",
+    "remove_background",
+    "segment",
+    "clean_up",
+    "restore",
+    "blur_background",
+    "interpolate",
+)
 OUTPUT_ROLES = ("primary", "mask")
 ModelKind = Literal["video", "image"]
-ModelRole = Literal["generate", "upscale", "remove_background", "segment", "clean_up"]
+ModelRole = Literal[
+    "generate",
+    "upscale",
+    "remove_background",
+    "segment",
+    "clean_up",
+    "restore",
+    "blur_background",
+    "interpolate",
+]
 ModelStatus = Literal["ready", "stale", "invalid"]
 OutputRole = Literal["primary", "mask"]
 ReferenceKind = Literal["image", "video", "audio"]

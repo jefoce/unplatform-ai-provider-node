@@ -98,6 +98,12 @@ def capabilities_to_wire(capabilities: Capabilities) -> dict[str, object]:
             masks["max_prompt_chars"] = capabilities.masks.max_prompt_chars
         data["masks"] = masks
 
+    if capabilities.restore is not None:
+        restore: dict[str, object] = {"label": capabilities.restore.label}
+        if capabilities.restore.description is not None:
+            restore["description"] = capabilities.restore.description
+        data["restore"] = restore
+
     return data
 
 

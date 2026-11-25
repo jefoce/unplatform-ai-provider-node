@@ -138,6 +138,14 @@ def _role(value: str) -> ModelRole | None:
     return cast(ModelRole, value) if value in MODEL_ROLES else None
 
 
+_ROLE_KINDS: dict[str, tuple[ModelKind, ModelKind]] = {
+    "clean_up": ("image", "image"),
+    "restore": ("image", "image"),
+    "blur_background": ("image", "image"),
+    "interpolate": ("video", "video"),
+}
+
+
 def derive_export(
     *,
     source: str,
@@ -224,10 +232,11 @@ def derive_export(
             role=role,
         )
         issues.extend(graph_issues)
-        result = derive_capabilities(graph)
+        result = derive_capabilities(graph, role=role, name=name or model_id)
         if result.invalid_reason:
             issues.append(result.invalid_reason)
         warnings.extend(result.warnings)
+        kinds = _ROLE_KINDS.get(role)
 
         bindings = ModelBinding(
             workflow=model_node,
@@ -250,8 +259,8 @@ def derive_export(
             capabilities=result.capabilities,
             price_per_run_usd=price,
             role=role,
-            input_kind="image" if role == "clean_up" else None,
-            output_kind="image" if role == "clean_up" else None,
+            input_kind=kinds[0] if kinds else None,
+            output_kind=kinds[1] if kinds else None,
         )
 
         if model_id in seen_models:

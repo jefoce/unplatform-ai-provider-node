@@ -455,3 +455,17 @@ async def check_mask_files(
             measured = bound
 
     return measured
+
+
+async def image_reference_size(
+    *,
+    references: tuple[InputReference, ...],
+    uploads: _UploadLookup,
+    slot: int,
+) -> tuple[int, int] | None:
+    """Measure the image at one reference slot, or None when it cannot be read."""
+    for reference in references:
+        if reference.kind == "image" and reference.slot == slot:
+            return await asyncio.to_thread(_upload_image_size, reference.url, uploads)
+
+    return None

@@ -69,7 +69,7 @@ async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) 
             logger.warning("resize failed for job %s: %s", job_id, exc)
         else:
             if changed:
-                logger.info("resized clean_up output for job %s", job_id)
+                logger.info("resized bound output for job %s", job_id)
 
 
 def register_output(job_id: str, files: Sequence[str], *, role: OutputRole = "primary") -> None:

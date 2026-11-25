@@ -3,10 +3,13 @@
 from typing import Any
 
 from test_export_support import (
+    blur_background_prompt,
     clean_up_prompt,
     copy_prompt,
     image_prompt,
+    interpolate_prompt,
     node,
+    restore_prompt,
     two_model_prompt,
     video_prompt,
     workflow_fixture,
@@ -489,6 +492,79 @@ def test_clean_up_role_is_valid_and_image_kind() -> None:
     assert model.role == "clean_up"
     assert model.input_kind == "image"
     assert model.output_kind == "image"
+
+
+def test_restore_role_defaults_label_to_model_name() -> None:
+    build = derive(restore_prompt())
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "restore"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+    assert model.capabilities.restore is not None
+    assert model.capabilities.restore.label == "SDXL"
+    assert model.capabilities.restore.description is None
+
+
+def test_restore_role_uses_label_and_description_inputs() -> None:
+    build = derive(restore_prompt(label="Heal", description="Fix scratches"))
+
+    restore = build.export.models[0].capabilities.restore
+    assert restore is not None
+    assert restore.label == "Heal"
+    assert restore.description == "Fix scratches"
+
+
+def test_restore_needs_a_required_image_ref() -> None:
+    prompt = restore_prompt()
+    prompt["4"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    assert "restore needs one Image Ref at slot 1 with required on" in build.invalid_reasons["sdxl"]
+
+
+def test_blur_background_role_is_valid_and_image_kind() -> None:
+    build = derive(blur_background_prompt())
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "blur_background"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+    assert model.capabilities.restore is None
+
+
+def test_blur_background_needs_a_required_image_ref() -> None:
+    prompt = blur_background_prompt()
+    prompt["4"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    assert (
+        "blur_background needs one Image Ref at slot 1 with required on"
+        in build.invalid_reasons["sdxl"]
+    )
+
+
+def test_interpolate_role_is_valid_and_video_kind() -> None:
+    build = derive(interpolate_prompt())
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "interpolate"
+    assert (model.input_kind, model.output_kind) == ("video", "video")
+    assert model.capabilities.restore is None
+
+
+def test_interpolate_needs_a_required_video_ref() -> None:
+    prompt = interpolate_prompt()
+    prompt["12"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    assert (
+        "interpolate needs one Video Ref at slot 1 with required on" in build.invalid_reasons["wan"]
+    )
 
 
 def test_clean_up_needs_a_required_image_ref() -> None:

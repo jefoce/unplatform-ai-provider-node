@@ -1,15 +1,17 @@
 """Job store, boot repair, sweep and mock timeline tests."""
 
 import asyncio
+import io
 import json
 import logging
 import uuid
 from dataclasses import asdict, replace
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import pytest
-from conftest import FakeClock, make_runtime
+from conftest import FakeClock, make_client, make_runtime
+from helpers import json_body, upload
 from PIL import Image
 
 import upai_provider.jobs as jobs_module
@@ -1170,6 +1172,87 @@ async def test_jobs_save_uses_replace_file(tmp_path: Path, monkeypatch: pytest.M
     assert len(calls) == 1
     assert calls[0][1] == path
     assert list(tmp_path.glob(".jobs-*")) == []
+
+
+async def _bound_image_job(aiohttp_client: Any, tmp_path: Path, model: str) -> tuple[Any, Any]:
+    runtime = make_runtime(tmp_path, timings=MockTimings(complete_sec=60))
+    client = await make_client(aiohttp_client, runtime)
+    buffer = io.BytesIO()
+    Image.new("RGB", (16, 8), (0, 128, 0)).save(buffer, format="PNG")
+    stored = await json_body(await upload(client, buffer.getvalue()))
+
+    response = await client.post(
+        "/upai/api/v1/images/jobs",
+        json={
+            "model": model,
+            "input_references": [{"type": "image_url", "image_url": {"url": stored["ref"]}}],
+        },
+    )
+
+    assert response.status == 202
+    created = await json_body(response)
+    job = await runtime.store.get(created["id"])
+    assert job is not None
+    return runtime, job
+
+
+async def test_restore_job_resizes_to_bound_size(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime, job = await _bound_image_job(aiohttp_client, tmp_path, "restore-image")
+    assert (job.bound_width, job.bound_height) == (16, 8)
+
+    jobs_output.configure_output(runtime.store, asyncio.get_running_loop())
+    result = tmp_path / "restore.png"
+    Image.new("RGB", (32, 16)).save(result)
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as resized:
+        assert resized.size == (16, 8)
+
+
+async def test_blur_background_job_resizes_to_bound_size(
+    aiohttp_client: Any, tmp_path: Path
+) -> None:
+    runtime, job = await _bound_image_job(aiohttp_client, tmp_path, "blur-background-image")
+    assert (job.bound_width, job.bound_height) == (16, 8)
+
+    jobs_output.configure_output(runtime.store, asyncio.get_running_loop())
+    result = tmp_path / "blur.png"
+    Image.new("RGB", (32, 16)).save(result)
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as resized:
+        assert resized.size == (16, 8)
+
+
+async def test_interpolate_job_never_resizes(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime = make_runtime(tmp_path, timings=MockTimings(complete_sec=60))
+    client = await make_client(aiohttp_client, runtime)
+
+    response = await client.post(
+        "/upai/api/v1/videos",
+        json={
+            "model": "interpolate-video",
+            "prompt": "",
+            "input_references": [
+                {"type": "video_url", "video_url": {"url": "data:video/mp4;base64,AAAA"}}
+            ],
+        },
+    )
+
+    assert response.status == 202
+    created = await json_body(response)
+    job = await runtime.store.get(created["id"])
+    assert job is not None
+    assert job.bound_width is None
+    assert job.bound_height is None
+
+    jobs_output.configure_output(runtime.store, asyncio.get_running_loop())
+    result = tmp_path / "frame.png"
+    Image.new("RGB", (32, 16)).save(result)
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as kept:
+        assert kept.size == (32, 16)
 
 
 async def test_jobs_quarantine_uses_replace_file(

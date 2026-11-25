@@ -28,15 +28,22 @@ from .protocol import (
     DurationCapability,
     FrameRule,
     MasksCapability,
+    ModelRole,
     PromptCapability,
     ReferenceCapability,
     ReferenceLimit,
     ReferenceLimits,
     ReferencesCapability,
+    RestoreCapability,
     split_reference_labels,
     validate_reference_label,
 )
-from .protocol.constants import MASK_AREAS_MAX, MASK_MAX_PROMPT_CHARS
+from .protocol.constants import (
+    MASK_AREAS_MAX,
+    MASK_MAX_PROMPT_CHARS,
+    RESTORE_DESCRIPTION_MAX_CHARS,
+    RESTORE_LABEL_MAX_CHARS,
+)
 
 _RESOLUTION_LABELS = {"video": VIDEO_RESOLUTIONS, "image": IMAGE_RESOLUTIONS}
 _REFERENCE_LABEL_PREFIX = "prompt_reference_label_"
@@ -138,7 +145,9 @@ def _settings(
     return inputs, resolutions, aspect_ratios, max(1, align), overrides
 
 
-def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
+def derive_capabilities(
+    graph: ModelGraph, *, role: ModelRole = "generate", name: str = ""
+) -> CapabilityResult:
     """Build capabilities for one model, applying UPAI Limits when wired."""
     invalid: list[str] = []
     warnings: list[str] = []
@@ -217,6 +226,14 @@ def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
                 any(binding.required for binding in graph.masks),
             )
 
+    restore: RestoreCapability | None = None
+    if role == "restore":
+        raw_label = _text(settings, "restore_label").strip()
+        raw_description = _text(settings, "restore_description").strip()
+        label = (raw_label or name)[:RESTORE_LABEL_MAX_CHARS]
+        description = raw_description[:RESTORE_DESCRIPTION_MAX_CHARS] or None
+        restore = RestoreCapability(label=label, description=description)
+
     if graph.kind == "video":
         duration = _duration(
             DurationCapability(
@@ -261,6 +278,7 @@ def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
         audio_output=audio_output,
         count=count,
         masks=masks,
+        restore=restore,
     )
     reason = "; ".join(invalid) if invalid else None
     return CapabilityResult(capabilities, reason, tuple(warnings))

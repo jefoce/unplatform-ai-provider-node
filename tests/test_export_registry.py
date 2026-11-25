@@ -10,10 +10,13 @@ import pytest
 from conftest import make_client, make_runtime
 from helpers import assert_error, json_body
 from test_export_support import (
+    blur_background_prompt,
     clean_up_prompt,
     copy_prompt,
     image_prompt,
+    interpolate_prompt,
     node,
+    restore_prompt,
     two_model_prompt,
     video_prompt,
     workflow_fixture,
@@ -49,6 +52,7 @@ def known_classes() -> set[str]:
         "UPAIPrompt",
         "UPAIStartFrame",
         "UPAIImageRef",
+        "UPAIVideoRef",
         "UPAISettings",
         "UPAIOutput",
         "CLIPTextEncode",
@@ -508,3 +512,59 @@ def test_registry_tools_include_clean_up_kinds(tmp_path: Path) -> None:
     assert model.role == "clean_up"
     assert model.input_kind == "image"
     assert model.output_kind == "image"
+
+
+def test_registry_tools_include_restore_kinds(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path, prompt=restore_prompt())
+
+    [model] = registry.tools()
+    assert model.role == "restore"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+
+
+def test_registry_tools_include_blur_background_kinds(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path, prompt=blur_background_prompt())
+
+    [model] = registry.tools()
+    assert model.role == "blur_background"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+
+
+def test_registry_tools_include_interpolate_kinds(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path, prompt=interpolate_prompt())
+
+    [model] = registry.tools()
+    assert model.role == "interpolate"
+    assert (model.input_kind, model.output_kind) == ("video", "video")
+
+
+def test_export_file_roundtrip_keeps_restore_block(tmp_path: Path) -> None:
+    build = derive(restore_prompt(label="Heal", description="Fix scratches"))
+    path = tmp_path / "exports" / "demo.json"
+    write_build(path, build)
+
+    loaded = load_export(path)
+    assert loaded is not None
+    restore = loaded.export.models[0].capabilities.restore
+    assert restore is not None
+    assert restore.label == "Heal"
+    assert restore.description == "Fix scratches"
+
+
+def test_export_file_omits_empty_restore_description() -> None:
+    build = derive(restore_prompt())
+    data = json.loads(json.dumps(export_to_data(build.export, {}, ())))
+
+    assert data["models"][0]["capabilities"]["restore"] == {"label": "SDXL"}
+
+
+def test_stored_model_without_restore_block_loads(tmp_path: Path) -> None:
+    build = derive(restore_prompt())
+    data = json.loads(json.dumps(export_to_data(build.export, {}, ())))
+    del data["models"][0]["capabilities"]["restore"]
+    path = tmp_path / "demo.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    loaded = load_export(path)
+    assert loaded is not None
+    assert loaded.export.models[0].capabilities.restore is None

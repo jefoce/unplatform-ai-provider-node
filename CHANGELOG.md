@@ -11,6 +11,7 @@
 - Mask single and areas modes. Single mode binds one mask to one image reference. Areas mode returns the union of the area masks and one mask per area.
 - Optional area prompt and second image reference per mask item, so a mask can describe an edit and name the image it draws from. The mask capability block reports `prompts`, `areas` and `max_prompt_chars`.
 - `clean_up` model role that removes content inside one mask from one image and restores the input size on the result.
+- `restore`, `blur_background` and `interpolate` model roles, with an optional restore label and description.
 - RGBA PNG output when a mask is connected, and optional mask output next to the result.
 - Byte range requests on result content routes, so clients can seek video playback.
 - Example workflows for mask edit, mask areas, inpainting, background removal, image upscale and clean up.

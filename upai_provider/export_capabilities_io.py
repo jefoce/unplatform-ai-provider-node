@@ -25,6 +25,7 @@ from .protocol import (
     ReferenceLimit,
     ReferenceLimits,
     ReferencesCapability,
+    RestoreCapability,
     capabilities_to_wire,
     split_reference_labels,
 )
@@ -97,6 +98,14 @@ def capabilities_from_data(value: object) -> Capabilities:
             else None,
         )
 
+    restore = None
+    if obj.get("restore") is not None:
+        restore_obj = _obj(obj.get("restore"), "capabilities.restore")
+        restore = RestoreCapability(
+            label=_str(restore_obj, "label"),
+            description=_optional_str(restore_obj, "description"),
+        )
+
     fps = _float(obj, "fps") if obj.get("fps") is not None else None
     audio_output = _bool(obj, "audio_output") if obj.get("audio_output") is not None else None
 
@@ -138,4 +147,5 @@ def capabilities_from_data(value: object) -> Capabilities:
         audio_output=audio_output,
         count=count,
         masks=masks,
+        restore=restore,
     )

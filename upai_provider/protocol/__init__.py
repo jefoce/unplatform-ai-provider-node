@@ -13,10 +13,16 @@ from .capabilities import (
     ReferenceLimit,
     ReferenceLimits,
     ReferencesCapability,
+    RestoreCapability,
     split_reference_labels,
     validate_reference_label,
 )
-from .constants import FEATURES, REFERENCE_LABEL_MAX_CHARS
+from .constants import (
+    FEATURES,
+    REFERENCE_LABEL_MAX_CHARS,
+    RESTORE_DESCRIPTION_MAX_CHARS,
+    RESTORE_LABEL_MAX_CHARS,
+)
 from .errors import ERROR_CODES, ErrorCode, ProtocolError, is_error_code
 from .export import Export, ExportModel, MaskBinding, ModelBinding, RefBinding
 from .ids import (
@@ -77,6 +83,8 @@ __all__ = [
     "OUTPUT_ROLES",
     "REFERENCE_LABEL_KINDS",
     "REFERENCE_LABEL_MAX_CHARS",
+    "RESTORE_DESCRIPTION_MAX_CHARS",
+    "RESTORE_LABEL_MAX_CHARS",
     "RUN_ID_SEPARATOR",
     "SHA256_PATTERN",
     "Capabilities",
@@ -113,6 +121,7 @@ __all__ = [
     "ReferenceLimit",
     "ReferenceLimits",
     "ReferencesCapability",
+    "RestoreCapability",
     "SyncImageItem",
     "SyncImageResponse",
     "Upload",

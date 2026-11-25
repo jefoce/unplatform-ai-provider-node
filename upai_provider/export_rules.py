@@ -1,5 +1,7 @@
 """Validate one model graph and collect its UPAI nodes."""
 
+from collections.abc import Mapping
+
 from .constants import (
     NODE_UPAI_AUDIO_REF,
     NODE_UPAI_END_FRAME,
@@ -133,6 +135,8 @@ def model_graph(
 
     if role == "clean_up":
         invalid.extend(_clean_up_issues(refs["image"], masks))
+    else:
+        invalid.extend(_ref_role_issues(role, refs))
 
     limits_sources = link_nodes(_inputs(model).get("limits"), set(node_map))
     limits_node: str | None = None
@@ -181,6 +185,26 @@ def model_graph(
         invalid.append("video model output needs a video or image input")
 
     return graph, invalid
+
+
+_REF_ROLE_RULES: dict[str, tuple[str, str]] = {
+    "restore": ("image", "restore needs one Image Ref at slot 1 with required on"),
+    "blur_background": (
+        "image",
+        "blur_background needs one Image Ref at slot 1 with required on",
+    ),
+    "interpolate": ("video", "interpolate needs one Video Ref at slot 1 with required on"),
+}
+
+
+def _ref_role_issues(role: ModelRole, refs: Mapping[str, list[RefBinding]]) -> list[str]:
+    rule = _REF_ROLE_RULES.get(role)
+    if rule is None:
+        return []
+
+    kind, message = rule
+    bound = [ref for ref in refs[kind] if ref.index == 1 and ref.required]
+    return [] if len(bound) == 1 else [message]
 
 
 def _clean_up_issues(refs: list[RefBinding], masks: list[MaskBinding]) -> list[str]:
