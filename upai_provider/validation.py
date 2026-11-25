@@ -384,7 +384,7 @@ def _check_mask_file(path: Path, field: str, bound: tuple[int, int] | None) -> N
                     "mask must be L, 1 or LA PNG",
                     details={"field": field},
                 )
-            width, height = image.convert("L").size
+            width, height = image.size
     except (OSError, UnidentifiedImageError, Image.DecompressionBombError) as exc:
         raise ProtocolError(
             "invalid_request",

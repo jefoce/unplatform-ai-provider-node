@@ -5,7 +5,9 @@ from __future__ import annotations
 import base64
 import io
 import json
+import struct
 import time
+import zlib
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -1061,6 +1063,38 @@ async def test_mask_over_pixel_cap_returns_too_large(tmp_path: Path) -> None:
     references = (InputReference(kind="image", url=image.ref, slot=1),)
     masks = (MaskRequest(index=1, image_index=1, url=mask.ref),)
 
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(masks=masks, references=references, uploads=uploads)
+
+    assert raised.value.status == 413
+    assert raised.value.code == "too_large"
+    assert raised.value.details["field"] == "masks[0].url"
+
+
+def png_header_with_empty_idat(width: int, height: int) -> bytes:
+    """Craft a PNG whose header claims a size but whose IDAT cannot decode."""
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 0, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", b"") + chunk(b"IEND", b"")
+
+
+async def test_mask_pixel_cap_is_read_from_the_header(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
+    width = MASK_MAX_PIXELS // 4000 + 1
+    mask = await uploads.save("mask.png", "image/png", png_header_with_empty_idat(width, 4000))
+    references = (InputReference(kind="image", url=image.ref, slot=1),)
+    masks = (MaskRequest(index=1, image_index=1, url=mask.ref),)
+
+    # The empty IDAT fails a decode, so a 413 proves only the header was read.
     with pytest.raises(ProtocolError) as raised:
         await check_mask_files(masks=masks, references=references, uploads=uploads)
 
