@@ -12,6 +12,7 @@ from test_schema import _FIXTURE_SCHEMAS, _INVALID_FIXTURE_SCHEMAS
 import upai_provider.protocol.constants as protocol_constants
 from upai_provider.config import Config
 from upai_provider.constants import (
+    CONTENT_TYPES,
     DISK_FREE_REFRESH_SEC,
     ERROR_TEXT_MAX_CHARS,
     INLINE_JSON_MARGIN,
@@ -147,6 +148,22 @@ def test_architecture_bounds_match_constants() -> None:
 def test_protocol_disk_bounds_match_pack_constants() -> None:
     assert protocol_constants.MIN_FREE_DISK_BYTES == MIN_FREE_DISK_BYTES
     assert protocol_constants.RESULTS_QUOTA_BYTES == RESULTS_QUOTA_BYTES
+
+
+def test_output_media_types_match_content_route_and_schema() -> None:
+    output_types = protocol_constants.OUTPUT_MEDIA_TYPES
+    for suffix, media_type in output_types.items():
+        if suffix in CONTENT_TYPES:
+            assert media_type == CONTENT_TYPES[suffix], f"{suffix} media type differs"
+
+    schema = cast(
+        dict[str, Any],
+        json.loads((SCHEMA_DIR / "job.schema.json").read_text(encoding="utf-8")),
+    )
+    enum = set(schema["properties"]["outputs"]["items"]["properties"]["media_type"]["enum"])
+    assert enum <= set(output_types.values()), (
+        f"schema enum drift: {enum - set(output_types.values())}"
+    )
 
 
 _SPEC_BOUND_RE = re.compile(r"reference_label[^\n]*at most (\d+) characters")

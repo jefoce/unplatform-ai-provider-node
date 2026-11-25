@@ -27,6 +27,11 @@ OUTPUT_MEDIA_TYPES: dict[str, str] = {
     "gif": "image/gif",
     "mp4": "video/mp4",
     "webm": "video/webm",
+    "wav": "audio/wav",
+    "mp3": "audio/mpeg",
+    "flac": "audio/flac",
+    "m4a": "audio/mp4",
+    "ogg": "audio/ogg",
 }
 DEFAULT_MEDIA_TYPES: dict[str, str] = {
     "image": "image/png",

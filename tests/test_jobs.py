@@ -28,6 +28,7 @@ from upai_provider.protocol import (
     ProtocolError,
     format_run_id,
     job_to_wire,
+    parse_job,
 )
 
 CREATED = "2026-01-01T00:00:00Z"
@@ -349,6 +350,25 @@ async def test_old_job_file_without_outputs_loads(tmp_path: Path, clock: FakeClo
     ]
     outputs = cast(list[dict[str, object]], job_to_wire(loaded)["outputs"])
     assert [output["index"] for output in outputs] == [0, 1]
+
+
+def test_output_media_type_follows_the_file_suffix() -> None:
+    record = asdict(_job(_uuid(1), status="completed", urls=("http://example.test/1.wav",)))
+    record.pop("outputs")
+    record["files"] = ["1.wav"]
+
+    wav = parse_job(record)
+    assert [(output.media_type, output.role) for output in wav.outputs] == [
+        ("audio/wav", "primary")
+    ]
+
+    record["urls"] = ["http://example.test/1.png"]
+    record["files"] = ["1.png"]
+
+    png = parse_job(record)
+    assert [(output.media_type, output.role) for output in png.outputs] == [
+        ("image/png", "primary")
+    ]
 
 
 async def test_old_job_file_without_bound_size_skips_resize(
