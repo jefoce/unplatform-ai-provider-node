@@ -5,9 +5,10 @@ import logging
 from collections.abc import Sequence
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from .constants import REGISTER_OUTPUT_TIMEOUT
+from .fileutil import replace_file, temp_path
 from .jobs import JobStore
 from .protocol import FINAL_JOB_STATUSES, JOB_ID_PATTERN, OutputRole, parse_run_id
 
@@ -30,14 +31,31 @@ def _output_sort_key(path: str) -> tuple[tuple[int, int, str], ...]:
     return tuple((0, int(part), "") if part.isdigit() else (1, 0, part) for part in parts)
 
 
-def _resize_files(files: Sequence[str], size: tuple[int, int]) -> None:
+def _resize_files(job_id: str, files: Sequence[str], size: tuple[int, int]) -> bool:
+    changed = False
     for name in files:
         path = Path(name)
-        with Image.open(path) as image:
+        try:
+            image = Image.open(path)
+        except (UnidentifiedImageError, OSError) as exc:
+            logger.warning("cannot open output for job %s: %s", job_id, exc)
+            continue
+
+        with image:
             if image.size == size:
                 continue
+
             resized = image.resize(size, Image.Resampling.LANCZOS)
-            resized.save(path, format=image.format)
+            image_format = image.format or Image.registered_extensions().get(path.suffix.lower())
+            temp = temp_path(path)
+            try:
+                resized.save(temp, format=image_format)
+                replace_file(temp, path)
+            finally:
+                temp.unlink(missing_ok=True)
+            changed = True
+
+    return changed
 
 
 async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) -> None:
@@ -49,8 +67,15 @@ async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) 
         return
 
     if role == "primary" and job.bound_width is not None and job.bound_height is not None:
-        await asyncio.to_thread(_resize_files, files, (job.bound_width, job.bound_height))
-        logger.info("resized clean_up output for job %s", job_id)
+        try:
+            changed = await asyncio.to_thread(
+                _resize_files, job_id, files, (job.bound_width, job.bound_height)
+            )
+        except (OSError, ValueError) as exc:
+            logger.warning("resize failed for job %s: %s", job_id, exc)
+        else:
+            if changed:
+                logger.info("resized clean_up output for job %s", job_id)
 
     roles = dict(zip(job.files, job.output_roles, strict=False))
     for name in files:

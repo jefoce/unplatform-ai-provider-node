@@ -149,6 +149,59 @@ async def test_register_output_keeps_other_results_untouched(
         assert image.size == (8, 6)
 
 
+async def test_register_output_keeps_unreadable_file_registered(
+    tmp_path: Path, clock: FakeClock, caplog: pytest.LogCaptureFixture
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "broken.png"
+    path.write_bytes(b"not an image")
+
+    with caplog.at_level(logging.WARNING):
+        await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+    await store.finalize(job.id, "completed")
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.status == "completed"
+    assert stored.files == (str(path),)
+    assert job.id in caplog.text
+
+
+async def test_register_output_resize_leaves_no_temp_file(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    folder = tmp_path / "out"
+    folder.mkdir()
+    path = folder / "result.png"
+    Image.new("RGB", (8, 6)).save(path)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    assert [item.name for item in folder.iterdir()] == ["result.png"]
+
+
+async def test_register_output_skips_wav_primary(
+    tmp_path: Path, clock: FakeClock, caplog: pytest.LogCaptureFixture
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "voice.wav"
+    path.write_bytes(b"RIFF0000WAVEfmt ")
+
+    with caplog.at_level(logging.WARNING):
+        await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.files == (str(path),)
+    assert path.read_bytes() == b"RIFF0000WAVEfmt "
+    assert job.id in caplog.text
+
+
 async def test_register_output_times_out_safely(
     tmp_path: Path,
     clock: FakeClock,
