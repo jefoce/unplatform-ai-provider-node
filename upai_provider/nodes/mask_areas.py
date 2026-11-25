@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass
+from pathlib import PurePath
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -89,17 +90,23 @@ def parse_areas(value: str) -> tuple[Area, ...]:
     return tuple(sorted(areas, key=lambda area: area.index))
 
 
-def _load_mask(value: str) -> np.ndarray | None:
+def _unreadable(kind: str, index: int, value: str) -> RuntimeError:
+    return RuntimeError(f"UPAI Mask: area {index} {kind} {PurePath(value).name} could not be read")
+
+
+def _load_mask(index: int, value: str) -> np.ndarray | None:
+    if not value.strip():
+        return None
+
     path = resolve_file(value)
     if path is None:
-        return None
+        raise _unreadable("mask", index, value)
 
     try:
         with Image.open(path) as source:
             return np.asarray(source.convert("L"), dtype=np.float32) / 255.0
-    except (OSError, ValueError):
-        logger.warning("UPAI Mask: area mask could not be read")
-        return None
+    except (OSError, ValueError) as exc:
+        raise _unreadable("mask", index, value) from exc
 
 
 def _apply(mask: np.ndarray, invert: bool, grow: int, blur: int) -> np.ndarray:
@@ -119,13 +126,13 @@ def _resize(mask: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
     return np.asarray(image.resize((width, height), Image.Resampling.BILINEAR), dtype=np.float32)
 
 
-def _cover_fit(value: str | None, size: int) -> np.ndarray | None:
-    if value is None:
+def _cover_fit(index: int, value: str | None, size: int) -> np.ndarray | None:
+    if value is None or not value.strip():
         return None
 
     path = resolve_file(value)
     if path is None:
-        return None
+        raise _unreadable("ref", index, value)
 
     try:
         with Image.open(path) as source:
@@ -140,9 +147,8 @@ def _cover_fit(value: str | None, size: int) -> np.ndarray | None:
             top = (resized.height - size) // 2
             frame = resized.crop((left, top, left + size, top + size))
             return np.asarray(frame, dtype=np.float32) / 255.0
-    except (OSError, ValueError):
-        logger.warning("UPAI Mask: area ref could not be read")
-        return None
+    except (OSError, ValueError) as exc:
+        raise _unreadable("ref", index, value) from exc
 
 
 def build_areas(
@@ -156,7 +162,7 @@ def build_areas(
     """Load every area mask and ref frame, then build the union and slot list."""
     loaded: list[tuple[Area, np.ndarray]] = []
     for area in areas:
-        mask = _load_mask(area.mask)
+        mask = _load_mask(area.index, area.mask)
         if mask is None:
             continue
 
@@ -185,7 +191,7 @@ def build_areas(
     present: list[str] = []
     slots: list[str] = []
     for area, _ in loaded:
-        frame = _cover_fit(area.ref, ref_size)
+        frame = _cover_fit(area.index, area.ref, ref_size)
         if frame is None:
             frames.append(np.zeros((ref_size, ref_size, 3), dtype=np.float32))
             present.append("0")

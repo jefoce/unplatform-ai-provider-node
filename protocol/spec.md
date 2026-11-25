@@ -321,7 +321,7 @@ Outputs:
 | `area_ref_slots` | string | Image ref slot per area, `0` when the area has no ref, ordered by area index. |
 | `conditioning` | CONDITIONING | Input conditioning plus one masked conditioning per area prompt. The input passes through when `clip` or `conditioning` is unconnected. |
 
-With no bound file the single mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`. In areas mode the mask files keep their own size and the sampler resizes each area mask to the latent. The single mask file, the area mask files and the area ref files resolve only inside the pack input directory, and a path outside it is treated as absent.
+With no bound file the single mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`. In areas mode the mask files keep their own size and the sampler resizes each area mask to the latent. The single mask file, the area mask files and the area ref files resolve only inside the pack input directory. An empty mask input gives an empty mask, and any other unreadable or out-of-root path fails the job with an error that names the mask file.
 
 An export with two areas-mode UPAI Mask nodes is invalid with the message `Use one UPAI Mask in areas mode per workflow.` An export that mixes areas mode with single mode is invalid with the message `Use one mask mode per workflow.` Mask `index` values must start at 1 and have no gaps, and a gap fails the export with the message `mask indexes must be unique and contiguous from 1`.
 

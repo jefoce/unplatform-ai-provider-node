@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import logging
+from pathlib import PurePath
 from typing import Any
 
 import numpy as np
@@ -18,20 +18,22 @@ from .mask_cond import regional_conditioning
 from .mask_ops import blur_mask, grow_mask
 from .media import input_files, placeholder_image, resolve_file
 
-logger = logging.getLogger(__name__)
-
 
 def _load_mask(value: str | None) -> np.ndarray | None:
+    if not value or not value.strip():
+        return None
+
     path = resolve_file(value)
     if path is None:
-        return None
+        raise RuntimeError(f"UPAI Mask: mask file {PurePath(value).name} could not be read")
 
     try:
         with Image.open(path) as source:
             return np.asarray(source.convert("L"), dtype=np.float32) / 255.0
-    except (OSError, ValueError):
-        logger.warning("UPAI Mask: test file could not be read")
-        return None
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(
+            f"UPAI Mask: mask file {PurePath(value).name} could not be read"
+        ) from exc
 
 
 class UPaiMask(io.ComfyNode):

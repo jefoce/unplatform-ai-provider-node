@@ -520,7 +520,7 @@ def test_single_mask_and_area_ref_inside_the_input_directory_are_read(
     assert result.args[7] == "1"
 
 
-def test_mask_and_ref_outside_the_input_directory_are_never_opened(
+def test_mask_and_ref_outside_the_input_directory_raise(
     tmp_path: Path,
     tmp_path_factory: pytest.TempPathFactory,
     monkeypatch: pytest.MonkeyPatch,
@@ -541,16 +541,52 @@ def test_mask_and_ref_outside_the_input_directory_are_never_opened(
 
     monkeypatch.setattr(Image, "open", spy_open)
 
-    single = UPaiMask.execute(mode="single", mask=str(outside_mask))
-    assert single.args[2] is False
+    with pytest.raises(RuntimeError, match=r"mask file outside-mask\.png"):
+        UPaiMask.execute(mode="single", mask=str(outside_mask))
 
-    areas = [{"index": 1, "mask": str(outside_mask), "ref": str(outside_ref)}]
-    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
-    assert result.args[4] == 0
+    areas = [{"index": 3, "mask": str(outside_mask)}]
+    with pytest.raises(RuntimeError, match=r"area 3 mask outside-mask\.png"):
+        UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+
     assert opened == []
 
 
-def test_mask_symlink_outside_the_input_directory_is_rejected(
+def test_area_ref_outside_the_input_directory_raises(
+    tmp_path: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "mask.png", (0, 0, 4, 6))
+    outside_ref = tmp_path_factory.mktemp("outside") / "outside-ref.png"
+    Image.new("RGB", (8, 8), (255, 0, 0)).save(outside_ref)
+    areas = [{"index": 2, "mask": "mask.png", "ref": str(outside_ref)}]
+
+    with pytest.raises(RuntimeError, match=r"area 2 ref outside-ref\.png"):
+        UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+
+
+def test_area_mask_deleted_before_run_raises(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    path = tmp_path / "gone.png"
+    _mask_file(path, (0, 0, 4, 6))
+    path.unlink()
+    areas = [{"index": 2, "mask": str(path)}]
+
+    with pytest.raises(RuntimeError, match=r"area 2 mask gone\.png"):
+        UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+
+
+def test_single_mask_deleted_before_run_raises(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    path = tmp_path / "gone.png"
+    _mask_file(path, (0, 0, 4, 6))
+    path.unlink()
+
+    with pytest.raises(RuntimeError, match=r"mask file gone\.png"):
+        UPaiMask.execute(mode="single", mask="gone.png")
+
+
+def test_mask_symlink_outside_the_input_directory_raises(
     tmp_path: Path,
     tmp_path_factory: pytest.TempPathFactory,
 ) -> None:
@@ -563,12 +599,12 @@ def test_mask_symlink_outside_the_input_directory_is_rejected(
     except OSError:
         pytest.skip("symlinks are not available")
 
-    single = UPaiMask.execute(mode="single", mask="link.png")
-    assert single.args[2] is False
+    with pytest.raises(RuntimeError, match=r"mask file link\.png"):
+        UPaiMask.execute(mode="single", mask="link.png")
 
     areas = [{"index": 1, "mask": "link.png"}]
-    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
-    assert result.args[4] == 0
+    with pytest.raises(RuntimeError, match=r"area 1 mask link\.png"):
+        UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
 
 
 def test_grow_blur_and_erode_on_a_known_mask() -> None:
