@@ -1,10 +1,14 @@
 """Tracker job progress and finalization."""
 
+import logging
+
 from .content_urls import content_urls
 from .protocol import FINAL_JOB_STATUSES, Job, JobOutput, JobProgress, build_outputs
 from .textutil import one_line
 from .timeutil import iso_now
 from .tracker_state import _Tracked, _TrackerBase
+
+logger = logging.getLogger(__name__)
 
 
 class TrackerMessages(_TrackerBase):
@@ -63,6 +67,16 @@ class TrackerMessages(_TrackerBase):
         ]
         if others:
             await self._update_progress(tracked)
+            self.untrack(tracked.prompt_id)
+            return
+
+        if not job.files:
+            logger.warning("job %s completed without output files", tracked.job_id)
+            await self._store.finalize(
+                tracked.job_id,
+                "failed",
+                error="no output files were registered",
+            )
             self.untrack(tracked.prompt_id)
             return
 

@@ -576,7 +576,7 @@ Status values:
 | `queue_position` | integer or null | Zero-based queue position while pending. |
 | `waiting_on` | string or null | Why the job waits: `pack_queue`, `comfyui_busy` or null. |
 
-`urls` is null until the server registers result files. `completed` jobs carry an array of absolute URLs. An `expired` job keeps URLs it had at expiry, but the content may no longer be available. `error` is one line, capped by the server, and null unless the job failed.
+`urls` is null until the server registers result files. `completed` jobs carry an array of absolute URLs. An `expired` job keeps URLs it had at expiry, but the content may no longer be available. `error` is one line, capped by the server, and null unless the job failed. A prompt that finishes with no registered output files is reported as `failed` with `error` set to `no output files were registered`.
 
 `outputs` mirrors `urls` in order, so `urls[i]` equals `outputs[i].url`. `index` is zero-based and equals the `index` the content route accepts for that entry. Each entry carries the result `url`, its `media_type` and its `role`. `media_type` is one of `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `video/mp4`, `video/webm`, `audio/wav`, `audio/mpeg`, `audio/flac`, `audio/mp4` or `audio/ogg`. `role` is `primary` for the main result and `mask` for a companion mask. A job with no results omits `outputs`. A job stored before `outputs` existed reports outputs derived from `urls`. A result produced with a connected mask is RGBA PNG and the requested `format` is ignored.
 
