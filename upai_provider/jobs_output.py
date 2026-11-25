@@ -60,7 +60,7 @@ async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) 
     if job is None or job.status in FINAL_JOB_STATUSES:
         return
 
-    if role == "primary" and job.bound_width is not None and job.bound_height is not None:
+    if job.bound_width is not None and job.bound_height is not None:
         try:
             changed = await asyncio.to_thread(
                 _resize_files, job_id, files, (job.bound_width, job.bound_height)

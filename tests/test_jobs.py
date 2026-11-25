@@ -246,6 +246,24 @@ async def test_append_output_defaults_missing_role_to_primary(
     assert merged.output_roles == ("primary", "mask")
 
 
+async def test_register_output_resizes_mask_companion(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    primary = tmp_path / "result.png"
+    mask = tmp_path / "mask.png"
+    Image.new("RGB", (8, 6)).save(primary)
+    Image.new("L", (8, 6)).save(mask)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(primary),))
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(mask),), role="mask")
+
+    with Image.open(primary) as image:
+        assert image.size == (4, 3)
+    with Image.open(mask) as image:
+        assert image.size == (4, 3)
+
+
 async def test_register_output_times_out_safely(
     tmp_path: Path,
     clock: FakeClock,

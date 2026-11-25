@@ -226,7 +226,7 @@ A `clean_up` model removes content inside one mask from one image. It appears in
 
 The export needs exactly one required Image Ref at slot 1 and exactly one UPAI Mask in single mode with `required` true and `image_index` 1. Any other graph fails the export with one reason per missing item.
 
-A clean_up job is an image job with one mask. The result is returned at the size of the bound input image. The prompt, negative prompt and mask area fields are ignored, never an error.
+A clean_up job is an image job with one mask. The result is returned at the size of the bound input image. Every output of a clean_up job, including the mask companion, is returned at the bound input size. The prompt, negative prompt and mask area fields are ignored, never an error.
 
 Capabilities common to every model:
 
