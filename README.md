@@ -28,6 +28,22 @@
 </thead>
 <tbody>
 <tr>
+<td width="90" align="center"></td>
+<td>Background Removal</td>
+<td>Image</td>
+<td>Image-to-image background removal with 1 reference. Returns the cutout and the mask.</td>
+<td>4 GB</td>
+<td><a href="workflows/background-removal-upai.json">JSON</a><br><a href="workflows/background-removal-readme.md">Guide</a><br><a href="workflows/background-removal-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>Clean Up Core Inpaint</td>
+<td>Image</td>
+<td>Object removal with 1 reference and 1 required mask. No prompt. Core chain, result at input size.</td>
+<td>8 GB</td>
+<td><a href="workflows/clean-up-core-inpaint-upai.json">JSON</a><br><a href="workflows/clean-up-core-inpaint-readme.md">Guide</a><br><a href="workflows/clean-up-core-inpaint-skill.md">Skill</a></td>
+</tr>
+<tr>
 <td width="90" align="center"><a href="workflows/flux-2-klein-readme.md"><img src="docs/images/flux-2-klein.png" width="64" alt=""></a></td>
 <td>FLUX.2 Klein</td>
 <td>Image</td>
@@ -42,6 +58,14 @@
 <td>Text-to-image.</td>
 <td>24 GB</td>
 <td><a href="workflows/ideogram-4-upai.json">JSON</a><br><a href="workflows/ideogram-4-readme.md">Guide</a><br><a href="workflows/ideogram-4-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>Image Upscale</td>
+<td>Image</td>
+<td>Image upscale with 1 reference and a 4x upscale model.</td>
+<td>4 GB</td>
+<td><a href="workflows/image-upscale-upai.json">JSON</a><br><a href="workflows/image-upscale-readme.md">Guide</a><br><a href="workflows/image-upscale-skill.md">Skill</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="workflows/krea-2-readme.md"><img src="docs/images/krea-2.png" width="64" alt=""></a></td>
@@ -84,6 +108,38 @@
 <td><a href="workflows/qwen-2-1-upai.json">JSON</a><br><a href="workflows/qwen-2-1-readme.md">Guide</a><br><a href="workflows/qwen-2-1-skill.md">Skill</a></td>
 </tr>
 <tr>
+<td width="90" align="center"></td>
+<td>Qwen 2.1 Mask Areas</td>
+<td>Image</td>
+<td>Region edit on Qwen 2.1 with 1 reference, 1 to 8 painted areas and one prompt per area.</td>
+<td>12 GB</td>
+<td><a href="workflows/qwen-2-1-mask-areas-upai.json">JSON</a><br><a href="workflows/qwen-2-1-mask-areas-readme.md">Guide</a><br><a href="workflows/qwen-2-1-mask-areas-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>Qwen 2.1 Mask Edit</td>
+<td>Image</td>
+<td>Masked image-to-image with 1 reference and 1 mask.</td>
+<td>12 GB</td>
+<td><a href="workflows/qwen-2-1-mask-edit-upai.json">JSON</a><br><a href="workflows/qwen-2-1-mask-edit-readme.md">Guide</a><br><a href="workflows/qwen-2-1-mask-edit-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>SD Inpaint</td>
+<td>Image</td>
+<td>Masked image-to-image with 1 reference and 1 mask on an SD or SDXL checkpoint.</td>
+<td>8 GB</td>
+<td><a href="workflows/sd-inpaint-upai.json">JSON</a><br><a href="workflows/sd-inpaint-readme.md">Guide</a><br><a href="workflows/sd-inpaint-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>SDXL Mask Areas</td>
+<td>Image</td>
+<td>Regional inpainting on SDXL with 1 reference, 1 to 8 painted areas and one global prompt.</td>
+<td>8 GB</td>
+<td><a href="workflows/sdxl-mask-areas-upai.json">JSON</a><br><a href="workflows/sdxl-mask-areas-readme.md">Guide</a><br><a href="workflows/sdxl-mask-areas-skill.md">Skill</a></td>
+</tr>
+<tr>
 <td width="90" align="center"><a href="workflows/wan-2-2-readme.md"><img src="docs/images/wan-2-2.png" width="64" alt=""></a></td>
 <td>Wan 2.2</td>
 <td>Video</td>
@@ -106,7 +162,7 @@
 
 Smaller cards run with offload to system RAM, slower. RAM must hold the models.
 
-9 workflows, 19 models (12 image, 7 video). Some workflows hold several models. A required UPAI Mask needs app 0.6.0.
+16 workflows, 26 models (19 image, 7 video). Some workflows hold several models. A required UPAI Mask needs app 0.6.0.
 
 ## Docs
 
