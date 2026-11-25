@@ -22,6 +22,14 @@
 </tr>
 <tr>
 <td width="90" align="center"></td>
+<td>Blur Background</td>
+<td>Image</td>
+<td>Image-to-image background blur with 1 reference. A depth mask keeps the subject sharp.</td>
+<td>4 GB</td>
+<td><a href="blur-background-upai.json">JSON</a><br><a href="blur-background-readme.md">Guide</a><br><a href="blur-background-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
 <td>Clean Up Core Inpaint</td>
 <td>Image</td>
 <td>Object removal with 1 reference and 1 required mask. No prompt. Core chain, result at input size.</td>
@@ -51,6 +59,14 @@
 <td>Image upscale with 1 reference and a 4x upscale model.</td>
 <td>4 GB</td>
 <td><a href="image-upscale-upai.json">JSON</a><br><a href="image-upscale-readme.md">Guide</a><br><a href="image-upscale-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>Interpolate RIFE</td>
+<td>Video</td>
+<td>Video-to-video frame interpolation with 1 video reference. Modes x2, x4 and slow. Silent.</td>
+<td>8 GB</td>
+<td><a href="interpolate-rife-upai.json">JSON</a><br><a href="interpolate-rife-readme.md">Guide</a><br><a href="interpolate-rife-skill.md">Skill</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="krea-2-readme.md"><img src="../docs/images/krea-2.png" width="64" alt=""></a></td>
@@ -107,6 +123,14 @@
 <td>Masked image-to-image with 1 reference and 1 mask.</td>
 <td>12 GB</td>
 <td><a href="qwen-2-1-mask-edit-upai.json">JSON</a><br><a href="qwen-2-1-mask-edit-readme.md">Guide</a><br><a href="qwen-2-1-mask-edit-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"></td>
+<td>Restore Faces</td>
+<td>Image</td>
+<td>Image-to-image face restore with 1 reference. GFPGAN v1.4.</td>
+<td>4 GB</td>
+<td><a href="restore-faces-upai.json">JSON</a><br><a href="restore-faces-readme.md">Guide</a><br><a href="restore-faces-skill.md">Skill</a></td>
 </tr>
 <tr>
 <td width="90" align="center"></td>

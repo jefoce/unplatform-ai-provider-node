@@ -10,6 +10,7 @@ import pytest
 from test_nodes_support import install
 
 from upai_provider.export_graph import derive_export
+from upai_provider.protocol import ToolOption
 from upai_provider.protocol.constants import MASK_AREAS_MAX, MASK_MAX_PROMPT_CHARS
 
 WORKFLOW_DIR = Path(__file__).resolve().parents[1] / "workflows"
@@ -106,3 +107,69 @@ def test_saved_example_workflow_exports(
         assert masks.prompts is False
         assert masks.areas is False
         assert masks.max_prompt_chars is None
+
+
+@pytest.mark.parametrize(
+    ("name", "model_id", "role", "kind"),
+    [
+        ("restore-faces-upai.json", "restore-faces", "restore", "image"),
+        ("blur-background-upai.json", "blur-background", "blur_background", "image"),
+        ("interpolate-rife-upai.json", "interpolate-rife", "interpolate", "video"),
+    ],
+)
+def test_saved_tool_workflow_exports(name: str, model_id: str, role: str, kind: str) -> None:
+    build = _derive(name)
+
+    assert build.workflow_errors == ()
+    assert build.invalid_reasons == {}
+    assert len(build.export.models) == 1
+
+    model = build.export.models[0]
+    assert model.model_id == model_id
+    assert model.role == role
+    assert model.kind == kind
+    assert model.input_kind == kind
+    assert model.output_kind == kind
+    assert model.capabilities.masks is None
+
+
+def test_saved_restore_workflow_reports_label() -> None:
+    model = _derive("restore-faces-upai.json").export.models[0]
+    restore = model.capabilities.restore
+
+    assert restore is not None
+    assert restore.label == "Faces (GFPGAN)"
+    assert restore.description == "Restores faces with GFPGAN v1.4."
+    assert model.capabilities.tool_options == ()
+
+
+def test_saved_blur_background_workflow_reports_strength() -> None:
+    model = _derive("blur-background-upai.json").export.models[0]
+
+    assert model.capabilities.restore is None
+    assert model.capabilities.tool_options == (
+        ToolOption(
+            name="strength",
+            kind="number",
+            label="Strength",
+            default="50",
+            min=0.0,
+            max=100.0,
+            step=1.0,
+        ),
+    )
+
+
+def test_saved_interpolate_workflow_reports_mode() -> None:
+    model = _derive("interpolate-rife-upai.json").export.models[0]
+
+    assert model.capabilities.restore is None
+    assert model.capabilities.tool_options == (
+        ToolOption(
+            name="mode",
+            kind="choice",
+            label="Mode",
+            default="x2",
+            choices=("x2", "x4", "slow"),
+        ),
+    )
