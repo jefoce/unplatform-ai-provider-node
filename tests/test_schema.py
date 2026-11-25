@@ -33,6 +33,9 @@ _FIXTURE_SCHEMAS = {
     "models-tool-options.json": "models",
     "tools-models.json": "models",
     "tools-models-clean-up.json": "models",
+    "tools-models-new-roles.json": "models",
+    # Schema-valid. The export rejects the tool option on a generate model.
+    "models-tool-options-on-generate.json": "models",
     "job-pending.json": "job",
     "job-in_progress.json": "job",
     "job-completed.json": "job",
@@ -51,6 +54,9 @@ _FIXTURE_SCHEMAS = {
     "request-masks-size-mismatch.json": "create-job-request",
     "request-masks-missing-image.json": "create-job-request",
     "request-tool-options.json": "create-job-request",
+    "request-tool-options-unknown-name.json": "create-job-request",
+    "request-tool-options-out-of-range.json": "create-job-request",
+    "request-tool-options-bad-choice.json": "create-job-request",
     "sync-images.json": "sync-images",
     "error-invalid_request.json": "error",
     "error-unauthorized.json": "error",
@@ -73,6 +79,8 @@ _FIXTURE_SCHEMAS = {
 
 
 # The schema enforces these rules, so each fixture must fail validation.
+# models-tool-options-on-generate.json is schema-valid, so it stays out of
+# this map. The export rejects it with "tool options are only allowed on tool roles".
 _INVALID_FIXTURE_SCHEMAS = {
     "request-masks-areas-bad-ref-index.json": "create-job-request",
     "request-masks-areas-prompt-too-long.json": "create-job-request",

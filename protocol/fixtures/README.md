@@ -1,6 +1,6 @@
 # upai/1 fixtures
 
-Example documents for `upai/1`. Every fixture outside the invalid and forward-compatibility tables is valid JSON and validates against the schema listed here. The forward-compatibility fixtures are collected in their own table at the end.
+Example documents for `upai/1`. Every fixture outside the schema-invalid, runtime-invalid and forward-compatibility tables is valid JSON and validates against the schema listed here. The forward-compatibility fixtures are collected in their own table at the end.
 
 | Fixture | Schema |
 |---|---|
@@ -14,6 +14,7 @@ Example documents for `upai/1`. Every fixture outside the invalid and forward-co
 | `models-invalid.json` | `../schema/models.schema.json` |
 | `tools-models.json` | `../schema/models.schema.json` |
 | `tools-models-clean-up.json` | `../schema/models.schema.json` |
+| `tools-models-new-roles.json` | `../schema/models.schema.json` |
 | `job-pending.json` | `../schema/job.schema.json` |
 | `job-in_progress.json` | `../schema/job.schema.json` |
 | `job-completed.json` | `../schema/job.schema.json` |
@@ -59,6 +60,17 @@ Invalid request fixtures are bodies the pack rejects. They fail the schema below
 | `request-masks-areas-prompt-too-long.json` | `../schema/create-job-request.schema.json` | mask `prompt` over 500 characters |
 
 A duplicate mask index is a runtime rule the schema cannot express, so its fixture validates above and the validator tests cover it.
+
+These fixtures validate against the schema. The pack rejects them at runtime because the rule lives outside the schema.
+
+| Fixture | Schema | Rejected by | For |
+|---|---|---|---|
+| `request-tool-options-unknown-name.json` | `../schema/create-job-request.schema.json` | validator | tool option name the model does not declare |
+| `request-tool-options-out-of-range.json` | `../schema/create-job-request.schema.json` | validator | number above the option maximum |
+| `request-tool-options-bad-choice.json` | `../schema/create-job-request.schema.json` | validator | value outside the option choices |
+| `models-tool-options-on-generate.json` | `../schema/models.schema.json` | export | tool option on a `generate` model |
+
+`models-tool-options-on-generate.json` is rejected by the export, not the schema.
 
 Forward-compatibility fixtures describe documents this pack never produces. They test client tolerance for values a future `upai/1` server may add, so they are not listed above and do not validate against the strict enums in the schemas.
 

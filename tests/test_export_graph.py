@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from conftest import load_fixture
 from test_export_support import (
     blur_background_prompt,
     clean_up_prompt,
@@ -697,6 +698,27 @@ def test_generate_model_rejects_tool_options() -> None:
 
     build = derive(prompt)
 
+    assert "tool options are only allowed on tool roles" in build.invalid_reasons["sdxl"]
+
+
+def test_generate_fixture_tool_option_is_rejected_by_export() -> None:
+    model = load_fixture("models-tool-options-on-generate.json")["data"][0]
+    option = model["capabilities"]["tool_options"][0]
+    prompt = image_prompt()
+    prompt["7"] = _tool_option(
+        option["name"],
+        kind=option["kind"],
+        min=option["min"],
+        max=option["max"],
+        step=option["step"],
+        default=option["default"],
+        label=option["label"],
+    )
+    prompt["5"]["inputs"]["option"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert model["role"] == "generate"
     assert "tool options are only allowed on tool roles" in build.invalid_reasons["sdxl"]
 
 

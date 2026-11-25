@@ -1,0 +1,7 @@
+{
+  "model": "restore-image",
+  "prompt": "fix it",
+  "tool_options": {
+    "missing": 1
+  }
+}
