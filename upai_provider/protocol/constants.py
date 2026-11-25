@@ -8,7 +8,14 @@ RESTORE_LABEL_MAX_CHARS = 40
 RESTORE_DESCRIPTION_MAX_CHARS = 80
 
 # Wire feature strings, appended only once the matching route or field exists.
-FEATURES: tuple[str, ...] = ("tools.v1", "masks.v1", "outputs.v1", "range.v1", "masks.v2")
+FEATURES: tuple[str, ...] = (
+    "tools.v1",
+    "masks.v1",
+    "outputs.v1",
+    "range.v1",
+    "masks.v2",
+    "tools.v2",
+)
 
 MASK_INDEX_MAX = 8
 MASK_INDEX_MIN = 1

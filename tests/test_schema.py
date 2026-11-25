@@ -26,6 +26,7 @@ _FIXTURE_SCHEMAS = {
     "health.json": "health",
     "health-features.json": "health",
     "health-features-masks-v2.json": "health",
+    "health-features-tools-v2.json": "health",
     "models-video.json": "models",
     "models-image.json": "models",
     "models-invalid.json": "models",

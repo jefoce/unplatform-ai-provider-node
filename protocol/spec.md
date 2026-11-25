@@ -165,7 +165,7 @@ All paths are relative to the base path.
 | `max_inline_bytes` | integer | Informational upper bound for a JSON body that carries one data URL. Per-reference caps still apply. |
 | `disk_free_bytes` | integer | Minimum free bytes across the upload, result and data volumes. `0` when unknown. |
 | `result_delete` | boolean | True when a client may delete a final job with `DELETE`. |
-| `features` | array of strings | Optional. Wire feature names this server implements. This pack reports `tools.v1`, `masks.v1`, `outputs.v1`, `range.v1` and `masks.v2`. Omitted when empty. |
+| `features` | array of strings | Optional. Wire feature names this server implements. This pack reports `tools.v1`, `masks.v1`, `outputs.v1`, `range.v1`, `masks.v2` and `tools.v2`. Omitted when empty. Clients read the new roles and `tool_options` only when `tools.v2` is present. |
 
 Clients ignore feature names they do not know, so new names stay compatible within `upai/1`.
 
