@@ -503,6 +503,74 @@ def test_area_ref_present_and_slots_name_each_area(tmp_path: Path) -> None:
     assert result.args[8] == "2,0,3"
 
 
+def test_single_mask_and_area_ref_inside_the_input_directory_are_read(
+    tmp_path: Path,
+) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "mask.png", (0, 0, 4, 6))
+    ref = tmp_path / "ref.png"
+    Image.new("RGB", (8, 8), (255, 0, 0)).save(ref)
+
+    single = UPaiMask.execute(mode="single", mask=str(tmp_path / "mask.png"))
+    assert single.args[2] is True
+
+    areas = [{"index": 1, "mask": str(tmp_path / "mask.png"), "ref": str(ref)}]
+    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+    assert result.args[4] == 1
+    assert result.args[7] == "1"
+
+
+def test_mask_and_ref_outside_the_input_directory_are_never_opened(
+    tmp_path: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    set_directories(input=tmp_path)
+    outside = tmp_path_factory.mktemp("outside")
+    outside_mask = outside / "outside-mask.png"
+    outside_ref = outside / "outside-ref.png"
+    _mask_file(outside_mask, (0, 0, 4, 6))
+    Image.new("RGB", (8, 8), (255, 0, 0)).save(outside_ref)
+
+    opened: list[str] = []
+    real_open = Image.open
+
+    def spy_open(fp: Any, *args: Any, **kwargs: Any) -> Any:
+        opened.append(Path(fp).name)
+        return real_open(fp, *args, **kwargs)
+
+    monkeypatch.setattr(Image, "open", spy_open)
+
+    single = UPaiMask.execute(mode="single", mask=str(outside_mask))
+    assert single.args[2] is False
+
+    areas = [{"index": 1, "mask": str(outside_mask), "ref": str(outside_ref)}]
+    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+    assert result.args[4] == 0
+    assert opened == []
+
+
+def test_mask_symlink_outside_the_input_directory_is_rejected(
+    tmp_path: Path,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> None:
+    set_directories(input=tmp_path)
+    outside = tmp_path_factory.mktemp("outside") / "real.png"
+    _mask_file(outside, (0, 0, 4, 6))
+    link = tmp_path / "link.png"
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        pytest.skip("symlinks are not available")
+
+    single = UPaiMask.execute(mode="single", mask="link.png")
+    assert single.args[2] is False
+
+    areas = [{"index": 1, "mask": "link.png"}]
+    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+    assert result.args[4] == 0
+
+
 def test_grow_blur_and_erode_on_a_known_mask() -> None:
     mask = np.zeros((5, 5), dtype=np.float32)
     mask[2, 2] = 1.0

@@ -321,7 +321,7 @@ Outputs:
 | `area_ref_slots` | string | Image ref slot per area, `0` when the area has no ref, ordered by area index. |
 | `conditioning` | CONDITIONING | Input conditioning plus one masked conditioning per area prompt. The input passes through when `clip` or `conditioning` is unconnected. |
 
-With no bound file the single mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`. In areas mode the mask files keep their own size and the sampler resizes each area mask to the latent.
+With no bound file the single mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`. In areas mode the mask files keep their own size and the sampler resizes each area mask to the latent. The single mask file, the area mask files and the area ref files resolve only inside the pack input directory, and a path outside it is treated as absent.
 
 An export with two areas-mode UPAI Mask nodes is invalid with the message `Use one UPAI Mask in areas mode per workflow.` An export that mixes areas mode with single mode is invalid with the message `Use one mask mode per workflow.`
 
@@ -415,7 +415,7 @@ Each mask must be an 8-bit grayscale (`L`) PNG at most 20 MiB and 16 megapixels.
 
 ### Mask areas
 
-An area is one mask item that masks one image reference and pairs it with a second image reference and its own prompt. The masked region comes from the image at `image_index`, the content to place there comes from the image at `ref_index`, and `prompt` describes the edit. This is the UPAI Mask node in areas mode.
+An area is one mask item that masks one image reference and pairs it with a second image reference and its own prompt. The masked region comes from the image at `image_index`, the content to place there comes from the image at `ref_index`, and `prompt` describes the edit. This is the UPAI Mask node in areas mode. The area mask and ref files resolve only inside the pack input directory, and a path outside it is treated as absent.
 
 - `prompt` is optional and holds 1 to `capabilities.masks.max_prompt_chars` characters. An empty string or a longer prompt returns `400` with `invalid_request` and `details.field` set to `masks[i].prompt`.
 - `ref_index` is optional and names an image reference slot. It must be at least 2, within the image references sent, and different from `image_index`, so the first image reference can never be the area's own ref. A value outside those rules returns `400` with `invalid_request` and `details.field` set to `masks[i].ref_index`.

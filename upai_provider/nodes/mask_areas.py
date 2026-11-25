@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass
-from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageOps
 
 from .mask_ops import blur_mask, grow_mask
+from .media import resolve_file
 
 logger = logging.getLogger(__name__)
 
@@ -90,8 +90,8 @@ def parse_areas(value: str) -> tuple[Area, ...]:
 
 
 def _load_mask(value: str) -> np.ndarray | None:
-    path = Path(value)
-    if not value or not path.is_absolute():
+    path = resolve_file(value)
+    if path is None:
         return None
 
     try:
@@ -123,8 +123,8 @@ def _cover_fit(value: str | None, size: int) -> np.ndarray | None:
     if value is None:
         return None
 
-    path = Path(value)
-    if not path.is_absolute():
+    path = resolve_file(value)
+    if path is None:
         return None
 
     try:
