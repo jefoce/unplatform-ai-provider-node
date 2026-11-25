@@ -10,6 +10,7 @@ Example documents for `upai/1`. Every fixture outside the invalid and forward-co
 | `models-video.json` | `../schema/models.schema.json` |
 | `models-image.json` | `../schema/models.schema.json` |
 | `models-mask-areas.json` | `../schema/models.schema.json` |
+| `models-invalid.json` | `../schema/models.schema.json` |
 | `tools-models.json` | `../schema/models.schema.json` |
 | `tools-models-clean-up.json` | `../schema/models.schema.json` |
 | `job-pending.json` | `../schema/job.schema.json` |
@@ -23,6 +24,7 @@ Example documents for `upai/1`. Every fixture outside the invalid and forward-co
 | `create-job-video.json` | `../schema/create-job.schema.json` |
 | `create-job-image.json` | `../schema/create-job.schema.json` |
 | `request-masks.json` | `../schema/create-job-request.schema.json` |
+| `request-masks-areas.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-areas-duplicate-index.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-size-mismatch.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-missing-image.json` | `../schema/create-job-request.schema.json` |

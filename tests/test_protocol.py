@@ -373,6 +373,13 @@ def test_forward_job_rejects_unknown_kind() -> None:
     assert "audio" in caught.value.message
 
 
+def test_forward_model_keeps_unknown_status() -> None:
+    document = load_fixture("forward-model-unknown-status.json")
+    models = cast(list[dict[str, object]], document["data"])
+
+    assert models[0]["status"] == "provisioning"
+
+
 async def test_create_request_with_unknown_kind_is_invalid(
     aiohttp_client: Any, tmp_path: Path
 ) -> None:

@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, cast
@@ -48,6 +49,7 @@ from upai_provider.protocol.shapes import (
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE = ROOT / "docs" / "ARCHITECTURE.md"
 MASK_DOC = ROOT / "docs" / "user" / "nodes" / "upai-mask.md"
+FIXTURE_README = FIXTURE_DIR / "README.md"
 
 _BOUND_ROWS: dict[str, float] = {
     "Max pending jobs": MAX_PENDING_DEFAULT,
@@ -134,6 +136,30 @@ def test_every_fixture_is_mapped() -> None:
 
     missing = sorted(mapped - fixtures)
     assert not missing, f"schema mappings without a fixture: {missing}"
+
+
+def _fixture_readme_names() -> list[str]:
+    """Return the fixture names listed as table rows in the fixtures README."""
+    names: list[str] = []
+    for line in FIXTURE_README.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\| `([^`]+\.json)` \|", line)
+        if match is not None:
+            names.append(match.group(1))
+    return names
+
+
+def test_fixture_readme_lists_every_fixture() -> None:
+    fixtures = {path.name for path in FIXTURE_DIR.glob("*.json")}
+    counts = Counter(_fixture_readme_names())
+
+    duplicates = sorted(name for name, count in counts.items() if count > 1)
+    assert not duplicates, f"fixtures listed more than once: {duplicates}"
+
+    missing = sorted(fixtures - set(counts))
+    assert not missing, f"fixtures missing from README: {missing}"
+
+    extra = sorted(set(counts) - fixtures)
+    assert not extra, f"README lists missing fixtures: {extra}"
 
 
 def test_architecture_bounds_match_constants() -> None:

@@ -109,6 +109,7 @@ All paths are relative to the base path.
 | GET | `/api/v1/health` | Protocol version, server versions, auth flag, upload cap. |
 | GET | `/api/v1/videos/models` | List video models. |
 | GET | `/api/v1/images/models` | List image models. |
+| GET | `/api/v1/tools/models` | List every enabled model whose role is not `generate`. |
 | POST | `/api/v1/uploads` | Store one file, return an upload ref. |
 | HEAD | `/api/v1/uploads/{sha256}` | Check whether an upload exists. |
 | POST | `/api/v1/videos` | Create an asynchronous video job. |
