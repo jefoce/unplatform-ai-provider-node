@@ -37,6 +37,7 @@ _FIXTURE_SCHEMAS = {
     "job-in_progress.json": "job",
     "job-completed.json": "job",
     "job-image-outputs-mask.json": "job",
+    "job-interpolate-output-fps.json": "job",
     "job-failed.json": "job",
     "job-cancelled.json": "job",
     "job-expired.json": "job",

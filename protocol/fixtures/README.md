@@ -18,6 +18,7 @@ Example documents for `upai/1`. Every fixture outside the invalid and forward-co
 | `job-in_progress.json` | `../schema/job.schema.json` |
 | `job-completed.json` | `../schema/job.schema.json` |
 | `job-image-outputs-mask.json` | `../schema/job.schema.json` |
+| `job-interpolate-output-fps.json` | `../schema/job.schema.json` |
 | `job-failed.json` | `../schema/job.schema.json` |
 | `job-cancelled.json` | `../schema/job.schema.json` |
 | `job-expired.json` | `../schema/job.schema.json` |

@@ -43,11 +43,16 @@ def _parse_output(value: object, field: str) -> JobOutput:
     if role not in OUTPUT_ROLES:
         _raise(f"{field}.role", "role must be primary or mask")
 
+    fps = _optional_number(obj, "fps")
+    if fps is not None and fps < 0:
+        _raise(f"{field}.fps", "fps must be non-negative")
+
     return JobOutput(
         index=index,
         url=_required_str(obj, "url"),
         media_type=_required_str(obj, "media_type"),
         role=cast(OutputRole, role),
+        fps=fps,
     )
 
 
@@ -78,6 +83,25 @@ def _parse_output_roles(value: object) -> tuple[OutputRole, ...]:
     return tuple(roles)
 
 
+def _parse_output_fps(value: object) -> tuple[float | None, ...]:
+    if value is None:
+        return ()
+
+    if not isinstance(value, (list, tuple)):
+        _raise("output_fps", "output_fps must be a list")
+
+    fps: list[float | None] = []
+    for index, item in enumerate(value):
+        field = f"output_fps[{index}]"
+        rate = _optional_number({"fps": item}, field)
+        if rate is not None and rate < 0:
+            _raise(field, "fps must be non-negative")
+
+        fps.append(rate)
+
+    return tuple(fps)
+
+
 def parse_job(raw: object) -> Job:
     """Parse one stored or serialized job record."""
     obj = _object(raw, "job")
@@ -98,10 +122,13 @@ def parse_job(raw: object) -> Job:
     urls = _string_tuple(obj.get("urls"), "urls")
     files = _string_tuple(obj.get("files"), "files") or ()
     output_roles = _parse_output_roles(obj.get("output_roles"))
+    output_fps = _parse_output_fps(obj.get("output_fps"))
     if "outputs" in obj:
         outputs = _parse_outputs(obj["outputs"])
     else:
-        outputs = build_outputs(urls or (), kind=job_kind, files=files, roles=output_roles)
+        outputs = build_outputs(
+            urls or (), kind=job_kind, files=files, roles=output_roles, fps=output_fps
+        )
 
     return Job(
         id=job_id,
@@ -120,6 +147,7 @@ def parse_job(raw: object) -> Job:
         files=files,
         outputs=outputs,
         output_roles=output_roles,
+        output_fps=output_fps,
         base_url=_optional_str(obj, "base_url") or "",
         sequence=_optional_int(obj, "sequence", minimum=0) or 0,
         bound_width=_optional_int(obj, "bound_width", minimum=1),

@@ -5,12 +5,15 @@ import logging
 from collections.abc import Sequence
 from pathlib import Path
 
+import av
+from av.error import FFmpegError
 from PIL import Image, UnidentifiedImageError
 
 from .constants import REGISTER_OUTPUT_TIMEOUT
 from .fileutil import replace_file, temp_path
 from .jobs import JobStore
 from .protocol import FINAL_JOB_STATUSES, JOB_ID_PATTERN, OutputRole, parse_run_id
+from .protocol.constants import media_type_for
 
 logger = logging.getLogger(__name__)
 
@@ -52,11 +55,35 @@ def _resize_files(job_id: str, files: Sequence[str], size: tuple[int, int]) -> b
     return changed
 
 
+def _file_fps(job_id: str, name: str) -> float | None:
+    if not media_type_for(name, "video").startswith("video/"):
+        return None
+
+    try:
+        with av.open(name) as container:
+            streams = container.streams.video
+            if not streams:
+                return None
+
+            rate = float(streams[0].average_rate)
+    except (OSError, ValueError, FFmpegError) as exc:
+        # A missing rate is cosmetic, so the job keeps its file and status.
+        logger.debug("cannot read fps for job %s file %s: %s", job_id, name, exc)
+        return None
+
+    return round(rate, 3) if rate > 0 else None
+
+
+def _probe_fps(job_id: str, files: Sequence[str]) -> tuple[float | None, ...]:
+    return tuple(_file_fps(job_id, name) for name in files)
+
+
 async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) -> None:
     if _active_store is None:
         return
 
-    job = await _active_store.append_output(job_id, files, role=role)
+    fps = await asyncio.to_thread(_probe_fps, job_id, files)
+    job = await _active_store.append_output(job_id, files, role=role, fps=fps)
     if job is None or job.status in FINAL_JOB_STATUSES:
         return
 

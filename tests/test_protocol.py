@@ -277,6 +277,23 @@ def test_parse_job_outputs_fixture() -> None:
     assert outputs[1]["role"] == "mask"
 
 
+def test_parse_job_output_fps_fixture() -> None:
+    job = parse_job(load_fixture("job-interpolate-output-fps.json"))
+
+    assert job.outputs[0].fps == 48.0
+    outputs = cast(list[dict[str, object]], job_to_wire(job)["outputs"])
+    assert outputs[0]["fps"] == 48.0
+
+
+def test_parse_job_rejects_negative_output_fps() -> None:
+    record = load_fixture("job-interpolate-output-fps.json")
+    outputs = cast(list[dict[str, object]], record["outputs"])
+    outputs[0]["fps"] = -1
+
+    with pytest.raises(ProtocolError):
+        parse_job(record)
+
+
 def test_completed_job_wire_outputs_primary() -> None:
     job = parse_job(load_fixture("job-completed.json"))
     urls = ("http://example.test/out.mp4",)

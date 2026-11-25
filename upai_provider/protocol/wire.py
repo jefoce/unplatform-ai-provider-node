@@ -197,12 +197,16 @@ def models_to_wire(models: tuple[Model, ...]) -> dict[str, object]:
 
 
 def _output_to_wire(output: JobOutput) -> dict[str, object]:
-    return {
+    data: dict[str, object] = {
         "index": output.index,
         "url": output.url,
         "media_type": output.media_type,
         "role": output.role,
     }
+    if output.fps is not None:
+        data["fps"] = output.fps
+
+    return data
 
 
 def job_to_wire(job: Job) -> dict[str, object]:

@@ -9,11 +9,13 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, cast
 
+import numpy as np
 import pytest
 from conftest import FakeClock, make_client, make_runtime
 from helpers import json_body, upload
 from PIL import Image
 
+import upai_provider.encoder as encoder
 import upai_provider.jobs as jobs_module
 import upai_provider.jobs_file as jobs_file_module
 import upai_provider.jobs_output as jobs_output
@@ -28,6 +30,7 @@ from upai_provider.protocol import (
     JobProgress,
     JobStatus,
     ProtocolError,
+    build_outputs,
     format_run_id,
     job_to_wire,
     parse_job,
@@ -79,6 +82,11 @@ def _store(tmp_path: Path, clock: FakeClock, *, max_jobs: int | None = None) -> 
         ttl_seconds=3600,
         max_jobs=max_jobs,
     )
+
+
+def _write_video(path: Path, rate: float) -> None:
+    frames = np.zeros((4, 64, 64, 3), dtype=np.float32)
+    encoder.encode_mp4(path, frames, rate, None, 18)
 
 
 async def test_register_output_from_thread_merges_files(tmp_path: Path, clock: FakeClock) -> None:
@@ -275,6 +283,82 @@ async def test_register_output_resizes_mask_companion(tmp_path: Path, clock: Fak
         assert image.size == (4, 3)
 
 
+async def test_registered_video_rate_reaches_the_wire(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "clip.mp4"
+    await asyncio.to_thread(_write_video, path, 24.0)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.output_fps == (24.0,)
+    urls = ("http://example.test/0.mp4",)
+    completed = replace(
+        stored,
+        urls=urls,
+        outputs=build_outputs(
+            urls,
+            kind="video",
+            files=stored.files,
+            roles=stored.output_roles,
+            fps=stored.output_fps,
+        ),
+    )
+    outputs = cast(list[dict[str, object]], job_to_wire(completed)["outputs"])
+    assert outputs[0]["fps"] == 24.0
+
+
+def test_image_output_wire_has_no_fps() -> None:
+    urls = ("http://example.test/0.png",)
+    outputs = build_outputs(urls, kind="image", files=("0.png",))
+    job = replace(_job(_uuid(1), status="completed", urls=urls), outputs=outputs)
+
+    wire_outputs = cast(list[dict[str, object]], job_to_wire(job)["outputs"])
+
+    assert "fps" not in wire_outputs[0]
+
+
+async def test_video_fps_stays_aligned_after_mask_append(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    video = tmp_path / "0.mp4"
+    mask = tmp_path / "0-mask.png"
+    await asyncio.to_thread(_write_video, video, 24.0)
+    Image.new("L", (8, 6)).save(mask)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(video),))
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(mask),), role="mask")
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.files == (str(video), str(mask))
+    assert stored.output_fps == (24.0, None)
+
+
+async def test_probe_failure_leaves_fps_absent_without_failing_job(
+    tmp_path: Path, clock: FakeClock, caplog: pytest.LogCaptureFixture
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "broken.mp4"
+    path.write_bytes(b"not a video")
+
+    with caplog.at_level(logging.DEBUG, logger=jobs_output.__name__):
+        await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.status == "pending"
+    assert stored.files == (str(path),)
+    assert stored.output_fps == (None,)
+    assert job.id in caplog.text
+
+
 async def test_register_output_times_out_safely(
     tmp_path: Path,
     clock: FakeClock,
@@ -337,6 +421,7 @@ async def test_old_job_file_without_outputs_loads(tmp_path: Path, clock: FakeClo
     record = asdict(job)
     record.pop("outputs")
     record.pop("output_roles")
+    record.pop("output_fps")
     record["files"] = ["0.mp4", "1.mp4"]
     path = tmp_path / "jobs.json"
     path.write_text(json.dumps({"jobs": [record]}), encoding="utf-8")
@@ -346,6 +431,7 @@ async def test_old_job_file_without_outputs_loads(tmp_path: Path, clock: FakeClo
 
     loaded = await store.get(job.id)
     assert loaded is not None
+    assert loaded.output_fps == ()
     assert [(output.index, output.role) for output in loaded.outputs] == [
         (0, "primary"),
         (1, "primary"),

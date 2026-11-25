@@ -4,6 +4,7 @@
 
 ### Added
 
+- Optional `outputs[].fps` frame rate for video results, so clients can play a result at its real speed.
 - Optional `features` list in the health response, so clients can detect supported protocol features.
 - Model roles and a tools list, so clients can offer upscale, background removal, segmentation and clean up models next to generation.
 - `outputs` array in the job object with a zero-based `index`, media type and role, so a client can address each result on the content route.

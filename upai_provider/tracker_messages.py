@@ -100,7 +100,13 @@ class TrackerMessages(_TrackerBase):
         )
 
     def _job_outputs(self, job: Job, urls: tuple[str, ...]) -> tuple[JobOutput, ...]:
-        return build_outputs(urls, kind=job.kind, files=job.files, roles=job.output_roles)
+        return build_outputs(
+            urls,
+            kind=job.kind,
+            files=job.files,
+            roles=job.output_roles,
+            fps=job.output_fps,
+        )
 
     async def _cancel_siblings(self, tracked: _Tracked) -> None:
         for item in self._job_entries(tracked.job_id):

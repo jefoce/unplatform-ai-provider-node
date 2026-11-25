@@ -33,6 +33,7 @@ _MUTABLE_FIELDS = frozenset(
         "expires_at",
         "files",
         "output_roles",
+        "output_fps",
     }
 )
 
@@ -198,9 +199,14 @@ class JobStore(JobStoreSweep):
         return updated
 
     async def append_output(
-        self, job_id: str, files: Sequence[str], *, role: OutputRole
+        self,
+        job_id: str,
+        files: Sequence[str],
+        *,
+        role: OutputRole,
+        fps: Sequence[float | None] = (),
     ) -> Job | None:
-        """Merge output files and roles under the lock. Final jobs are unchanged."""
+        """Merge output files, roles and frame rates under the lock. Final jobs are unchanged."""
         if not self._valid_id(job_id):
             return None
 
@@ -210,12 +216,17 @@ class JobStore(JobStoreSweep):
                 return job
 
             roles = dict(zip(job.files, job.output_roles, strict=False))
-            for name in files:
+            rates = dict(zip(job.files, job.output_fps, strict=False))
+            for position, name in enumerate(files):
                 roles.setdefault(name, role)
+                rate = fps[position] if position < len(fps) else None
+                if rate is not None or name not in rates:
+                    rates[name] = rate
 
             merged = tuple(sorted(dict.fromkeys((*job.files, *files)), key=_output_sort_key))
             merged_roles = tuple(roles.get(name, "primary") for name in merged)
-            updated = replace(job, files=merged, output_roles=merged_roles)
+            merged_fps = tuple(rates.get(name) for name in merged)
+            updated = replace(job, files=merged, output_roles=merged_roles, output_fps=merged_fps)
             if updated == job:
                 return updated
 

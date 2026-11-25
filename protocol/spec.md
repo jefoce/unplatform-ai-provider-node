@@ -621,7 +621,7 @@ A successful creation returns `202`:
 | `progress` | object or null | Progress estimate. |
 | `seed` | integer or null | Seed used for the job. |
 | `urls` | array of string or null | Absolute result URLs. |
-| `outputs` | array of object or absent | Result entries with index, URL, media type and role. Omitted when there are no results. |
+| `outputs` | array of object or absent | Result entries with index, URL, media type, role and optional video frame rate. Omitted when there are no results. |
 | `error` | string or null | One-line failure reason. |
 | `usage.cost` | number | Cost in US dollars. Local models use `0`. |
 | `created_at` | string | ISO 8601 creation time. |
@@ -653,7 +653,7 @@ Status values:
 
 `urls` is null until the server registers result files. `completed` jobs carry an array of absolute URLs. An `expired` job keeps URLs it had at expiry, but the content may no longer be available. `error` is one line, capped by the server, and null unless the job failed. A prompt that finishes with no registered output files is reported as `failed` with `error` set to `no output files were registered`.
 
-`outputs` mirrors `urls` in order, so `urls[i]` equals `outputs[i].url`. `index` is zero-based and equals the `index` the content route accepts for that entry. Each entry carries the result `url`, its `media_type` and its `role`. `media_type` is one of `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `video/mp4`, `video/webm`, `audio/wav`, `audio/mpeg`, `audio/flac`, `audio/mp4` or `audio/ogg`. `role` is `primary` for the main result and `mask` for a companion mask. A job with no results omits `outputs`. A job stored before `outputs` existed reports outputs derived from `urls`. A result produced with a connected mask is RGBA PNG and the requested `format` is ignored.
+`outputs` mirrors `urls` in order, so `urls[i]` equals `outputs[i].url`. `index` is zero-based and equals the `index` the content route accepts for that entry. Each entry carries the result `url`, its `media_type` and its `role`. `media_type` is one of `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `video/mp4`, `video/webm`, `audio/wav`, `audio/mpeg`, `audio/flac`, `audio/mp4` or `audio/ogg`. `role` is `primary` for the main result and `mask` for a companion mask. A video entry may also carry an optional `fps` number, the playback frame rate rounded to three decimals. `fps` is present only when the file carries a rate and is absent for images and audio. A job with no results omits `outputs`. A job stored before `outputs` existed reports outputs derived from `urls`. A result produced with a connected mask is RGBA PNG and the requested `format` is ignored.
 
 ### Queue and limits
 

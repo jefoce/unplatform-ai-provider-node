@@ -262,7 +262,12 @@ class Runtime:
                         job.id,
                         "completed",
                         urls=urls,
-                        outputs=build_outputs(urls, kind=job.kind),
+                        outputs=build_outputs(
+                            urls,
+                            kind=job.kind,
+                            files=job.files,
+                            fps=job.output_fps,
+                        ),
                     )
                     return
 

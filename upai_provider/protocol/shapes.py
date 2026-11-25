@@ -89,6 +89,7 @@ class JobOutput:
     url: str
     media_type: str
     role: OutputRole = "primary"
+    fps: float | None = None
 
 
 def build_outputs(
@@ -97,18 +98,21 @@ def build_outputs(
     kind: ModelKind,
     files: tuple[str, ...] = (),
     roles: tuple[OutputRole, ...] = (),
+    fps: tuple[float | None, ...] = (),
 ) -> tuple[JobOutput, ...]:
     """Build output entries from result URLs and the registered files."""
     outputs: list[JobOutput] = []
     for position, url in enumerate(urls):
         name = files[position] if position < len(files) else ""
         role = roles[position] if position < len(roles) else "primary"
+        rate = fps[position] if position < len(fps) else None
         outputs.append(
             JobOutput(
                 index=position,
                 url=url,
                 media_type=media_type_for(name, kind),
                 role=role,
+                fps=rate,
             )
         )
 
@@ -133,6 +137,7 @@ class Job:
     files: tuple[str, ...] = ()
     outputs: tuple[JobOutput, ...] = ()
     output_roles: tuple[OutputRole, ...] = ()
+    output_fps: tuple[float | None, ...] = ()
     base_url: str = ""
     sequence: int = 0
     bound_width: int | None = None

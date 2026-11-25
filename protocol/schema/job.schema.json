@@ -113,6 +113,10 @@
               "primary",
               "mask"
             ]
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 0
           }
         },
         "additionalProperties": true
