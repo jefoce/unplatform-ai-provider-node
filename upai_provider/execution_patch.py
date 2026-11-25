@@ -81,6 +81,7 @@ def _patch_areas(
         ref_path = (
             media.reference_path("image", mask.ref_index) if mask.ref_index is not None else None
         )
+        # Areas bind to image 1, so the entry carries no image_index
         entries.append(
             {
                 "index": mask.index,

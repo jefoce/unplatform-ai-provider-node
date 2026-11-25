@@ -27,7 +27,8 @@
           "image_index": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 4
+            "maximum": 4,
+            "description": "Single mode only. In areas mode every area binds to image 1."
           },
           "url": {
             "type": "string"

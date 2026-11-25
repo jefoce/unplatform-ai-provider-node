@@ -964,15 +964,40 @@ def test_ref_index_outside_the_image_references_is_rejected(ref_index: int) -> N
     assert raised.value.details["field"] == "masks[0].ref_index"
 
 
-def test_ref_index_equal_to_image_index_is_rejected() -> None:
+def test_areas_reject_an_image_index_other_than_one() -> None:
     with pytest.raises(ProtocolError) as raised:
         validate_image(area_request(ref_index=2, image_index=2), areas_model())
 
     assert raised.value.code == "invalid_request"
-    assert (
-        raised.value.message == "mask ref_index must be between 2 and 2 and differ from image_index"
-    )
-    assert raised.value.details["field"] == "masks[0].ref_index"
+    assert raised.value.status == 400
+    assert raised.value.message == "areas bind to image 1"
+    assert raised.value.details["field"] == "masks[0].image_index"
+
+
+def test_areas_fixture_with_image_index_two_is_rejected() -> None:
+    request = parse_image_job_request(load_fixture("request-masks-areas-image-index.json"))
+
+    with pytest.raises(ProtocolError) as raised:
+        validate_image(request, mask_areas_fixture_model())
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.status == 400
+    assert raised.value.message == "areas bind to image 1"
+    assert raised.value.details["field"] == "masks[0].image_index"
+
+
+@pytest.mark.parametrize("image_index", [None, 1])
+def test_areas_accept_an_absent_or_one_image_index(image_index: int | None) -> None:
+    body = load_fixture("request-masks-areas.json")
+    if image_index is None:
+        for mask in body["masks"]:
+            mask.pop("image_index")
+    else:
+        for mask in body["masks"]:
+            mask["image_index"] = image_index
+    request = parse_image_job_request(body)
+
+    assert validate_image(request, mask_areas_fixture_model()) == 1
 
 
 def test_a_valid_area_passes() -> None:
@@ -1093,6 +1118,30 @@ async def test_palette_mask_is_rejected(tmp_path: Path) -> None:
     assert raised.value.code == "invalid_request"
     assert raised.value.details["field"] == "masks[0].url"
     assert raised.value.message == "mask must be L, 1 or LA PNG"
+
+
+async def test_single_mode_with_image_index_two_binds_the_second_image(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    first = await uploads.save("first.png", "image/png", png_bytes(16, 16, "RGB"))
+    second = await uploads.save("second.png", "image/png", png_bytes(24, 24, "RGB"))
+    mask = await uploads.save("mask.png", "image/png", png_bytes(24, 24, "L"))
+    references = (
+        InputReference(kind="image", url=first.ref, slot=1),
+        InputReference(kind="image", url=second.ref, slot=2),
+    )
+    request = ImageJobRequest(
+        model="sdxl",
+        prompt="a car",
+        input_references=references,
+        masks=(MaskRequest(index=1, image_index=2, url=mask.ref),),
+    )
+
+    assert validate_image(request, areas_model(areas=False)) == 1
+    await check_mask_files(masks=request.masks, references=references, uploads=uploads)
 
 
 async def test_data_bound_reference_size_is_measured(tmp_path: Path) -> None:

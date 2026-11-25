@@ -23,6 +23,7 @@
 
 ### Fixed
 
+- Areas mode binds every area to image 1 and rejects an `image_index` other than 1 with `400 invalid_request`.
 - An oversized mask returns `413` with `too_large`.
 - A mask that names an absent image reference returns `400` with `invalid_request`.
 - Growing and eroding a mask use a separable window, so large masks no longer stall.

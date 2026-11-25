@@ -25,6 +25,7 @@ Example documents for `upai/1`. Every fixture outside the invalid and forward-co
 | `create-job-image.json` | `../schema/create-job.schema.json` |
 | `request-masks.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-areas.json` | `../schema/create-job-request.schema.json` |
+| `request-masks-areas-image-index.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-areas-duplicate-index.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-size-mismatch.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-missing-image.json` | `../schema/create-job-request.schema.json` |

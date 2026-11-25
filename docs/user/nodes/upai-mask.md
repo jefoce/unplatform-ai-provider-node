@@ -10,7 +10,7 @@ The node has two modes. `single` takes one mask per slot. `areas` takes one mask
 |---|---|---|---|---|
 | `mode` | combo | no | `single` | `single`, `areas` |
 | `index` | int | no | `1` | 1 to 8, single mode only |
-| `image_index` | int | no | `1` | 1 to 4 |
+| `image_index` | int | no | `1` | 1 to 4, single mode only |
 | `required` | boolean | no | `false` | true, false |
 | `invert` | boolean | no | `false` | true, false |
 | `grow` | int | no | `0` | -64 to 64 |
@@ -41,10 +41,10 @@ The node has two modes. `single` takes one mask per slot. `areas` takes one mask
 ## Notes
 
 - The mask must be an `L` PNG. A 1-bit or `LA` PNG is also accepted, and the `L` channel is used.
-- The mask width and height must match the image reference at `image_index`.
+- The mask width and height must match the image reference at `image_index`, and image 1 in areas mode.
 - `index` sets the mask slot and must be unique and contiguous from 1. A gap fails the export.
 - At most 8 masks, 4 image reference slots and 8 areas.
-- In areas mode each area can carry its own prompt and a second image reference. `ref_index` must name a different image reference slot.
+- In areas mode every area applies to image 1 and each area can carry its own prompt and a second image reference. `ref_index` must name a different image reference slot.
 - The `mask` widget is a test file for the editor. At run time the app replaces it with the user's upload.
 
 ## Example

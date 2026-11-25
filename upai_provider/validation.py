@@ -301,6 +301,13 @@ def validate_mask_request(
             )
         seen.add(mask.index)
 
+        if block.areas and mask.image_index != 1:
+            raise ProtocolError(
+                "invalid_request",
+                "areas bind to image 1",
+                details={"field": f"masks[{position}].image_index"},
+            )
+
         if block.areas and mask.prompt is not None:
             if not mask.prompt:
                 raise ProtocolError(

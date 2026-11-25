@@ -74,6 +74,7 @@ class UPaiMask(io.ComfyNode):
                     min=MASK_IMAGE_INDEX_MIN,
                     max=MASK_IMAGE_INDEX_MAX,
                     step=1,
+                    tooltip="Single mode only.",
                 ),
                 io.Boolean.Input("required", default=False),
                 io.Boolean.Input("invert", default=False),
