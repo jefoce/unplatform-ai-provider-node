@@ -10,6 +10,7 @@ Example documents for `upai/1`. Every fixture outside the invalid and forward-co
 | `models-video.json` | `../schema/models.schema.json` |
 | `models-image.json` | `../schema/models.schema.json` |
 | `models-mask-areas.json` | `../schema/models.schema.json` |
+| `models-tool-options.json` | `../schema/models.schema.json` |
 | `models-invalid.json` | `../schema/models.schema.json` |
 | `tools-models.json` | `../schema/models.schema.json` |
 | `tools-models-clean-up.json` | `../schema/models.schema.json` |
@@ -29,6 +30,7 @@ Example documents for `upai/1`. Every fixture outside the invalid and forward-co
 | `request-masks-areas-duplicate-index.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-size-mismatch.json` | `../schema/create-job-request.schema.json` |
 | `request-masks-missing-image.json` | `../schema/create-job-request.schema.json` |
+| `request-tool-options.json` | `../schema/create-job-request.schema.json` |
 | `sync-images.json` | `../schema/sync-images.schema.json` |
 | `error-invalid_request.json` | `../schema/error.schema.json` |
 | `error-unauthorized.json` | `../schema/error.schema.json` |

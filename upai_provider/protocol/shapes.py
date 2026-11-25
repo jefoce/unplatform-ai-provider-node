@@ -1,6 +1,7 @@
 """Frozen dataclasses for protocol requests, responses and stored data."""
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import Literal
 
 from .capabilities import Capabilities
@@ -193,6 +194,7 @@ class VideoJobRequest:
     frame_images: tuple[FrameImage, ...] = ()
     input_references: tuple[InputReference, ...] = ()
     masks: tuple[MaskRequest, ...] = ()
+    tool_options: Mapping[str, float | str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -206,6 +208,7 @@ class ImageJobRequest:
     seed: int | None = None
     input_references: tuple[InputReference, ...] = ()
     masks: tuple[MaskRequest, ...] = ()
+    tool_options: Mapping[str, float | str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

@@ -29,6 +29,7 @@ from upai_provider.protocol import (
     ModelBinding,
     ProtocolError,
     RefBinding,
+    ToolOption,
     WorkflowRef,
     build_outputs,
     format_run_id,
@@ -720,3 +721,63 @@ def test_export_dataclasses_construct() -> None:
     )
 
     assert export.models[0].bindings.refs["image"] == (ref,)
+
+
+def test_capabilities_tool_options_round_trip() -> None:
+    base = video_models()[1].capabilities
+    options = (
+        ToolOption(
+            name="blur_background.strength",
+            kind="number",
+            label="Strength",
+            default="40",
+            min=0.0,
+            max=100.0,
+            step=1.0,
+        ),
+        ToolOption(
+            name="interpolate.mode",
+            kind="choice",
+            label="Mode",
+            default="x2",
+            choices=("x2", "x4", "slow"),
+        ),
+    )
+    capabilities = replace(base, tool_options=options)
+
+    data = capabilities_to_data(capabilities)
+
+    assert data["tool_options"] == [
+        {
+            "name": "blur_background.strength",
+            "kind": "number",
+            "label": "Strength",
+            "min": 0.0,
+            "max": 100.0,
+            "step": 1.0,
+            "default": "40",
+        },
+        {
+            "name": "interpolate.mode",
+            "kind": "choice",
+            "label": "Mode",
+            "default": "x2",
+            "choices": ["x2", "x4", "slow"],
+        },
+    ]
+    assert capabilities_from_data(data).tool_options == options
+
+
+def test_capabilities_without_tool_options_decode_empty() -> None:
+    data = capabilities_to_data(video_models()[1].capabilities)
+    data.pop("tool_options", None)
+
+    assert capabilities_from_data(data).tool_options == ()
+
+
+def test_parse_request_reads_tool_options() -> None:
+    request = parse_image_job_request(
+        {"model": "sdxl", "prompt": "x", "tool_options": {"scale": 2, "mode": "x4"}}
+    )
+
+    assert request.tool_options == {"scale": 2.0, "mode": "x4"}

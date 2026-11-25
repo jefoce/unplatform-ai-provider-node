@@ -233,6 +233,12 @@
         },
         "restore": {
           "$ref": "#/$defs/restore"
+        },
+        "tool_options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/toolOption"
+          }
         }
       },
       "additionalProperties": true
@@ -451,6 +457,46 @@
         "description": {
           "type": "string",
           "maxLength": 80
+        }
+      },
+      "additionalProperties": true
+    },
+    "toolOption": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z_.]{1,32}$"
+        },
+        "kind": {
+          "enum": [
+            "number",
+            "choice"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "default": {
+          "type": "string"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,16}$"
+          },
+          "maxItems": 8
         }
       },
       "additionalProperties": true

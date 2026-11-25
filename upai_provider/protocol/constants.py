@@ -1,5 +1,6 @@
 """Protocol bounds shared by shapes, parsers and config. Stdlib only."""
 
+import re
 from pathlib import Path
 
 REFERENCE_LABEL_MAX_CHARS = 64
@@ -27,6 +28,11 @@ MASK_MAX_BYTES = 20_971_520
 MASK_MAX_PIXELS = 16_000_000
 MASK_MAX_PROMPT_CHARS = 500
 MASK_AREAS_MAX = 8
+TOOL_OPTIONS_MAX = 8
+TOOL_OPTION_CHOICES_MAX = 8
+TOOL_OPTION_LABEL_MAX_CHARS = 24
+TOOL_OPTION_NAME_PATTERN = re.compile(r"[a-z_.]{1,32}")
+TOOL_OPTION_CHOICE_PATTERN = re.compile(r"[a-z0-9_]{1,16}")
 MAX_RUNNING_DEFAULT = 1
 MAX_RUNNING_MIN = 1
 MAX_RUNNING_MAX = 8

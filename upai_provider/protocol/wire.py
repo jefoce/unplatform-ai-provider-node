@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 
-from .capabilities import Capabilities
+from .capabilities import Capabilities, ToolOption
 from .shapes import (
     CreateJobResponse,
     Health,
@@ -104,7 +104,27 @@ def capabilities_to_wire(capabilities: Capabilities) -> dict[str, object]:
             restore["description"] = capabilities.restore.description
         data["restore"] = restore
 
+    if capabilities.tool_options:
+        data["tool_options"] = [
+            _tool_option_to_wire(option) for option in capabilities.tool_options
+        ]
+
     return data
+
+
+def _tool_option_to_wire(option: ToolOption) -> dict[str, object]:
+    entry: dict[str, object] = {"name": option.name, "kind": option.kind, "label": option.label}
+    if option.min is not None:
+        entry["min"] = option.min
+    if option.max is not None:
+        entry["max"] = option.max
+    if option.step is not None:
+        entry["step"] = option.step
+    entry["default"] = option.default
+    if option.choices is not None:
+        entry["choices"] = list(option.choices)
+
+    return entry
 
 
 def _model_to_wire(model: Model) -> dict[str, object]:

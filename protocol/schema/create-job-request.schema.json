@@ -45,6 +45,15 @@
         },
         "additionalProperties": true
       }
+    },
+    "tool_options": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string"
+        ]
+      }
     }
   },
   "additionalProperties": true

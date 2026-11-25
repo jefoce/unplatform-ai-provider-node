@@ -11,6 +11,7 @@ from .constants import (
     NODE_UPAI_PROMPT,
     NODE_UPAI_SETTINGS,
     NODE_UPAI_START_FRAME,
+    NODE_UPAI_TOOL_OPTION,
     NODE_UPAI_VIDEO_REF,
 )
 from .export_graph import (
@@ -133,6 +134,19 @@ def model_graph(
     elif area_masks and single_masks:
         invalid.append("Use one mask mode per workflow.")
 
+    tool_nodes = tuple(
+        sorted(
+            node_id
+            for node_id in members
+            if _node_class(node_map.get(node_id)) == NODE_UPAI_TOOL_OPTION
+        )
+    )
+    if role == "generate" and tool_nodes:
+        invalid.append("tool options are only allowed on tool roles")
+    names = [_text(_inputs(node_map.get(node_id)), "name").strip() for node_id in tool_nodes]
+    if len(names) != len(set(names)):
+        invalid.append("tool option names must be unique")
+
     if role == "clean_up":
         invalid.extend(_clean_up_issues(refs["image"], masks))
     else:
@@ -170,6 +184,7 @@ def model_graph(
         prompt_negative_used=negative_used,
         nodes=node_map,
         masks=tuple(masks),
+        tool_nodes=tool_nodes,
     )
 
     output_inputs = _inputs(output)

@@ -4,6 +4,8 @@ import asyncio
 import base64
 import binascii
 import io
+import math
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Protocol
 
@@ -89,6 +91,77 @@ def validate_seed(seed: int | None, capabilities: Capabilities) -> None:
             "model does not accept a seed",
             details={"field": "seed"},
         )
+
+
+def validate_tool_options(provided: Mapping[str, float | str], capabilities: Capabilities) -> None:
+    """Validate provided tool values against the model capability. Defaults fill the rest."""
+    if not provided or not capabilities.tool_options:
+        return
+
+    options = {option.name: option for option in capabilities.tool_options}
+    for name, raw in provided.items():
+        field = f"tool_options.{name}"
+        option = options.get(name)
+        if option is None:
+            raise ProtocolError(
+                "invalid_request",
+                f"unknown tool option {name}",
+                details={"field": field},
+            )
+
+        if option.kind == "choice":
+            choices = option.choices or ()
+            if not isinstance(raw, str) or raw not in choices:
+                raise ProtocolError(
+                    "invalid_request",
+                    f"{name} must be one of {', '.join(choices)}",
+                    details={"field": field},
+                )
+            continue
+
+        number = _tool_number(raw)
+        if number is None:
+            raise ProtocolError(
+                "invalid_request",
+                f"{name} must be a number",
+                details={"field": field},
+            )
+        if option.min is not None and number < option.min:
+            raise ProtocolError(
+                "invalid_request",
+                f"{name} must be between {option.min} and {option.max}",
+                details={"field": field},
+            )
+        if option.max is not None and number > option.max:
+            raise ProtocolError(
+                "invalid_request",
+                f"{name} must be between {option.min} and {option.max}",
+                details={"field": field},
+            )
+        if option.step is not None and option.step > 0:
+            steps = (number - (option.min or 0.0)) / option.step
+            if abs(steps - round(steps)) > 1e-6:
+                raise ProtocolError(
+                    "invalid_request",
+                    f"{name} must be a multiple of {option.step}",
+                    details={"field": field},
+                )
+
+
+def _tool_number(value: float | str) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        number = float(value)
+    elif isinstance(value, str):
+        try:
+            number = float(value)
+        except ValueError:
+            return None
+    else:
+        return None
+
+    return number if math.isfinite(number) else None
 
 
 def validate_resolution_and_aspect(

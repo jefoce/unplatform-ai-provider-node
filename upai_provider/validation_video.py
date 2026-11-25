@@ -9,6 +9,7 @@ from .validation import (
     validate_prompt,
     validate_resolution_and_aspect,
     validate_seed,
+    validate_tool_options,
 )
 
 
@@ -18,6 +19,7 @@ def validate_video(request: VideoJobRequest, model: Model) -> None:
     validate_prompt(request.prompt, capabilities)
     validate_negative_prompt(request.negative_prompt, capabilities)
     validate_seed(request.seed, capabilities)
+    validate_tool_options(request.tool_options, capabilities)
 
     duration = capabilities.duration
     if duration is not None:

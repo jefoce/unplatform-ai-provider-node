@@ -58,6 +58,26 @@ def _parse_masks(value: object) -> tuple[MaskRequest, ...]:
     return tuple(items)
 
 
+def _parse_tool_options(value: object) -> dict[str, float | str]:
+    if value is None:
+        return {}
+
+    entry = _object(value, "tool_options")
+    options: dict[str, float | str] = {}
+    for name, raw in entry.items():
+        field = f"tool_options.{name}"
+        if isinstance(raw, bool):
+            _raise(field, f"{field} must be a number or string")
+        if isinstance(raw, (int, float)):
+            options[name] = float(raw)
+        elif isinstance(raw, str):
+            options[name] = raw
+        else:
+            _raise(field, f"{field} must be a number or string")
+
+    return options
+
+
 def parse_video_job_request(raw: object) -> VideoJobRequest:
     """Parse a POST /videos body."""
     obj = _object(raw, "body")
@@ -72,6 +92,7 @@ def parse_video_job_request(raw: object) -> VideoJobRequest:
         frame_images=_parse_frame_images(obj.get("frame_images")),
         input_references=_parse_input_references(obj.get("input_references")),
         masks=_parse_masks(obj.get("masks")),
+        tool_options=_parse_tool_options(obj.get("tool_options")),
     )
 
 
@@ -88,4 +109,5 @@ def parse_image_job_request(raw: object) -> ImageJobRequest:
         seed=_optional_int(obj, "seed", minimum=0, maximum=2**31 - 1),
         input_references=_parse_input_references(obj.get("input_references"), images_only=True),
         masks=_parse_masks(obj.get("masks")),
+        tool_options=_parse_tool_options(obj.get("tool_options")),
     )

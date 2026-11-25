@@ -14,6 +14,7 @@ from .capabilities import (
     ReferenceLimits,
     ReferencesCapability,
     RestoreCapability,
+    ToolOption,
     split_reference_labels,
     validate_reference_label,
 )
@@ -124,6 +125,7 @@ __all__ = [
     "RestoreCapability",
     "SyncImageItem",
     "SyncImageResponse",
+    "ToolOption",
     "Upload",
     "VideoJobRequest",
     "WorkflowRef",

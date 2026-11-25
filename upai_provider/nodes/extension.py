@@ -10,6 +10,7 @@ from .output import UPaiOutput
 from .prompt import UPaiPrompt
 from .refs import UPaiAudioRef, UPaiImageRef, UPaiVideoRef
 from .settings import UPaiSettings
+from .tool_option import UPaiToolOption
 
 NODE_CLASSES = (
     UPaiModel,
@@ -23,6 +24,7 @@ NODE_CLASSES = (
     UPaiSettings,
     UPaiMask,
     UPaiOutput,
+    UPaiToolOption,
 )
 
 

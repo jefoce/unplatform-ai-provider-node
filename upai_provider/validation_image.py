@@ -9,6 +9,7 @@ from .validation import (
     validate_prompt,
     validate_resolution_and_aspect,
     validate_seed,
+    validate_tool_options,
 )
 
 
@@ -19,6 +20,7 @@ def validate_image(request: ImageJobRequest, model: Model) -> int:
         validate_prompt(request.prompt, capabilities)
         validate_negative_prompt(request.negative_prompt, capabilities)
     validate_seed(request.seed, capabilities)
+    validate_tool_options(request.tool_options, capabilities)
     validate_resolution_and_aspect(
         capabilities,
         resolution=request.resolution,

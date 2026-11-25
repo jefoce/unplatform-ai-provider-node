@@ -149,6 +149,18 @@ class RestoreCapability:
 
 
 @dataclass(frozen=True)
+class ToolOption:
+    name: str
+    kind: str
+    label: str
+    default: str
+    min: float | None = None
+    max: float | None = None
+    step: float | None = None
+    choices: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True)
 class Capabilities:
     prompt: PromptCapability
     negative_prompt: bool
@@ -168,3 +180,4 @@ class Capabilities:
     count: CountCapability | None = None
     masks: MasksCapability | None = None
     restore: RestoreCapability | None = None
+    tool_options: tuple[ToolOption, ...] = ()

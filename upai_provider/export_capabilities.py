@@ -35,6 +35,7 @@ from .protocol import (
     ReferenceLimits,
     ReferencesCapability,
     RestoreCapability,
+    ToolOption,
     split_reference_labels,
     validate_reference_label,
 )
@@ -43,6 +44,8 @@ from .protocol.constants import (
     MASK_MAX_PROMPT_CHARS,
     RESTORE_DESCRIPTION_MAX_CHARS,
     RESTORE_LABEL_MAX_CHARS,
+    TOOL_OPTION_LABEL_MAX_CHARS,
+    TOOL_OPTION_NAME_PATTERN,
 )
 
 _RESOLUTION_LABELS = {"video": VIDEO_RESOLUTIONS, "image": IMAGE_RESOLUTIONS}
@@ -96,6 +99,72 @@ def _has_link(inputs: Mapping[str, object], name: str) -> bool:
         and isinstance(value[0], str)
         and isinstance(value[1], int)
     )
+
+
+def _tool_options(graph: ModelGraph, invalid: list[str]) -> tuple[ToolOption, ...]:
+    options: list[ToolOption] = []
+    seen: set[str] = set()
+    for node_id in graph.tool_nodes:
+        inputs = _inputs(graph.nodes.get(node_id))
+        name = _text(inputs, "name").strip()
+        if TOOL_OPTION_NAME_PATTERN.fullmatch(name) is None:
+            invalid.append(f"tool option {node_id} needs a name matching [a-z_.]{{1,32}}")
+            continue
+        if name in seen:
+            continue
+        seen.add(name)
+
+        label = _text(inputs, "label").strip()
+        if len(label) > TOOL_OPTION_LABEL_MAX_CHARS:
+            invalid.append(
+                f"tool option {name} label must be at most {TOOL_OPTION_LABEL_MAX_CHARS} characters"
+            )
+            continue
+
+        kind = _text(inputs, "kind").strip() or "number"
+        if kind == "choice":
+            choices = _labels(inputs, "choices")
+            default = _text(inputs, "default").strip()
+            options.append(
+                ToolOption(
+                    name=name,
+                    kind=kind,
+                    label=label,
+                    default=default if default in choices else (choices[0] if choices else ""),
+                    choices=choices,
+                )
+            )
+            continue
+
+        minimum = _number(inputs, "min")
+        maximum = _number(inputs, "max")
+        step = _number(inputs, "step")
+        low = minimum if minimum is not None else 0.0
+        high = maximum if maximum is not None else 100.0
+        size = step if step is not None else 1.0
+        default = _text(inputs, "default").strip()
+        options.append(
+            ToolOption(
+                name=name,
+                kind="number",
+                label=label,
+                default=_number_text(default, low),
+                min=low,
+                max=high,
+                step=size,
+            )
+        )
+
+    options.sort(key=lambda option: option.name)
+    return tuple(options)
+
+
+def _number_text(text: str, fallback: float) -> str:
+    try:
+        number = float(text)
+    except ValueError:
+        number = fallback
+    return str(int(number)) if number.is_integer() else repr(number)
 
 
 def _prompt(graph: ModelGraph, invalid: list[str], warnings: list[str]) -> PromptCapability:
@@ -279,6 +348,7 @@ def derive_capabilities(
         count=count,
         masks=masks,
         restore=restore,
+        tool_options=_tool_options(graph, invalid),
     )
     reason = "; ".join(invalid) if invalid else None
     return CapabilityResult(capabilities, reason, tuple(warnings))

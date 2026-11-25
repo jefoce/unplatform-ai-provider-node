@@ -34,6 +34,7 @@ class ModelGraph:
     prompt_negative_used: bool
     nodes: NodeMap
     masks: tuple[MaskBinding, ...] = ()
+    tool_nodes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

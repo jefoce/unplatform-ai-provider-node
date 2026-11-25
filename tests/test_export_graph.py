@@ -632,3 +632,81 @@ def test_mask_indexes_one_and_two_are_valid() -> None:
     assert "sdxl" not in build.invalid_reasons
     assert build.export.models[0].capabilities.masks is not None
     assert build.export.models[0].capabilities.masks.max == 2
+
+
+def _tool_option(name: str, **changes: Any) -> dict[str, Any]:
+    inputs: dict[str, Any] = {
+        "name": name,
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "choices": "",
+        "default": "",
+        "label": "",
+        "value": "",
+    }
+    inputs.update(changes)
+    return node("UPAIToolOption", **inputs)
+
+
+def test_tool_options_are_collected_sorted_by_name() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option("blur_background.strength", default="40", label="Strength")
+    prompt["8"] = _tool_option(
+        "interpolate.mode", kind="choice", choices="x2,x4,slow", default="slow", label="Mode"
+    )
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+    prompt["5"]["inputs"]["option_b"] = ["8", 0]
+
+    build = derive(prompt)
+
+    assert "sdxl" not in build.invalid_reasons
+    strength, mode = build.export.models[0].capabilities.tool_options
+    assert strength.name == "blur_background.strength"
+    assert (strength.min, strength.max, strength.step, strength.default) == (
+        0.0,
+        100.0,
+        1.0,
+        "40",
+    )
+    assert mode.name == "interpolate.mode"
+    assert mode.choices == ("x2", "x4", "slow")
+    assert mode.default == "slow"
+    assert strength.label == "Strength"
+
+
+def test_tool_option_blank_defaults_fall_back() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option("blur_background.strength", min=5)
+    prompt["8"] = _tool_option("interpolate.mode", kind="choice", choices="x2,x4")
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+    prompt["5"]["inputs"]["option_b"] = ["8", 0]
+
+    build = derive(prompt)
+
+    strength, mode = build.export.models[0].capabilities.tool_options
+    assert strength.default == "5"
+    assert mode.default == "x2"
+
+
+def test_generate_model_rejects_tool_options() -> None:
+    prompt = image_prompt()
+    prompt["7"] = _tool_option("blur_background.strength")
+    prompt["5"]["inputs"]["option"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert "tool options are only allowed on tool roles" in build.invalid_reasons["sdxl"]
+
+
+def test_duplicate_tool_option_names_are_rejected() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option("blur_background.strength")
+    prompt["8"] = _tool_option("blur_background.strength")
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+    prompt["5"]["inputs"]["option_b"] = ["8", 0]
+
+    build = derive(prompt)
+
+    assert "tool option names must be unique" in build.invalid_reasons["sdxl"]

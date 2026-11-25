@@ -26,6 +26,7 @@ from .protocol import (
     ReferenceLimits,
     ReferencesCapability,
     RestoreCapability,
+    ToolOption,
     capabilities_to_wire,
     split_reference_labels,
 )
@@ -38,6 +39,34 @@ _REF_KINDS = ("image", "video", "audio")
 def capabilities_to_data(capabilities: Capabilities) -> dict[str, object]:
     """Encode capabilities in the stored export shape via the wire serializer."""
     return capabilities_to_wire(capabilities)
+
+
+def _tool_options_from_data(value: object) -> tuple[ToolOption, ...]:
+    if value is None:
+        return ()
+    if not isinstance(value, (list, tuple)):
+        raise ValueError("capabilities.tool_options must be a list")
+
+    options: list[ToolOption] = []
+    for index, raw in enumerate(value):
+        field = f"capabilities.tool_options[{index}]"
+        entry = _obj(raw, field)
+        options.append(
+            ToolOption(
+                name=_str(entry, "name"),
+                kind=_str(entry, "kind"),
+                label=_str(entry, "label"),
+                default=_str(entry, "default"),
+                min=_float(entry, "min") if entry.get("min") is not None else None,
+                max=_float(entry, "max") if entry.get("max") is not None else None,
+                step=_float(entry, "step") if entry.get("step") is not None else None,
+                choices=_strings(entry.get("choices"), f"{field}.choices")
+                if entry.get("choices") is not None
+                else None,
+            )
+        )
+
+    return tuple(options)
 
 
 def capabilities_from_data(value: object) -> Capabilities:
@@ -148,4 +177,5 @@ def capabilities_from_data(value: object) -> Capabilities:
         count=count,
         masks=masks,
         restore=restore,
+        tool_options=_tool_options_from_data(obj.get("tool_options")),
     )

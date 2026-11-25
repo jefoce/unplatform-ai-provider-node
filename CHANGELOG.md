@@ -15,6 +15,7 @@
 - RGBA PNG output when a mask is connected, and optional mask output next to the result.
 - Byte range requests on result content routes, so clients can seek video playback.
 - Example workflows for mask edit, mask areas, inpainting, background removal, image upscale and clean up.
+- UPAI Tool Option node and an optional `tool_options` request field, so a tool model can expose a number or choice value to the client.
 
 ### Changed
 

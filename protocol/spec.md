@@ -239,6 +239,66 @@ A `restore` or `blur_background` job is an image job with one required Image Ref
 
 `clean_up`, `restore` and `blur_background` jobs return every output, including the mask companion when present, at the bound input size. An output already at that size is left unchanged.
 
+### Tool options
+
+A `UPAI Tool Option` node exposes one value a client may set for a tool model. The job route writes the resolved value into the node `value` input as a string. Tool options are only allowed on roles other than `generate`: an export fails with `tool options are only allowed on tool roles` when a generate model reaches an option node. Option names must be unique per model graph, or the export fails with `tool option names must be unique`.
+
+Inputs:
+
+| Input | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string | empty | Option name, `[a-z_.]{1,32}`, unique per graph. |
+| `kind` | `number` or `choice` | `number` | Value kind. |
+| `min` | number | `0` | Lowest number value. |
+| `max` | number | `100` | Highest number value. |
+| `step` | number | `1` | Number step. |
+| `choices` | string | empty | Comma list, at most 8, each `[a-z0-9_]{1,16}`. |
+| `default` | string | empty | Value used when the request omits the name. Blank falls back to `min` or the first choice. |
+| `label` | string | empty | Display label, at most 24 characters. |
+| `value` | string | empty | Value written by the job route. Never typed by users. |
+
+The node returns `number` as a float, `integer` as an int and `text` as a string.
+
+Capability entry:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `name` | string | Option name. |
+| `kind` | `number` or `choice` | Value kind. |
+| `label` | string | Display label. |
+| `min` | number or absent | Number kind only. |
+| `max` | number or absent | Number kind only. |
+| `step` | number or absent | Number kind only. |
+| `default` | string | Effective default value. |
+| `choices` | array or absent | Choice kind only. |
+
+`capabilities.tool_options` is absent when the graph has no option node. Entries are sorted by name. Optional and additive in `upai/1`.
+
+Request field:
+
+```json
+"tool_options": {"blur_background.strength": 30, "interpolate.mode": "x2"}
+```
+
+An object of name to number or string. No name is required, so a request may omit any name and the model default applies. A `tool_options` field sent to a model whose capability has no options is ignored, never an error.
+
+A request that breaks a rule returns `400` with `invalid_request` and `details.field` set to `tool_options.<name>`:
+
+| Case | Message |
+|---|---|
+| Unknown name | `unknown tool option <name>` |
+| Number below `min` or above `max` | `<name> must be between <min> and <max>` |
+| Number not on `step` | `<name> must be a multiple of <step>` |
+| Choice not in `choices` | `<name> must be one of <choice>, ...` |
+
+Names known to this app:
+
+| Name | Kind | Values |
+|---|---|---|
+| `blur_background.strength` | number | 0 to 100. |
+| `interpolate.mode` | choice | `x2`, `x4` or `slow`. |
+| `upscale.scale` | choice | `x2` or `x4`. Optional. |
+
 Capabilities common to every model:
 
 | Field | Type | Meaning |
