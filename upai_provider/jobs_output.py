@@ -25,12 +25,6 @@ def configure_output(store: JobStore, loop: asyncio.AbstractEventLoop) -> None:
     _active_loop = loop
 
 
-def _output_sort_key(path: str) -> tuple[tuple[int, int, str], ...]:
-    """Sort run-batch names numerically, so run 2 follows run 10."""
-    parts = Path(path).stem.split("-")
-    return tuple((0, int(part), "") if part.isdigit() else (1, 0, part) for part in parts)
-
-
 def _resize_files(job_id: str, files: Sequence[str], size: tuple[int, int]) -> bool:
     changed = False
     for name in files:
@@ -62,7 +56,7 @@ async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) 
     if _active_store is None:
         return
 
-    job = await _active_store.get(job_id)
+    job = await _active_store.append_output(job_id, files, role=role)
     if job is None or job.status in FINAL_JOB_STATUSES:
         return
 
@@ -76,14 +70,6 @@ async def _register_output(job_id: str, files: Sequence[str], role: OutputRole) 
         else:
             if changed:
                 logger.info("resized clean_up output for job %s", job_id)
-
-    roles = dict(zip(job.files, job.output_roles, strict=False))
-    for name in files:
-        roles.setdefault(name, role)
-
-    merged = tuple(sorted(dict.fromkeys((*job.files, *files)), key=_output_sort_key))
-    merged_roles = tuple(roles.get(name, "primary") for name in merged)
-    await _active_store.update(job_id, files=merged, output_roles=merged_roles)
 
 
 def register_output(job_id: str, files: Sequence[str], *, role: OutputRole = "primary") -> None:

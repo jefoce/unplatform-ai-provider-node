@@ -202,6 +202,50 @@ async def test_register_output_skips_wav_primary(
     assert job.id in caplog.text
 
 
+async def test_append_output_merges_roles_without_losing_files(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+
+    first = await store.append_output(job.id, ("result.png",), role="primary")
+    second = await store.append_output(job.id, ("mask.png",), role="mask")
+
+    assert first is not None
+    assert first.files == ("result.png",)
+    assert second is not None
+    assert set(second.files) == {"result.png", "mask.png"}
+    roles = dict(zip(second.files, second.output_roles, strict=True))
+    assert roles == {"result.png": "primary", "mask.png": "mask"}
+
+
+async def test_append_output_ignores_final_job(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    await store.finalize(job.id, "completed")
+
+    after = await store.append_output(job.id, ("late.png",), role="primary")
+
+    assert after is not None
+    assert after.files == ()
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.files == ()
+
+
+async def test_append_output_defaults_missing_role_to_primary(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(replace(_job(_uuid(1)), files=("a.png",), output_roles=()))
+
+    merged = await store.append_output(job.id, ("b.png",), role="mask")
+
+    assert merged is not None
+    assert merged.files == ("a.png", "b.png")
+    assert merged.output_roles == ("primary", "mask")
+
+
 async def test_register_output_times_out_safely(
     tmp_path: Path,
     clock: FakeClock,

@@ -1,7 +1,7 @@
 """Job store: one asyncio lock, atomic JSON persistence and boot repair."""
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -15,6 +15,7 @@ from .protocol import (
     JobOutput,
     JobProgress,
     JobStatus,
+    OutputRole,
     is_job_status,
 )
 from .timeutil import iso_now
@@ -34,6 +35,12 @@ _MUTABLE_FIELDS = frozenset(
         "output_roles",
     }
 )
+
+
+def _output_sort_key(path: str) -> tuple[tuple[int, int, str], ...]:
+    """Sort run-batch names numerically, so run 2 follows run 10."""
+    parts = Path(path).stem.split("-")
+    return tuple((0, int(part), "") if part.isdigit() else (1, 0, part) for part in parts)
 
 
 class JobStore(JobStoreSweep):
@@ -185,6 +192,34 @@ class JobStore(JobStoreSweep):
             if replace(job, progress=updated.progress) == updated:
                 return updated
 
+            version, snapshot = self._next_snapshot_locked()
+
+        await self._persist(version, snapshot)
+        return updated
+
+    async def append_output(
+        self, job_id: str, files: Sequence[str], *, role: OutputRole
+    ) -> Job | None:
+        """Merge output files and roles under the lock. Final jobs are unchanged."""
+        if not self._valid_id(job_id):
+            return None
+
+        async with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None or job.status in FINAL_JOB_STATUSES:
+                return job
+
+            roles = dict(zip(job.files, job.output_roles, strict=False))
+            for name in files:
+                roles.setdefault(name, role)
+
+            merged = tuple(sorted(dict.fromkeys((*job.files, *files)), key=_output_sort_key))
+            merged_roles = tuple(roles.get(name, "primary") for name in merged)
+            updated = replace(job, files=merged, output_roles=merged_roles)
+            if updated == job:
+                return updated
+
+            self._jobs[job_id] = updated
             version, snapshot = self._next_snapshot_locked()
 
         await self._persist(version, snapshot)
