@@ -309,6 +309,46 @@ async def test_mock_clean_up_job_stores_bound_size(aiohttp_client: Any, tmp_path
         assert resized.size == (16, 8)
 
 
+async def test_clean_up_job_without_prompt_is_accepted(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime = make_runtime(tmp_path)
+    client = await make_client(aiohttp_client, runtime)
+    image_buffer = io.BytesIO()
+    Image.new("RGB", (16, 8), (0, 128, 0)).save(image_buffer, format="PNG")
+    mask_buffer = io.BytesIO()
+    Image.new("L", (16, 8), 0).save(mask_buffer, format="PNG")
+    image_ref = await json_body(await upload(client, image_buffer.getvalue()))
+    mask_ref = await json_body(await upload(client, mask_buffer.getvalue()))
+
+    response = await client.post(
+        "/upai/api/v1/images/jobs",
+        json={
+            "model": "clean-up-image",
+            "input_references": [{"type": "image_url", "image_url": {"url": image_ref["ref"]}}],
+            "masks": [{"index": 1, "image_index": 1, "url": mask_ref["ref"]}],
+        },
+    )
+
+    assert response.status == 202
+
+
+async def test_generate_job_without_prompt_is_rejected(client: TestClient) -> None:
+    response = await client.post("/upai/api/v1/images/jobs", json={"model": "sdxl-image"})
+
+    assert response.status == 400
+    body = await json_body(response)
+    assert_error(body, "invalid_request")
+    assert body["error"]["message"] == "prompt is required"
+    assert body["error"]["details"] == {"field": "prompt"}
+
+
+async def test_generate_job_with_prompt_is_accepted(client: TestClient) -> None:
+    response = await client.post(
+        "/upai/api/v1/images/jobs", json={"model": "sdxl-image", "prompt": "x"}
+    )
+
+    assert response.status == 202
+
+
 async def test_count_above_capability(client: TestClient) -> None:
     response = await client.post(
         "/upai/api/v1/images/jobs", json={"model": "sdxl-image", "prompt": "x", "n": 5}

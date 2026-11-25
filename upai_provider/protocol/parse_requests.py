@@ -80,7 +80,7 @@ def parse_image_job_request(raw: object) -> ImageJobRequest:
     obj = _object(raw, "body")
     return ImageJobRequest(
         model=_required_str(obj, "model"),
-        prompt=_required_str(obj, "prompt"),
+        prompt=_optional_str(obj, "prompt") or "",
         negative_prompt=_optional_str(obj, "negative_prompt"),
         n=_optional_int(obj, "n", minimum=0),
         resolution=_optional_str(obj, "resolution"),
