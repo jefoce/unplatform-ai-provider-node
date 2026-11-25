@@ -411,7 +411,7 @@ A `masks` item has:
 | `prompt` | string | no | Area prompt, 1 to `capabilities.masks.max_prompt_chars` characters. Accepted when `capabilities.masks.prompts` is true. |
 | `ref_index` | integer | no | Image reference slot for the area, from 2 to the image reference count. Must differ from `image_index`. Accepted when `capabilities.masks.areas` is true. |
 
-Each mask must be an 8-bit grayscale (`L`) PNG at most 20 MiB and 16 megapixels. A 1-bit (`1`) or `LA` PNG is also accepted, and the `L` channel is used. Its width and height must equal the bound image reference. A file over 20 MiB or over 16 megapixels returns `413` with `too_large` and `details.field` set to `masks[i].url`. A format failure or a size mismatch returns `400` with `invalid_request` and `details.field` set to `masks[i].url`. A mask whose `image_index` names an image reference slot the request does not carry returns `400` with `invalid_request`, message `mask needs image reference <n>`, and `details.field` set to `masks[i].image_index`.
+Each mask must be an 8-bit grayscale (`L`) PNG at most 20 MiB and 16 megapixels. A 1-bit (`1`) or `LA` PNG is also accepted, and the `L` channel is used. Its width and height must equal the bound image reference at its display size after EXIF orientation. A file over 20 MiB or over 16 megapixels returns `413` with `too_large` and `details.field` set to `masks[i].url`. A format failure or a size mismatch returns `400` with `invalid_request` and `details.field` set to `masks[i].url`. A mask whose `image_index` names an image reference slot the request does not carry returns `400` with `invalid_request`, message `mask needs image reference <n>`, and `details.field` set to `masks[i].image_index`.
 
 ### Mask areas
 

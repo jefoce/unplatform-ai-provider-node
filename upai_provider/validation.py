@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Protocol
 
 from aiohttp import web
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .media_sniff import detect_image_format, normalize_image_format
 from .protocol import (
@@ -335,7 +335,7 @@ def validate_mask_request(
 def _image_size(source: Path | io.BytesIO) -> tuple[int, int] | None:
     try:
         with Image.open(source) as image:
-            return image.size
+            return ImageOps.exif_transpose(image).size
     except (OSError, UnidentifiedImageError, Image.DecompressionBombError):
         return None
 

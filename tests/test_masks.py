@@ -899,6 +899,43 @@ async def test_size_mismatch_names_the_mask_url(tmp_path: Path) -> None:
     assert raised.value.details["field"] == "masks[0].url"
 
 
+def jpeg_with_orientation(width: int, height: int, orientation: int) -> bytes:
+    buffer = io.BytesIO()
+    exif = Image.Exif()
+    exif[0x0112] = orientation
+    Image.new("RGB", (width, height), (0, 128, 0)).save(buffer, format="JPEG", exif=exif)
+    return buffer.getvalue()
+
+
+async def test_mask_bound_size_uses_the_exif_transposed_size(tmp_path: Path) -> None:
+    uploads = UploadStore(
+        tmp_path / "uploads",
+        max_bytes=20_971_520,
+        clock=lambda: 0.0,
+    )
+    image = await uploads.save("image.jpg", "image/jpeg", jpeg_with_orientation(16, 8, 6))
+    references = (InputReference(kind="image", url=image.ref, slot=1),)
+
+    matching = await uploads.save("matching.png", "image/png", png_bytes(8, 16, "L"))
+    await check_mask_files(
+        masks=(MaskRequest(index=1, image_index=1, url=matching.ref),),
+        references=references,
+        uploads=uploads,
+    )
+
+    raw = await uploads.save("raw.png", "image/png", png_bytes(16, 8, "L"))
+    with pytest.raises(ProtocolError) as raised:
+        await check_mask_files(
+            masks=(MaskRequest(index=1, image_index=1, url=raw.ref),),
+            references=references,
+            uploads=uploads,
+        )
+
+    assert raised.value.code == "invalid_request"
+    assert raised.value.message == "mask size must match the bound image"
+    assert raised.value.details["field"] == "masks[0].url"
+
+
 async def test_rgb_mask_is_rejected(tmp_path: Path) -> None:
     uploads = UploadStore(
         tmp_path / "uploads",
