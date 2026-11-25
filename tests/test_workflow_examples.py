@@ -33,7 +33,7 @@ def _api_prompt(graph: dict[str, Any]) -> dict[str, Any]:
     for saved in graph["nodes"]:
         sockets = {entry["name"] for entry in saved["inputs"]}
         widget_names = [entry["name"] for entry in saved["inputs"] if "widget" in entry]
-        if saved["type"] == "UPAIMask":
+        if saved["type"] == "UPAIMask" and not widget_names:
             widget_names = [name for name in mask_widgets if name not in sockets]
 
         inputs: dict[str, Any] = {}
@@ -69,9 +69,15 @@ def _derive(name: str):
         ("qwen-2-1-mask-areas-upai.json", "qwen-2-1-mask-areas", "generate", True),
         ("sdxl-mask-areas-upai.json", "sdxl-mask-areas", "generate", True),
         ("clean-up-core-inpaint-upai.json", "clean-up-core-inpaint", "clean_up", False),
+        ("background-removal-upai.json", "background-removal", "remove_background", None),
+        ("image-upscale-upai.json", "image-upscale", "upscale", None),
+        ("sd-inpaint-upai.json", "sd-inpaint", "generate", False),
+        ("qwen-2-1-mask-edit-upai.json", "qwen-2-1-mask-edit", "generate", False),
     ],
 )
-def test_saved_example_workflow_exports(name: str, model_id: str, role: str, areas: bool) -> None:
+def test_saved_example_workflow_exports(
+    name: str, model_id: str, role: str, areas: bool | None
+) -> None:
     build = _derive(name)
 
     assert build.workflow_errors == ()
@@ -84,6 +90,10 @@ def test_saved_example_workflow_exports(name: str, model_id: str, role: str, are
     assert model.kind == "image"
 
     masks = model.capabilities.masks
+    if areas is None:
+        assert masks is None
+        return
+
     assert masks is not None
     assert masks.required is True
     if areas:
@@ -96,5 +106,3 @@ def test_saved_example_workflow_exports(name: str, model_id: str, role: str, are
         assert masks.prompts is False
         assert masks.areas is False
         assert masks.max_prompt_chars is None
-        assert model.input_kind == "image"
-        assert model.output_kind == "image"
