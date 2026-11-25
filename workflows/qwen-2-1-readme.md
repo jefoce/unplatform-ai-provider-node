@@ -98,6 +98,7 @@ Licenses:
 - `bfs_head_v1.1_qwen_2.1.safetensors`: License: MIT. Source: https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap
 - `bfs_body_swap_v1.0_qwen_2.1.safetensors`: License: MIT. Source: https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap
 - `qwen-image-2.1-outpaint-v2.safetensors`: Author: ausboss. License: Qwen Research License. Source: https://huggingface.co/ausboss/Qwen-Image-2.1-Outpaint-LoRA
+- `rgthree-comfy` pack: MIT. Source: https://github.com/rgthree/rgthree-comfy/blob/main/LICENSE
 
 The refs path uses the `Power Lora Loader (rgthree)` node titled `REF LORAs`, so install `rgthree-comfy`, Manager id `rgthree-comfy`. The fix, outpaint and both swap paths use the core `LoraLoader`.
 

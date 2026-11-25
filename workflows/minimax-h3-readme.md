@@ -72,6 +72,7 @@ Licenses:
 - `qwen3vl_32b_minimax_h3_int8_convrot.safetensors`: Author: MiniMaxAI. Base model: Qwen3-VL-32B-Instruct by Qwen. License: MiniMax H3 Community License Agreement. Source: https://huggingface.co/MiniMaxAI/MiniMax-H3
 - `minimax_h3_ref2va_pruned_int8_convrot.safetensors`, `minimax_h3_video_vae_fp16.safetensors`, `minimax_h3_audio_vae_fp32.safetensors`: License: MiniMax H3 Community License Agreement. Source: https://huggingface.co/MiniMaxAI/MiniMax-H3
 - `minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors`: License: Apache-2.0. Source: https://huggingface.co/drbaph/MiniMax-H3-Turbo-Lora-ComfyUI
+- `ComfyUI-H3-Motion-Context-MultiRef` pack: GPL-3.0. Source: https://github.com/seitanism/ComfyUI-H3-Motion-Context-MultiRef/blob/main/LICENSE
 
 The audio ref is a text field. Put the audio file under `ComfyUI/input/` and type its name. The node patches the path at dispatch.
 

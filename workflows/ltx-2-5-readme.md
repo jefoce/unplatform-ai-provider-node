@@ -96,6 +96,8 @@ Licenses:
 - `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`, `ltx-2.5-video-vae-conv-bf16.safetensors`, `ltx-2.5-audio-vae-bf16.safetensors`, `ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`: Author: Lightricks. License: LTX-2.x Community License Agreement. Source: https://huggingface.co/Lightricks/LTX-2.5
 - `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`: Author: Google. License: Apache-2.0. Source: https://huggingface.co/google/gemma-4-12B
 - `ltx-2-19b-ic-lora-detailer.safetensors`: Author: Lightricks. License: LTX-2 Community License. Source: https://huggingface.co/Lightricks/LTX-2-19b-IC-LoRA-Detailer
+- `ComfyUI-KJNodes` pack: GPL-3.0. Source: https://github.com/kijai/ComfyUI-KJNodes/blob/main/LICENSE
+- `ComfyUI-LTXVideo` pack: LTX-2 Community License. Source: https://github.com/Lightricks/ComfyUI-LTXVideo/blob/main/LICENSE
 
 ## Settings
 

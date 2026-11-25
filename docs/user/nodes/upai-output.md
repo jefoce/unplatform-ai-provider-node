@@ -10,6 +10,8 @@ Writes the model result into the pack temp folder and registers it with the pack
 | `images` | Image or Video | no | none | one media input is needed |
 | `video` | Video | no | none | one media input is needed |
 | `audio` | Audio | no | none | one media input is needed |
+| `mask` | MASK | no | none | forces RGBA png |
+| `mask_output` | BOOLEAN | no | `false` | emits the mask as a second output with role `mask` |
 | `fps` | float | no | `24.0` | 0.01 to 240.0 |
 | `format` | combo | no | `auto` | `auto`, `mp4`, `png`, `webp`, `jpeg` |
 | `crf` | int | no | `18` | 0 to 51, step 1 |

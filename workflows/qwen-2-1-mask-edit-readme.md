@@ -50,6 +50,7 @@ Licenses:
 - `qwen_image_2.1_int8_convrot.safetensors`: License: Qwen Research License. Source: https://huggingface.co/Qwen/Qwen-Image-2.1
 - `qwen3vl_8b_int8_convrot.safetensors`: License: Apache-2.0. Source: https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct
 - `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`: License: Qwen Research License. Source: https://huggingface.co/madebyollin/texture-fix-vae-for-qwen-image-2.1
+- `ComfyUI-KJNodes` pack: GPL-3.0. Source: https://github.com/kijai/ComfyUI-KJNodes/blob/main/LICENSE
 
 ## Settings
 

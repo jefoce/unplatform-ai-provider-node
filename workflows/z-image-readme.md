@@ -78,6 +78,7 @@ Licenses:
 - `z-image-Q8_0.gguf`, `z_image-Q6_K.gguf`, `z_image-Q5_K_S.gguf`: License: Apache-2.0. Source: https://huggingface.co/Tongyi-MAI/Z-Image
 - `Qwen3-4B-UD-Q6_K_XL.gguf`: License: Apache-2.0. Source: https://huggingface.co/Qwen/Qwen3-4B
 - `ae.safetensors`: License: Apache-2.0. Source: https://huggingface.co/Comfy-Org/Z-Image
+- `ComfyUI-GGUF` pack: Apache-2.0. Source: https://github.com/city96/ComfyUI-GGUF/blob/main/LICENSE
 
 The default flow uses `z-image-Q8_0.gguf`. Replace the file name in `UnetLoaderGGUF` to use Q6_K or Q5_K_S. Lower quantizations need less VRAM.
 

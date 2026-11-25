@@ -10,6 +10,7 @@ Defines one model that the app lists and runs. Add one Model node per model in t
 | `name` | string | no | empty | free text |
 | `description` | string | no | empty | free text, multiline |
 | `kind` | combo | no | `video` | `video`, `image` |
+| `role` | combo | no | `generate` | `generate`, `upscale`, `remove_background`, `segment`, `clean_up` |
 | `enabled` | boolean | no | `true` | true, false |
 | `price_per_run_usd` | float | no | `0.0` | 0.0 to 1000.0, step 0.001 |
 | `prompt_reference_label` | string | no | empty | up to 64 characters, needs `{n}` or `{i}` |
@@ -28,6 +29,7 @@ Defines one model that the app lists and runs. Add one Model node per model in t
 
 - Leave `id` empty to derive it from `name` or from the workflow file name. A value that does not match the id pattern is slugified and the model is marked invalid.
 - `kind` decides what the app asks for. Video models can use start and end frames, video and audio references, duration and fps. Image models use image references and a count.
+- `role` picks what the model does. `upscale` returns the input image at a larger resolution. `remove_background` returns the cutout and its mask with the background removed. `segment` returns one mask per detected region. `clean_up` removes content inside the mask from one image.
 - A reference label is a template the app may use to name a reference in the prompt. Placeholders are `{kind}` for the lowercase kind, `{Kind}` for the capitalized kind, `{n}` for the 1 based slot and `{i}` for the 0 based slot. A per-kind template wins over the general one.
 - `enabled` false hides the model from the app list. The node stays in the workflow.
 

@@ -84,6 +84,7 @@ Licenses:
 - `moss_image_sft.safetensors`: License: Apache-2.0. Source: https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT
 - `moss-control.safetensors`: Author: darask0. License: Apache-2.0. Base models: OpenMOSS-Team MOSS-Image-Base and MOSS-Image-SFT. Source: https://huggingface.co/darask0/MOSS-Image-color-depth-control
 - `depth_anything_v2_vits.pth`: Author: Depth Anything V2 team. License: Apache-2.0. Source: https://huggingface.co/depth-anything/Depth-Anything-V2-Small. Downloaded automatically by `comfyui_controlnet_aux`.
+- `comfyui_controlnet_aux` pack: Apache-2.0. Source: https://github.com/Fannovel16/comfyui_controlnet_aux/blob/main/LICENSE.txt
 
 ## Settings
 
