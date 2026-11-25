@@ -291,7 +291,7 @@ def test_completed_job_wire_outputs_primary() -> None:
 
 
 def test_job_wire_omits_empty_outputs() -> None:
-    job = parse_job(load_fixture("job-completed.json"))
+    job = parse_job(load_fixture("job-pending.json"))
 
     assert "outputs" not in job_to_wire(job)
 

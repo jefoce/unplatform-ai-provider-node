@@ -578,7 +578,7 @@ Status values:
 
 `urls` is null until the server registers result files. `completed` jobs carry an array of absolute URLs. An `expired` job keeps URLs it had at expiry, but the content may no longer be available. `error` is one line, capped by the server, and null unless the job failed.
 
-`outputs` mirrors `urls` in order, so `urls[i]` equals `outputs[i].url`. `index` is zero-based and equals the `index` the content route accepts for that entry. Each entry carries the result `url`, its `media_type` and its `role`. `role` is `primary` for the main result and `mask` for a companion mask. A job with no results omits `outputs`. A result produced with a connected mask is RGBA PNG and the requested `format` is ignored.
+`outputs` mirrors `urls` in order, so `urls[i]` equals `outputs[i].url`. `index` is zero-based and equals the `index` the content route accepts for that entry. Each entry carries the result `url`, its `media_type` and its `role`. `role` is `primary` for the main result and `mask` for a companion mask. A job with no results omits `outputs`. A job stored before `outputs` existed reports outputs derived from `urls`. A result produced with a connected mask is RGBA PNG and the requested `format` is ignored.
 
 ### Queue and limits
 

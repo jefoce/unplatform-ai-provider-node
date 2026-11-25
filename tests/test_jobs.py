@@ -6,6 +6,7 @@ import logging
 import uuid
 from dataclasses import asdict, replace
 from pathlib import Path
+from typing import cast
 
 import pytest
 from conftest import FakeClock, make_runtime
@@ -20,7 +21,14 @@ from upai_provider.job_service import create_job
 from upai_provider.jobs import JobStore
 from upai_provider.jobs_sweep import SweepResult
 from upai_provider.mock import MockTimings, mock_state
-from upai_provider.protocol import Job, JobProgress, JobStatus, ProtocolError, format_run_id
+from upai_provider.protocol import (
+    Job,
+    JobProgress,
+    JobStatus,
+    ProtocolError,
+    format_run_id,
+    job_to_wire,
+)
 
 CREATED = "2026-01-01T00:00:00Z"
 
@@ -320,12 +328,13 @@ async def test_old_job_file_without_outputs_loads(tmp_path: Path, clock: FakeClo
     job = _job(
         _uuid(1),
         status="completed",
-        urls=("http://example.test/out",),
+        urls=("http://example.test/0.mp4", "http://example.test/1.mp4"),
         expires_at=int(clock.now) + 3600,
     )
     record = asdict(job)
     record.pop("outputs")
     record.pop("output_roles")
+    record["files"] = ["0.mp4", "1.mp4"]
     path = tmp_path / "jobs.json"
     path.write_text(json.dumps({"jobs": [record]}), encoding="utf-8")
 
@@ -334,7 +343,12 @@ async def test_old_job_file_without_outputs_loads(tmp_path: Path, clock: FakeClo
 
     loaded = await store.get(job.id)
     assert loaded is not None
-    assert loaded.outputs == ()
+    assert [(output.index, output.role) for output in loaded.outputs] == [
+        (0, "primary"),
+        (1, "primary"),
+    ]
+    outputs = cast(list[dict[str, object]], job_to_wire(loaded)["outputs"])
+    assert [output["index"] for output in outputs] == [0, 1]
 
 
 async def test_old_job_file_without_bound_size_skips_resize(
