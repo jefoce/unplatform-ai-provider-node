@@ -11,7 +11,22 @@ from comfy_api.latest import io  # pyright: ignore[reportMissingImports]
 from PIL import Image
 
 from ..constants import NODE_UPAI_MASK
-from ..protocol.constants import MASK_IMAGE_INDEX_MAX, MASK_INDEX_MAX
+from ..protocol.constants import (
+    MASK_AREA_STRENGTH_DEFAULT,
+    MASK_AREA_STRENGTH_MAX,
+    MASK_AREA_STRENGTH_MIN,
+    MASK_BLUR_MAX,
+    MASK_BLUR_MIN,
+    MASK_GROW_MAX,
+    MASK_GROW_MIN,
+    MASK_IMAGE_INDEX_MAX,
+    MASK_IMAGE_INDEX_MIN,
+    MASK_INDEX_MAX,
+    MASK_INDEX_MIN,
+    MASK_REF_SIZE_DEFAULT,
+    MASK_REF_SIZE_MAX,
+    MASK_REF_SIZE_MIN,
+)
 from .io_types import CATEGORY
 from .mask_areas import build_areas, parse_areas
 from .mask_cond import regional_conditioning
@@ -48,7 +63,7 @@ class UPaiMask(io.ComfyNode):
                 io.Int.Input(
                     "index",
                     default=1,
-                    min=1,
+                    min=MASK_INDEX_MIN,
                     max=MASK_INDEX_MAX,
                     step=1,
                     tooltip="Single mode only.",
@@ -56,23 +71,35 @@ class UPaiMask(io.ComfyNode):
                 io.Int.Input(
                     "image_index",
                     default=1,
-                    min=1,
+                    min=MASK_IMAGE_INDEX_MIN,
                     max=MASK_IMAGE_INDEX_MAX,
                     step=1,
                 ),
                 io.Boolean.Input("required", default=False),
                 io.Boolean.Input("invert", default=False),
-                io.Int.Input("grow", default=0, min=-64, max=64, step=1),
-                io.Int.Input("blur", default=0, min=0, max=64, step=1),
+                io.Int.Input("grow", default=0, min=MASK_GROW_MIN, max=MASK_GROW_MAX, step=1),
+                io.Int.Input("blur", default=0, min=MASK_BLUR_MIN, max=MASK_BLUR_MAX, step=1),
                 io.Combo.Input(
                     "mask",
                     options=input_files(("png",)),
                     upload=io.UploadType.image,
                 ),
-                io.Int.Input("ref_size", default=1024, min=256, max=2048, step=1),
+                io.Int.Input(
+                    "ref_size",
+                    default=MASK_REF_SIZE_DEFAULT,
+                    min=MASK_REF_SIZE_MIN,
+                    max=MASK_REF_SIZE_MAX,
+                    step=1,
+                ),
                 io.Clip.Input("clip", optional=True),
                 io.Conditioning.Input("conditioning", optional=True),
-                io.Float.Input("area_strength", default=1.0, min=0.0, max=2.0, step=0.01),
+                io.Float.Input(
+                    "area_strength",
+                    default=MASK_AREA_STRENGTH_DEFAULT,
+                    min=MASK_AREA_STRENGTH_MIN,
+                    max=MASK_AREA_STRENGTH_MAX,
+                    step=0.01,
+                ),
                 io.Combo.Input(
                     "area_bounds", options=["default", "mask bounds"], default="default"
                 ),
@@ -107,12 +134,12 @@ class UPaiMask(io.ComfyNode):
     ) -> bool | str:
         if mode not in ("single", "areas"):
             return "mode must be single or areas"
-        if int(index) < 1 or int(index) > MASK_INDEX_MAX:
-            return f"index must be between 1 and {MASK_INDEX_MAX}"
-        if int(image_index) < 1 or int(image_index) > MASK_IMAGE_INDEX_MAX:
-            return f"image_index must be between 1 and {MASK_IMAGE_INDEX_MAX}"
-        if int(ref_size) < 256 or int(ref_size) > 2048:
-            return "ref_size must be between 256 and 2048"
+        if int(index) < MASK_INDEX_MIN or int(index) > MASK_INDEX_MAX:
+            return f"index must be between {MASK_INDEX_MIN} and {MASK_INDEX_MAX}"
+        if int(image_index) < MASK_IMAGE_INDEX_MIN or int(image_index) > MASK_IMAGE_INDEX_MAX:
+            return f"image_index must be between {MASK_IMAGE_INDEX_MIN} and {MASK_IMAGE_INDEX_MAX}"
+        if int(ref_size) < MASK_REF_SIZE_MIN or int(ref_size) > MASK_REF_SIZE_MAX:
+            return f"ref_size must be between {MASK_REF_SIZE_MIN} and {MASK_REF_SIZE_MAX}"
 
         return True
 

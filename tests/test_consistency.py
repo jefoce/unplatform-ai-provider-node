@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from conftest import FIXTURE_DIR, SCHEMA_DIR, assert_schema, load_fixture
+from test_nodes_support import install
 from test_schema import _FIXTURE_SCHEMAS, _INVALID_FIXTURE_SCHEMAS
 
 import upai_provider.protocol.constants as protocol_constants
@@ -46,6 +47,7 @@ from upai_provider.protocol.shapes import (
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE = ROOT / "docs" / "ARCHITECTURE.md"
+MASK_DOC = ROOT / "docs" / "user" / "nodes" / "upai-mask.md"
 
 _BOUND_ROWS: dict[str, float] = {
     "Max pending jobs": MAX_PENDING_DEFAULT,
@@ -143,6 +145,79 @@ def test_architecture_bounds_match_constants() -> None:
         assert actual == expected, (
             f"Bounds row {label!r} says {rows[label]!r} ({actual}), constant is {expected}"
         )
+
+
+_MASK_BOUNDS: dict[str, tuple[float, float]] = {
+    "index": (protocol_constants.MASK_INDEX_MIN, protocol_constants.MASK_INDEX_MAX),
+    "image_index": (
+        protocol_constants.MASK_IMAGE_INDEX_MIN,
+        protocol_constants.MASK_IMAGE_INDEX_MAX,
+    ),
+    "grow": (protocol_constants.MASK_GROW_MIN, protocol_constants.MASK_GROW_MAX),
+    "blur": (protocol_constants.MASK_BLUR_MIN, protocol_constants.MASK_BLUR_MAX),
+    "ref_size": (protocol_constants.MASK_REF_SIZE_MIN, protocol_constants.MASK_REF_SIZE_MAX),
+    "area_strength": (
+        protocol_constants.MASK_AREA_STRENGTH_MIN,
+        protocol_constants.MASK_AREA_STRENGTH_MAX,
+    ),
+}
+
+
+def _mask_doc_rows() -> dict[str, tuple[float, float]]:
+    """Map UPAI Mask input rows to their Range cells."""
+    text = MASK_DOC.read_text(encoding="utf-8")
+    section = text.split("## Inputs", 1)[1].split("\n## ", 1)[0]
+    rows: dict[str, tuple[float, float]] = {}
+    for line in section.splitlines():
+        if not line.startswith("|"):
+            continue
+
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 5 or not cells[0].startswith("`"):
+            continue
+
+        match = re.match(r"(-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?)", cells[4])
+        if match is None:
+            continue
+
+        rows[cells[0].strip("`")] = (float(match.group(1)), float(match.group(2)))
+
+    return rows
+
+
+def test_mask_bounds_match_docs_schema_and_constants() -> None:
+    rows = _mask_doc_rows()
+    assert set(rows) == set(_MASK_BOUNDS)
+    for name, expected in _MASK_BOUNDS.items():
+        assert rows[name] == expected, f"mask row {name!r} says {rows[name]}, constant {expected}"
+
+    schema = cast(
+        dict[str, Any],
+        json.loads((SCHEMA_DIR / "create-job-request.schema.json").read_text(encoding="utf-8")),
+    )
+    mask_schema = schema["properties"]["masks"]["items"]["properties"]
+    for name in ("index", "image_index"):
+        low, high = _MASK_BOUNDS[name]
+        assert (mask_schema[name]["minimum"], mask_schema[name]["maximum"]) == (low, high), (
+            f"schema {name} bounds differ from the mask constants"
+        )
+
+    install()
+    from upai_provider.nodes.mask import UPaiMask
+
+    inputs = {item.id: item for item in UPaiMask.define_schema().inputs}
+    node_ranges: dict[str, tuple[float, float]] = {
+        "index": (inputs["index"].kwargs["min"], inputs["index"].kwargs["max"]),
+        "image_index": (inputs["image_index"].kwargs["min"], inputs["image_index"].kwargs["max"]),
+        "grow": (inputs["grow"].kwargs["min"], inputs["grow"].kwargs["max"]),
+        "blur": (inputs["blur"].kwargs["min"], inputs["blur"].kwargs["max"]),
+        "ref_size": (inputs["ref_size"].kwargs["min"], inputs["ref_size"].kwargs["max"]),
+        "area_strength": (
+            inputs["area_strength"].kwargs["min"],
+            inputs["area_strength"].kwargs["max"],
+        ),
+    }
+    assert node_ranges == _MASK_BOUNDS
 
 
 def test_protocol_disk_bounds_match_pack_constants() -> None:
