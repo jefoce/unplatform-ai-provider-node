@@ -173,6 +173,16 @@ def bbox_frames(masks: np.ndarray) -> np.ndarray:
     return np.stack([bounding_rect(frame) for frame in array])
 
 
+def bbox_union_frame(masks: np.ndarray) -> np.ndarray:
+    """Return one frame that fills every area rectangle."""
+    frames = bbox_frames(masks)
+
+    if frames.shape[0] == 0:
+        return np.zeros(frames.shape[1:], dtype=np.float32)
+
+    return np.maximum.reduce(frames)
+
+
 def build_areas(
     areas: tuple[Area, ...],
     *,

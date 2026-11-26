@@ -38,6 +38,7 @@ The node has two modes. `single` takes one mask per slot. `areas` takes one mask
 | `area_ref_slots` | string | Image ref slot per area, `0` when the area has no ref. |
 | `conditioning` | Conditioning | Input plus one masked conditioning per area prompt. |
 | `bbox_mask` | Mask | Filled rectangle over the mask extent. Areas mode gives one rectangle per area in index order. |
+| `bbox_union` | Mask | One frame with every area rectangle: matches `bbox_mask` in single mode, and in areas mode fills all rectangles without a bridge. |
 
 ## Notes
 
@@ -47,6 +48,7 @@ The node has two modes. `single` takes one mask per slot. `areas` takes one mask
 - At most 8 masks, 4 image reference slots and 8 areas.
 - In areas mode every area applies to image 1 and each area can carry its own prompt and a second image reference. `ref_index` must name a different image reference slot.
 - The `mask` widget is a test file for the editor. At run time the app replaces it with the user's upload.
+- `bbox_union` exists because a MASK batch cannot be collapsed to one frame with core nodes, and a graph that marks two rectangles at once needs one frame.
 
 ## Example
 

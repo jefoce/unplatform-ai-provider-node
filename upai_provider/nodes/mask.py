@@ -28,7 +28,7 @@ from ..protocol.constants import (
     MASK_REF_SIZE_MIN,
 )
 from .io_types import CATEGORY
-from .mask_areas import bbox_frames, bounding_rect, build_areas, parse_areas
+from .mask_areas import bbox_frames, bbox_union_frame, bounding_rect, build_areas, parse_areas
 from .mask_cond import regional_conditioning
 from .mask_ops import blur_mask, grow_mask
 from .media import input_files, placeholder_image, resolve_file
@@ -122,6 +122,7 @@ class UPaiMask(io.ComfyNode):
                 io.String.Output("area_ref_slots"),
                 io.Conditioning.Output("conditioning"),
                 io.Mask.Output("bbox_mask"),
+                io.Mask.Output("bbox_union"),
             ],
         )
 
@@ -192,6 +193,7 @@ class UPaiMask(io.ComfyNode):
                 "",
                 conditioning,
                 empty,
+                empty,
             )
 
         if invert:
@@ -215,6 +217,7 @@ class UPaiMask(io.ComfyNode):
             "0",
             "",
             conditioning,
+            bbox_tensor,
             bbox_tensor,
         )
 
@@ -253,6 +256,7 @@ class UPaiMask(io.ComfyNode):
                 "",
                 conditioning,
                 empty[:0],
+                empty,
             )
 
         mask_tensor = torch.from_numpy(np.ascontiguousarray(bundle.union))[None,]
@@ -261,6 +265,7 @@ class UPaiMask(io.ComfyNode):
         area_masks = torch.from_numpy(np.ascontiguousarray(bundle.masks))
         area_refs = torch.from_numpy(np.ascontiguousarray(bundle.refs))
         bbox_masks = torch.from_numpy(np.ascontiguousarray(bbox_frames(bundle.masks)))
+        bbox_union = torch.from_numpy(np.ascontiguousarray(bbox_union_frame(bundle.masks)))[None,]
 
         combined = _area_conditioning(
             clip,
@@ -282,6 +287,7 @@ class UPaiMask(io.ComfyNode):
             bundle.ref_slots,
             combined,
             bbox_masks,
+            bbox_union,
         )
 
 

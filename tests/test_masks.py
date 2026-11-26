@@ -146,6 +146,7 @@ def test_node_schema_has_the_mask_inputs_and_outputs() -> None:
         "area_ref_slots",
         "conditioning",
         "bbox_mask",
+        "bbox_union",
     ]
 
 
@@ -415,6 +416,53 @@ def test_bbox_mask_single_grow_uses_the_grown_bounds(tmp_path: Path) -> None:
     assert list(np.flatnonzero(bbox.any(axis=1))) == [1, 2, 3]
     assert list(np.flatnonzero(bbox.any(axis=0))) == [1, 2, 3]
     assert bbox.sum() == pytest.approx(9.0)
+
+
+def test_bbox_union_single_equals_bbox_mask(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "mask.png", (2, 1, 6, 5))
+
+    result = UPaiMask.execute(mask="mask.png")
+
+    bbox_mask = np.asarray(result.args[10])
+    bbox_union = np.asarray(result.args[11])
+    assert bbox_union.shape == (1, 6, 8)
+    np.testing.assert_array_equal(bbox_union, bbox_mask)
+
+
+def test_bbox_union_areas_draws_both_rectangles_without_a_bridge(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "one.png", (0, 0, 2, 2))
+    _mask_file(tmp_path / "two.png", (6, 4, 8, 6))
+    areas = [
+        {"index": 1, "mask": str(tmp_path / "one.png")},
+        {"index": 2, "mask": str(tmp_path / "two.png")},
+    ]
+
+    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+
+    bbox_union = np.asarray(result.args[11])
+    assert bbox_union.shape == (1, 6, 8)
+    frame = bbox_union[0]
+    assert list(np.flatnonzero(frame.any(axis=1))) == [0, 1, 4, 5]
+    assert list(np.flatnonzero(frame.any(axis=0))) == [0, 1, 6, 7]
+    assert not frame[2:4].any()
+    assert not frame[:, 2:6].any()
+    assert frame[0:2, 0:2].all()
+    assert frame[4:6, 6:8].all()
+    np.testing.assert_array_equal(frame, np.maximum.reduce(np.asarray(result.args[10])))
+
+
+def test_bbox_union_empty_input_is_zeros(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+
+    areas = UPaiMask.execute(mode="areas", ref_size=8, upai_areas="")
+    single = UPaiMask.execute(mask="")
+
+    for result in (areas, single):
+        bbox_union = np.asarray(result.args[11])
+        assert bbox_union.shape == (1, 64, 64)
+        assert not bbox_union.any()
 
 
 def test_three_areas_build_a_union_equal_to_the_element_wise_max(tmp_path: Path) -> None:

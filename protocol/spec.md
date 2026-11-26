@@ -394,11 +394,12 @@ Outputs:
 | `area_ref_present` | string | `1` or `0` per area, ordered by area index. |
 | `area_ref_slots` | string | Image ref slot per area, `0` when the area has no ref, ordered by area index. |
 | `conditioning` | CONDITIONING | Input conditioning plus one masked conditioning per area prompt. The input passes through when `clip` or `conditioning` is unconnected. |
-| `bbox_mask` | MASK | Filled rectangle over the mask extent. Single mode returns one `[1, H, W]` frame, all zeros when the mask is empty. Areas mode returns one rectangle per area as `[N, H, W]`, ordered by area index, with no union frame. |
+| `bbox_mask` | MASK | Filled rectangle over the mask extent. Single mode returns one `[1, H, W]` frame, all zeros when the mask is empty. Areas mode returns one rectangle per area as `[N, H, W]`, ordered by area index. Use `bbox_union` when a graph needs one frame for all areas. |
+| `bbox_union` | MASK | One `[1, H, W]` frame. Single mode equals the `bbox_mask` frame. Areas mode is the element-wise maximum of the per-area rectangles, so every rectangle is drawn and the union is not re-bounded around all of them. |
 
 With no bound file the single mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`. In areas mode the mask files keep their own size and the sampler resizes each area mask to the latent. The single mask file, the area mask files and the area ref files resolve only inside the pack input directory. An empty mask input gives an empty mask, and any other unreadable or out-of-root path fails the job with an error that names the mask file.
 
-The `bbox_mask` rectangle covers the mask extent at image size. Its rows and columns are the ones that hold any nonzero mask pixel, and the rectangle is filled between them.
+The `bbox_mask` rectangle covers the mask extent at image size. Its rows and columns are the ones that hold any nonzero mask pixel, and the rectangle is filled between them. The `bbox_union` output exists because a MASK batch cannot be collapsed to one frame with core nodes, and a graph that marks two rectangles at once needs one frame.
 
 An export with two areas-mode UPAI Mask nodes is invalid with the message `Use one UPAI Mask in areas mode per workflow.` An export that mixes areas mode with single mode is invalid with the message `Use one mask mode per workflow.` Mask `index` values must start at 1 and have no gaps, and a gap fails the export with the message `mask indexes must be unique and contiguous from 1`.
 

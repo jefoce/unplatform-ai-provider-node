@@ -11,7 +11,7 @@
 - UPAI Mask node and an optional `masks` request field, so a model can take a mask next to an image reference.
 - Mask single and areas modes. Single mode binds one mask to one image reference. Areas mode returns the union of the area masks and one mask per area.
 - Optional area prompt and second image reference per mask item, so a mask can describe an edit and name the image it draws from. The mask capability block reports `prompts`, `areas` and `max_prompt_chars`.
-- `bbox_mask` output on the UPAI Mask node, so a client can draw a filled rectangle over the mask extent.
+- `bbox_mask` and `bbox_union` outputs on the UPAI Mask node, so a client can draw a filled rectangle over the mask extent and mark several areas in one frame.
 - `clean_up` model role that removes content inside one mask from one image and restores the input size on the result.
 - `restore`, `blur_background` and `interpolate` model roles, with an optional restore label and description.
 - RGBA PNG output when a mask is connected, and optional mask output next to the result.
