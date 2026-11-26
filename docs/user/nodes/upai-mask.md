@@ -37,6 +37,7 @@ The node has two modes. `single` takes one mask per slot. `areas` takes one mask
 | `area_ref_present` | string | `1` or `0` per area. |
 | `area_ref_slots` | string | Image ref slot per area, `0` when the area has no ref. |
 | `conditioning` | Conditioning | Input plus one masked conditioning per area prompt. |
+| `bbox_mask` | Mask | Filled rectangle over the mask extent. Areas mode gives one rectangle per area in index order. |
 
 ## Notes
 
@@ -54,6 +55,7 @@ A model that edits inside a painted area.
 - Node 1: `mode` `single`, `index` 1, `image_index` 1, `required` true.
 - Wire `mask` to the mask input of the inpaint conditioning.
 - Wire the image ref with slot 1 to the same `image_index`.
+- Wire `bbox_mask` to a node that needs a box around the painted area.
 
 ## Common mistakes
 

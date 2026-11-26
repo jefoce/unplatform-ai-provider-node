@@ -28,7 +28,7 @@ from ..protocol.constants import (
     MASK_REF_SIZE_MIN,
 )
 from .io_types import CATEGORY
-from .mask_areas import build_areas, parse_areas
+from .mask_areas import bbox_frames, bounding_rect, build_areas, parse_areas
 from .mask_cond import regional_conditioning
 from .mask_ops import blur_mask, grow_mask
 from .media import input_files, placeholder_image, resolve_file
@@ -121,6 +121,7 @@ class UPaiMask(io.ComfyNode):
                 io.String.Output("area_ref_present"),
                 io.String.Output("area_ref_slots"),
                 io.Conditioning.Output("conditioning"),
+                io.Mask.Output("bbox_mask"),
             ],
         )
 
@@ -190,6 +191,7 @@ class UPaiMask(io.ComfyNode):
                 "0",
                 "",
                 conditioning,
+                empty,
             )
 
         if invert:
@@ -200,6 +202,7 @@ class UPaiMask(io.ComfyNode):
         mask_tensor = torch.from_numpy(np.ascontiguousarray(array))[None,]
         preview = np.repeat(array[:, :, None], 3, axis=2)
         image_tensor = torch.from_numpy(np.ascontiguousarray(preview))[None,]
+        bbox_tensor = torch.from_numpy(np.ascontiguousarray(bounding_rect(array)))[None,]
 
         return io.NodeOutput(
             mask_tensor,
@@ -212,6 +215,7 @@ class UPaiMask(io.ComfyNode):
             "0",
             "",
             conditioning,
+            bbox_tensor,
         )
 
     @classmethod
@@ -248,6 +252,7 @@ class UPaiMask(io.ComfyNode):
                 "",
                 "",
                 conditioning,
+                empty[:0],
             )
 
         mask_tensor = torch.from_numpy(np.ascontiguousarray(bundle.union))[None,]
@@ -255,6 +260,7 @@ class UPaiMask(io.ComfyNode):
         image_tensor = torch.from_numpy(np.ascontiguousarray(preview))[None,]
         area_masks = torch.from_numpy(np.ascontiguousarray(bundle.masks))
         area_refs = torch.from_numpy(np.ascontiguousarray(bundle.refs))
+        bbox_masks = torch.from_numpy(np.ascontiguousarray(bbox_frames(bundle.masks)))
 
         combined = _area_conditioning(
             clip,
@@ -275,6 +281,7 @@ class UPaiMask(io.ComfyNode):
             bundle.ref_present,
             bundle.ref_slots,
             combined,
+            bbox_masks,
         )
 
 

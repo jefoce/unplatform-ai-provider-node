@@ -151,6 +151,28 @@ def _cover_fit(index: int, value: str | None, size: int) -> np.ndarray | None:
         raise _unreadable("ref", index, value) from exc
 
 
+def bounding_rect(mask: np.ndarray) -> np.ndarray:
+    """Fill one rectangle over the rows and columns that hold a nonzero pixel."""
+    array = np.asarray(mask, dtype=np.float32)
+    rect = np.zeros(array.shape, dtype=np.float32)
+    rows = np.flatnonzero(array.any(axis=1))
+    cols = np.flatnonzero(array.any(axis=0))
+    if rows.size == 0 or cols.size == 0:
+        return rect
+
+    rect[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1] = 1.0
+    return rect
+
+
+def bbox_frames(masks: np.ndarray) -> np.ndarray:
+    """Stack one filled rectangle per 2D mask."""
+    array = np.asarray(masks, dtype=np.float32)
+    if array.shape[0] == 0:
+        return np.zeros(array.shape, dtype=np.float32)
+
+    return np.stack([bounding_rect(frame) for frame in array])
+
+
 def build_areas(
     areas: tuple[Area, ...],
     *,

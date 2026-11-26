@@ -145,6 +145,7 @@ def test_node_schema_has_the_mask_inputs_and_outputs() -> None:
         "area_ref_present",
         "area_ref_slots",
         "conditioning",
+        "bbox_mask",
     ]
 
 
@@ -293,13 +294,15 @@ def test_execute_areas_builds_the_union_and_prompts(tmp_path: Path) -> None:
     )
 
     mask, preview, present, area_masks, count, prompt, refs, ref_present, slots, combined = (
-        result.args
+        result.args[:10]
     )
+    bbox_mask = result.args[10]
     assert present is True
     assert count == 2
     assert mask.shape == (1, 6, 8)
     assert preview.shape == (1, 6, 8, 3)
     assert area_masks.shape == (2, 6, 8)
+    assert bbox_mask.shape == (2, 6, 8)
     assert prompt == "Area 1: left\nArea 2: right"
     assert refs.shape == (2, 8, 8, 3)
     assert ref_present == "1,1"
@@ -341,6 +344,77 @@ def test_execute_single_mode_keeps_the_input_conditioning(tmp_path: Path) -> Non
     result = UPaiMask.execute(mode="single", conditioning=base, mask="")
 
     assert result.args[9] is base
+
+
+def test_bbox_mask_single_fills_the_known_bounds(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "mask.png", (1, 1, 5, 4))
+
+    result = UPaiMask.execute(mask="mask.png")
+
+    bbox = np.asarray(result.args[10][0])
+    expected = np.zeros((6, 8), dtype=np.float32)
+    expected[1:4, 1:5] = 1.0
+    np.testing.assert_array_equal(bbox, expected)
+
+
+def test_bbox_mask_single_offset_mask_uses_expected_rows_and_columns(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "mask.png", (2, 1, 6, 5))
+
+    result = UPaiMask.execute(mask="mask.png")
+
+    bbox = np.asarray(result.args[10][0])
+    assert list(np.flatnonzero(bbox.any(axis=1))) == [1, 2, 3, 4]
+    assert list(np.flatnonzero(bbox.any(axis=0))) == [2, 3, 4, 5]
+    assert bbox[1:5, 2:6].all()
+    assert bbox.sum() == pytest.approx(16.0)
+
+
+def test_bbox_mask_single_empty_mask_is_zeros(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "mask.png", (0, 0, 0, 0))
+
+    result = UPaiMask.execute(mask="mask.png")
+
+    bbox = np.asarray(result.args[10])
+    assert bbox.shape == (1, 6, 8)
+    assert not bbox.any()
+
+
+def test_bbox_mask_areas_batches_one_rect_per_area_in_index_order(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "one.png", (0, 0, 2, 2))
+    _mask_file(tmp_path / "two.png", (2, 1, 5, 4))
+    _mask_file(tmp_path / "three.png", (5, 3, 8, 6))
+    areas = [
+        {"index": 3, "mask": str(tmp_path / "three.png")},
+        {"index": 1, "mask": str(tmp_path / "one.png")},
+        {"index": 2, "mask": str(tmp_path / "two.png")},
+    ]
+
+    result = UPaiMask.execute(mode="areas", ref_size=8, upai_areas=json.dumps(areas))
+
+    bbox = np.asarray(result.args[10])
+    assert bbox.shape == (3, 6, 8)
+    assert list(np.flatnonzero(bbox[0].any(axis=1))) == [0, 1]
+    assert list(np.flatnonzero(bbox[0].any(axis=0))) == [0, 1]
+    assert list(np.flatnonzero(bbox[1].any(axis=1))) == [1, 2, 3]
+    assert list(np.flatnonzero(bbox[1].any(axis=0))) == [2, 3, 4]
+    assert list(np.flatnonzero(bbox[2].any(axis=1))) == [3, 4, 5]
+    assert list(np.flatnonzero(bbox[2].any(axis=0))) == [5, 6, 7]
+
+
+def test_bbox_mask_single_grow_uses_the_grown_bounds(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    _mask_file(tmp_path / "mask.png", (2, 2, 3, 3))
+
+    result = UPaiMask.execute(mask="mask.png", grow=1)
+
+    bbox = np.asarray(result.args[10][0])
+    assert list(np.flatnonzero(bbox.any(axis=1))) == [1, 2, 3]
+    assert list(np.flatnonzero(bbox.any(axis=0))) == [1, 2, 3]
+    assert bbox.sum() == pytest.approx(9.0)
 
 
 def test_three_areas_build_a_union_equal_to_the_element_wise_max(tmp_path: Path) -> None:
@@ -399,11 +473,13 @@ def test_areas_without_masks_and_required_off_report_nothing(tmp_path: Path) -> 
 
     result = UPaiMask.execute(mode="areas", required=False, ref_size=8, upai_areas="")
 
-    mask, _, present, area_masks, count, prompt, refs, ref_present, slots, _ = result.args
+    mask, _, present, area_masks, count, prompt, refs, ref_present, slots, _ = result.args[:10]
+    bbox_mask = result.args[10]
     assert present is False
     assert count == 0
     assert prompt == ""
     assert area_masks.shape[0] == 0
+    assert bbox_mask.shape[0] == 0
     assert refs.shape == (0, 8, 8, 3)
     assert ref_present == ""
     assert slots == ""
