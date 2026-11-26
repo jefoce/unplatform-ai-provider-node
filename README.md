@@ -55,7 +55,7 @@
 <td width="90" align="center"><a href="workflows/ltx-2-5-readme.md"><img src="docs/images/ltx-2-5.png" width="64" alt=""></a></td>
 <td>LTX 2.5</td>
 <td>Video</td>
-<td>T2V, I2V, FLF2V ≤2 refs +A, V2V extend ≤10 s +A, V2V upscale 720p/1080p +A</td>
+<td>T2V, I2V, FLF2V ≤2 refs +A, V2V extend ≤10 s +A, V2V upscale 720p/1080p/4K +A</td>
 <td>32 GB</td>
 <td><a href="workflows/ltx-2-5-upai.json">JSON</a><br><a href="workflows/ltx-2-5-readme.md">Guide</a><br><a href="workflows/ltx-2-5-skill.md">Skill</a></td>
 </tr>
