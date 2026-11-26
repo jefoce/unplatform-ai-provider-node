@@ -18,15 +18,27 @@
 - Example workflows for mask edit, mask areas, inpainting, background removal, image upscale and clean up.
 - UPAI Tool Option node and an optional `tool_options` request field, so a tool model can expose a number or choice value to the client.
 - `tools.v2` feature name, so clients detect the new tool roles and `tool_options`.
+- Object remover and object mover workflows.
+- Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and GMFSS interpolation.
+- Model on and off toggle that bypasses a model's groups.
+- 4K option on the LTX 2.5 upscale, which runs the Refine Details IC-LoRA.
 
 ### Changed
 
+- One workflow file per model.
+- MiniMax H3 Image split into its own workflow.
+- Qwen 2.1 models merged with mask areas into one workflow.
+- Tool workflows that duplicated the app built-ins removed.
+- Compact workflow tables.
+- Qwen 2.1 sampler settings aligned with the official template.
+- Skill files frozen at 0.1.1.
 - Mask uploads also accept 1-bit and LA PNGs, using the L channel.
 - The masks request carries `image_index`, `prompt` and `ref_index` per item.
 - Video and audio references may be up to 1 GiB.
 
 ### Fixed
 
+- Header text centered on the icon.
 - Areas mode binds every area to image 1 and rejects an `image_index` other than 1 with `400 invalid_request`.
 - An oversized mask returns `413` with `too_large`.
 - A mask that names an absent image reference returns `400` with `invalid_request`.
