@@ -411,7 +411,16 @@ reproduces the committed bytes.
   node types are missing, prints the pack for each type and exits nonzero. Then
   it runs `make_shots.py`. Required packs: this pack, rgthree-comfy,
   ComfyUI-GGUF, ComfyUI-KJNodes, ComfyUI-Frame-Interpolation, ComfyUI_BiRefNet_ll,
-  comfyui_controlnet_aux and ComfyUI-SeedVR2_VideoUpscaler.
+  comfyui_controlnet_aux, ComfyUI-SeedVR2_VideoUpscaler, ComfyUI-LTXVideo and
+  ComfyUI-H3-Motion-Context-MultiRef.
+  - `ComfyUI-LTXVideo`: https://github.com/Lightricks/ComfyUI-LTXVideo. Under
+    `custom_nodes` run `git clone https://github.com/Lightricks/ComfyUI-LTXVideo.git`,
+    then `pip install -r requirements.txt`. License: LTX-2 Community License
+    (`NOASSERTION`, revenue threshold 10M USD).
+  - `ComfyUI-H3-Motion-Context-MultiRef`: https://github.com/seitanism/ComfyUI-H3-Motion-Context-MultiRef.
+    Under `custom_nodes` run
+    `git clone https://github.com/seitanism/ComfyUI-H3-Motion-Context-MultiRef.git`.
+    No root requirements.txt. License: GPL-3.0.
 - `scripts/make_hero.py` builds `hero-dark.svg`, `hero-dark.png`, the full MP4
   loop, the 6 s cut and `social-preview.png`. It needs Playwright, ffmpeg and
   fontTools. The Inter font and its OFL license live in `docs/images/fonts/`.

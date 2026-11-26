@@ -43,6 +43,8 @@ def test_check_node_types_maps_packs_and_signals_failure() -> None:
         "nodes": [
             {"type": "KSampler"},
             {"type": "Power Lora Loader (rgthree)"},
+            {"type": "LTXVTiledFusionSampler"},
+            {"type": "MiniMaxH3CropTo32"},
             {"type": "MysteryNode"},
         ]
     }
@@ -50,6 +52,8 @@ def test_check_node_types_maps_packs_and_signals_failure() -> None:
     missing, exit_code = script.check_node_types(graph, {"KSampler": {}})
 
     assert ("Power Lora Loader (rgthree)", "rgthree-comfy") in missing
+    assert ("LTXVTiledFusionSampler", "ComfyUI-LTXVideo") in missing
+    assert ("MiniMaxH3CropTo32", "ComfyUI-H3-Motion-Context-MultiRef") in missing
     assert ("MysteryNode", "pack unknown") in missing
     assert all(node_type != "KSampler" for node_type, _ in missing)
     assert exit_code != 0

@@ -49,6 +49,12 @@ NODE_PACKS = {
     "SeedVR2LoadDiTModel": "ComfyUI-SeedVR2_VideoUpscaler",
     "SeedVR2LoadVAEModel": "ComfyUI-SeedVR2_VideoUpscaler",
     "SeedVR2VideoUpscaler": "ComfyUI-SeedVR2_VideoUpscaler",
+    "LTXAddVideoICLoRAGuide": "ComfyUI-LTXVideo",
+    "LTXVTiledFusionSampler": "ComfyUI-LTXVideo",
+    "LTXVSpatioTemporalTiledVAEDecode": "ComfyUI-LTXVideo",
+    "MiniMaxH3CropTo32": "ComfyUI-H3-Motion-Context-MultiRef",
+    "MiniMaxH3StartCanvasSelector": "ComfyUI-H3-Motion-Context-MultiRef",
+    "MiniMaxH3StartMaskedContext": "ComfyUI-H3-Motion-Context-MultiRef",
 }
 
 # ComfyUI frontend 1.58.5 settings that hide the overlays in the shot.
