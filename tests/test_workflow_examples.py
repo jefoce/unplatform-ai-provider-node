@@ -98,6 +98,26 @@ def test_saved_merged_workflow_exports(name: str, model_ids: tuple[str, ...]) ->
     assert all(model.kind == "image" for model in build.export.models)
 
 
+def _saved_mask_widget_index(saved: dict[str, Any], name: str) -> int:
+    sockets = {entry["name"] for entry in saved.get("inputs", [])}
+    widget_names = [entry["name"] for entry in saved.get("inputs", []) if "widget" in entry]
+    if not widget_names:
+        widget_names = [item for item in _mask_widget_names() if item not in sockets]
+
+    return widget_names.index(name)
+
+
+def test_saved_upai_areas_are_empty() -> None:
+    for path in sorted(WORKFLOW_DIR.glob("*-upai.json")):
+        graph = json.loads(path.read_text(encoding="utf-8"))
+        for node in graph["nodes"]:
+            if node["type"] != "UPAIMask":
+                continue
+
+            index = _saved_mask_widget_index(node, "upai_areas")
+            assert node["widgets_values"][index] == "", path.name
+
+
 def test_ltx_upscale_exports_with_refine_details_lora() -> None:
     build = _derive("ltx-2-5-upai.json")
 

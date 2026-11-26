@@ -11710,22 +11710,7 @@
         1024,
         1.0,
         "default",
-        [
-          {
-            "index": 1,
-            "mask": "",
-            "prompt": "Area 1 is the object to move, marked by the first pure red box.",
-            "ref": null,
-            "ref_index": null
-          },
-          {
-            "index": 2,
-            "mask": "",
-            "prompt": "Area 2 is the target location, marked by the second pure red box.",
-            "ref": null,
-            "ref_index": null
-          }
-        ]
+        ""
       ],
       "title": "Move Mask"
     },
