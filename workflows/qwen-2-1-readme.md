@@ -48,7 +48,7 @@ All models decode through `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`.
 - `lenovo_qwen21.safetensors`: Apache-2.0. Source: https://huggingface.co/Danrisi/Lenovo_Qwen
 - `bfs_head_v1.1_qwen_2.1.safetensors` and `bfs_body_swap_v1.0_qwen_2.1.safetensors`: MIT. Source: https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap
 - `qwen-image-2.1-outpaint-v2.safetensors`: Author ausboss, Qwen Research License. Source: https://huggingface.co/ausboss/Qwen-Image-2.1-Outpaint-LoRA
-- `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` and `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors`: the source readme does not state a license. Check the model card before use.
+- `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` ([card](https://huggingface.co/prithivMLmods/Qwen-Image-2.1-Object-Remover-Bbox-turbo)) and `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` ([card](https://huggingface.co/prithivMLmods/Qwen-Image-2.1-Object-Mover-Bbox-turbo)): both defer to the Qwen-Image 2.1 license, qwen-research, non-commercial use only. Neither card states a fill or outline rule or a width, so the pack draws an 8 px outline in pure `#FF0000`.
 - `rgthree-comfy` pack: MIT. Source: https://github.com/rgthree/rgthree-comfy/blob/main/LICENSE
 - `ComfyUI-KJNodes` pack: GPL-3.0. Source: https://github.com/kijai/ComfyUI-KJNodes/blob/main/LICENSE
 
@@ -148,20 +148,20 @@ Removes one masked object. Role `clean_up`.
 
 - References: exactly 1, required.
 - Mask: UPAI Mask named `Object Mask`, `single` mode, required, bound to image 1, grow 0, blur 0.
-- Operation: paint the mask over the object and draw a pure red `#FF0000` box inside the mask. The box marks the object.
+- Operation: paint the mask over the object. The pack draws a pure red `#FF0000` box around the mask, 8 px outline.
 - Prompt: none. The baked prompt removes the object and fills the area with the surrounding background.
 - Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
 - LoRA: `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
-- License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only. The remover LoRA license is not stated in the source readme.
+- License: Qwen Research License on the Qwen-Image 2.1 weights and the remover LoRA, non-commercial use only.
 
 ## qwen-2-1-object-mover
 
 Moves one masked object to another place in the same image. Role `generate`.
 
 - References: exactly 1, required.
-- Mask: UPAI Mask named `Move Mask`, `areas` mode, required, two areas. Area 1 is the object to move, area 2 is the target location. Each area prompt states the red-box rule.
-- Operation: draw two pure red `#FF0000` boxes, the source box inside area 1 and the destination box inside area 2.
+- Mask: UPAI Mask named `Move Mask`, `areas` mode, required, two areas. Area 1 is the object to move, area 2 is the target location.
+- Operation: mark the object and the target with the two area masks. The pack draws a pure red `#FF0000` box around each area, 8 px outline.
 - Prompt: none. The baked prompt moves the object in the first red box to the second red box and keeps the rest of the image unchanged.
 - Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
 - LoRA: `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
-- License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only. The mover LoRA license is not stated in the source readme.
+- License: Qwen Research License on the Qwen-Image 2.1 weights and the mover LoRA, non-commercial use only.

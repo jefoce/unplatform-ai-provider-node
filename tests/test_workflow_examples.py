@@ -155,6 +155,49 @@ def test_qwen_mask_areas_steps_match_the_template() -> None:
     assert samplers[132][2] == 8
 
 
+def test_qwen_object_models_draw_boxes_from_masks() -> None:
+    build = _derive("qwen-2-1-upai.json")
+
+    assert build.workflow_errors == ()
+    assert build.invalid_reasons == {}
+    model_ids = {model.model_id for model in build.export.models}
+    assert {"qwen-2-1-object-remover", "qwen-2-1-object-mover"} <= model_ids
+
+    graph = json.loads((WORKFLOW_DIR / "qwen-2-1-upai.json").read_text(encoding="utf-8"))
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    links = {link[0]: link for link in graph["links"]}
+
+    def grow_expands(mask_name: str) -> list[int]:
+        expands: list[int] = []
+        for node in graph["nodes"]:
+            if node["type"] != "UPAIMask":
+                continue
+            for output in node.get("outputs", []):
+                if output.get("name") != mask_name:
+                    continue
+                for link_id in output.get("links") or []:
+                    target = nodes[links[link_id][3]]
+                    if target["type"] == "GrowMask":
+                        expands.append(target["widgets_values"][0])
+        return expands
+
+    assert -8 in grow_expands("bbox_mask")
+    assert -8 in grow_expands("bbox_union")
+
+    red_boxes = [
+        node
+        for node in graph["nodes"]
+        if node["type"] == "EmptyImage" and node["widgets_values"][3] == 16711680
+    ]
+    assert len(red_boxes) == 2
+
+    graph_text = (WORKFLOW_DIR / "qwen-2-1-upai.json").read_text(encoding="utf-8")
+    readme = (WORKFLOW_DIR / "qwen-2-1-readme.md").read_text(encoding="utf-8")
+    for phrase in ("draw a pure red", "draw two pure red"):
+        assert phrase not in graph_text
+        assert phrase not in readme
+
+
 @pytest.mark.parametrize(
     ("model_id", "role", "kind", "label"),
     [

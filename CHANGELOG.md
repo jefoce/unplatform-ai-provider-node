@@ -29,6 +29,7 @@
 - One workflow file per model.
 - MiniMax H3 Image split into its own workflow.
 - Qwen 2.1 models merged with mask areas into one workflow.
+- The Qwen object remover and mover draw an 8 px red box around each mask automatically.
 - Tool workflows that duplicated the app built-ins removed.
 - Compact workflow tables.
 - Qwen 2.1 sampler settings aligned with the official template.
