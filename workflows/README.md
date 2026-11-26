@@ -18,7 +18,7 @@
 <td>Image</td>
 <td>Image-to-image background removal with 1 reference. Returns the cutout and the mask.</td>
 <td>4 GB</td>
-<td><a href="background-removal-upai.json">JSON</a><br><a href="background-removal-readme.md">Guide</a><br><a href="background-removal-skill.md">Skill</a></td>
+<td><a href="background-removal-upai.json">JSON</a><br><a href="background-removal-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"></td>
@@ -26,7 +26,7 @@
 <td>Image</td>
 <td>Image-to-image background blur with 1 reference. A depth mask keeps the subject sharp.</td>
 <td>4 GB</td>
-<td><a href="blur-background-upai.json">JSON</a><br><a href="blur-background-readme.md">Guide</a><br><a href="blur-background-skill.md">Skill</a></td>
+<td><a href="blur-background-upai.json">JSON</a><br><a href="blur-background-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"></td>
@@ -34,7 +34,7 @@
 <td>Image</td>
 <td>Object removal with 1 reference and 1 required mask. No prompt. Core chain, result at input size.</td>
 <td>8 GB</td>
-<td><a href="clean-up-core-inpaint-upai.json">JSON</a><br><a href="clean-up-core-inpaint-readme.md">Guide</a><br><a href="clean-up-core-inpaint-skill.md">Skill</a></td>
+<td><a href="clean-up-core-inpaint-upai.json">JSON</a><br><a href="clean-up-core-inpaint-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="flux-2-klein-readme.md"><img src="../docs/images/flux-2-klein.png" width="64" alt=""></a></td>
@@ -58,7 +58,7 @@
 <td>Image</td>
 <td>Image upscale with 1 reference and a 4x upscale model.</td>
 <td>4 GB</td>
-<td><a href="image-upscale-upai.json">JSON</a><br><a href="image-upscale-readme.md">Guide</a><br><a href="image-upscale-skill.md">Skill</a></td>
+<td><a href="image-upscale-upai.json">JSON</a><br><a href="image-upscale-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"></td>
@@ -66,7 +66,7 @@
 <td>Video</td>
 <td>Video-to-video frame interpolation with 1 video reference. Modes x2, x4 and slow. Silent.</td>
 <td>8 GB</td>
-<td><a href="interpolate-rife-upai.json">JSON</a><br><a href="interpolate-rife-readme.md">Guide</a><br><a href="interpolate-rife-skill.md">Skill</a></td>
+<td><a href="interpolate-rife-upai.json">JSON</a><br><a href="interpolate-rife-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="krea-2-readme.md"><img src="../docs/images/krea-2.png" width="64" alt=""></a></td>
@@ -86,11 +86,19 @@
 </tr>
 <tr>
 <td width="90" align="center"><a href="minimax-h3-readme.md"><img src="../docs/images/minimax-h3.png" width="64" alt=""></a></td>
-<td>MiniMax H3<br><small>MiniMax H3 Fast<br>MiniMax H3 Extend<br>MiniMax H3 Image<br>MiniMax H3 Image Fast</small></td>
-<td>Video, image</td>
-<td>Text-to-video / image-to-video with up to 9 image, 3 video and 3 audio references.<br>Fast text-to-video / image-to-video with up to 9 image, 3 video and 3 audio references.<br>Video-to-video extend by up to 15 seconds with 1 video reference. Audio continues.<br>Text-to-image / image-to-image with up to 16 references.<br>Fast 2-step text-to-image / image-to-image with up to 16 references.</td>
+<td>MiniMax H3<br><small>MiniMax H3 Fast<br>MiniMax H3 Extend</small></td>
+<td>Video</td>
+<td>Text-to-video / image-to-video with up to 9 image, 3 video and 3 audio references.<br>Fast text-to-video / image-to-video with up to 9 image, 3 video and 3 audio references.<br>Video-to-video extend by up to 15 seconds with 1 video reference. Audio continues.</td>
 <td>32 GB</td>
 <td><a href="minimax-h3-upai.json">JSON</a><br><a href="minimax-h3-readme.md">Guide</a><br><a href="minimax-h3-skill.md">Skill</a></td>
+</tr>
+<tr>
+<td width="90" align="center"><a href="minimax-h3-image-readme.md"><img src="../docs/images/minimax-h3.png" width="64" alt=""></a></td>
+<td>MiniMax H3 Image<br><small>MiniMax H3 Image Fast</small></td>
+<td>Image</td>
+<td>Text-to-image / image-to-image with up to 16 references.<br>Fast 2-step text-to-image / image-to-image with up to 16 references.</td>
+<td>32 GB</td>
+<td><a href="minimax-h3-image-upai.json">JSON</a><br><a href="minimax-h3-image-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="moss-image-readme.md"><img src="../docs/images/moss-image.png" width="64" alt=""></a></td>
@@ -110,27 +118,11 @@
 </tr>
 <tr>
 <td width="90" align="center"></td>
-<td>Qwen 2.1 Mask Areas</td>
-<td>Image</td>
-<td>Region edit on Qwen 2.1 with 1 reference, 1 to 8 painted areas and one prompt per area.</td>
-<td>12 GB</td>
-<td><a href="qwen-2-1-mask-areas-upai.json">JSON</a><br><a href="qwen-2-1-mask-areas-readme.md">Guide</a><br><a href="qwen-2-1-mask-areas-skill.md">Skill</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
-<td>Qwen 2.1 Mask Edit</td>
-<td>Image</td>
-<td>Masked image-to-image with 1 reference and 1 mask.</td>
-<td>12 GB</td>
-<td><a href="qwen-2-1-mask-edit-upai.json">JSON</a><br><a href="qwen-2-1-mask-edit-readme.md">Guide</a><br><a href="qwen-2-1-mask-edit-skill.md">Skill</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
 <td>Restore Faces</td>
 <td>Image</td>
 <td>Image-to-image face restore with 1 reference. GFPGAN v1.4.</td>
 <td>4 GB</td>
-<td><a href="restore-faces-upai.json">JSON</a><br><a href="restore-faces-readme.md">Guide</a><br><a href="restore-faces-skill.md">Skill</a></td>
+<td><a href="restore-faces-upai.json">JSON</a><br><a href="restore-faces-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"></td>
@@ -138,7 +130,7 @@
 <td>Image</td>
 <td>Masked image-to-image with 1 reference and 1 mask on an SD or SDXL checkpoint.</td>
 <td>8 GB</td>
-<td><a href="sd-inpaint-upai.json">JSON</a><br><a href="sd-inpaint-readme.md">Guide</a><br><a href="sd-inpaint-skill.md">Skill</a></td>
+<td><a href="sd-inpaint-upai.json">JSON</a><br><a href="sd-inpaint-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"></td>
@@ -146,7 +138,7 @@
 <td>Image</td>
 <td>Regional inpainting on SDXL with 1 reference, 1 to 8 painted areas and one global prompt.</td>
 <td>8 GB</td>
-<td><a href="sdxl-mask-areas-upai.json">JSON</a><br><a href="sdxl-mask-areas-readme.md">Guide</a><br><a href="sdxl-mask-areas-skill.md">Skill</a></td>
+<td><a href="sdxl-mask-areas-upai.json">JSON</a><br><a href="sdxl-mask-areas-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="wan-2-2-readme.md"><img src="../docs/images/wan-2-2.png" width="64" alt=""></a></td>

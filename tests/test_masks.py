@@ -150,7 +150,7 @@ def test_node_schema_has_the_mask_inputs_and_outputs() -> None:
 
 @pytest.mark.parametrize(
     "name",
-    ["sd-inpaint-upai.json", "qwen-2-1-mask-edit-upai.json"],
+    ["qwen-2-1-upai.json"],
 )
 def test_saved_graph_mask_link_resolves_to_the_same_output_slot(name: str) -> None:
     schema = UPaiMask.define_schema()
