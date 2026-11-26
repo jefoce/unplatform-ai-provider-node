@@ -34,12 +34,15 @@ No refs means text-to-image. One or more refs means an edit. Picture 1 is the ed
 | Sampler | `euler` |
 | Scheduler | `simple` |
 | Denoise | 1 |
+| LoRA | none for `minimax-h3-image`, `minimax_h3_pdmd_2nfe_comfyui.safetensors` at strength 1.0 for `minimax-h3-image-fast` |
 | Default size | 4MP at 1:1 |
 | Resolutions | 4MP, 8MP, 16MP |
 | Aspect ratios | 1:1, 4:3, 3:4, 3:2, 2:3, 16:9, 9:16, 21:9 |
 | Negative prompt | none |
 
 Raise the fast preset to 3 or 4 steps if quality drops. Both presets share the same prompt, references and sizes.
+
+These values were checked against the graph and already matched. The base preset matches the official MiniMax-H3-Image template: 6 steps, `euler`, `simple`, CFG 1. Source: https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_minimax_h3_image_t2i.json
 
 ## License
 

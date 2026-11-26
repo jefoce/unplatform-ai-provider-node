@@ -80,10 +80,20 @@ The audio ref is a text field. Put the audio file under `ComfyUI/input/` and typ
 
 ## Settings
 
-| Preset | Steps | Sampler | Scheduler | Turbo LoRA |
-|---|---|---|---|---|
-| `minimax-h3` | 20 | `res_multistep` | `simple` | no |
-| `minimax-h3-fast` | 8 | `euler` | `simple` | yes |
+| Control | Value |
+|---|---|
+| Sampler | `res_multistep` for `minimax-h3`, `euler` for `minimax-h3-fast` |
+| Scheduler | `simple` |
+| Steps | 20 for `minimax-h3`, 8 for `minimax-h3-fast` |
+| CFG | 1, set implicitly by `BasicGuider` |
+| Video shift | 12 |
+| Audio shift | 3 |
+| fps | 24 |
+| Frame grid | 17n+5 |
+| Base canvas | 1344x768 at 16:9 |
+| Turbo LoRA | `minimax_h3_turbo_v4_step600_ema_pruned_comfyui.safetensors`, fast preset only |
+
+These values were checked against the graph and already matched. Source: https://huggingface.co/MiniMaxAI/MiniMax-H3
 
 Frames follow 17k+5: 5, 22, 39, ..., 362. Duration runs 4 to 15 s. 5 s gives 124 frames, 10.125 s gives 243 and 15.08 s gives 362. fps is 24.
 
