@@ -98,6 +98,18 @@ def test_saved_merged_workflow_exports(name: str, model_ids: tuple[str, ...]) ->
     assert all(model.kind == "image" for model in build.export.models)
 
 
+def test_ltx_upscale_exports_with_refine_details_lora() -> None:
+    build = _derive("ltx-2-5-upai.json")
+
+    assert build.workflow_errors == ()
+    assert build.invalid_reasons == {}
+    assert "ltx-2-5-upscale" in {model.model_id for model in build.export.models}
+
+    text = (WORKFLOW_DIR / "ltx-2-5-upai.json").read_text(encoding="utf-8")
+    assert "ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors" in text
+    assert "ltx-2-19b-ic-lora-detailer" not in text
+
+
 @pytest.mark.parametrize(
     ("model_id", "role", "kind", "label"),
     [
