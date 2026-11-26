@@ -13,6 +13,14 @@
 </thead>
 <tbody>
 <tr>
+<td width="90" align="center"></td>
+<td>Core tools</td>
+<td>Image / Video</td>
+<td>SeedVR2 7B and 3B image upscale, SeedVR2 video upscale, SeedVR2 detail restore, BiRefNet HR background removal, GMFSS 2x frame interpolation.</td>
+<td>24 GB</td>
+<td><a href="core-tools-upai.json">JSON</a><br><a href="core-tools-readme.md">Guide</a></td>
+</tr>
+<tr>
 <td width="90" align="center"><a href="flux-2-klein-readme.md"><img src="../docs/images/flux-2-klein.png" width="64" alt=""></a></td>
 <td>FLUX.2 Klein</td>
 <td>Image</td>

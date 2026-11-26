@@ -99,6 +99,36 @@ def test_saved_merged_workflow_exports(name: str, model_ids: tuple[str, ...]) ->
 
 
 @pytest.mark.parametrize(
+    ("model_id", "role", "kind", "label"),
+    [
+        ("core-upscale-image-7b", "upscale", "image", None),
+        ("core-upscale-image-3b", "upscale", "image", None),
+        ("core-upscale-video", "upscale", "video", None),
+        ("core-restore", "restore", "image", "Detail restore (SeedVR2)"),
+        ("core-remove-background", "remove_background", "image", None),
+        ("core-interpolate", "interpolate", "video", None),
+    ],
+)
+def test_core_tools_exports(model_id: str, role: str, kind: str, label: str | None) -> None:
+    build = _derive("core-tools-upai.json")
+
+    assert build.workflow_errors == ()
+    assert build.invalid_reasons == {}
+    models = {model.model_id: model for model in build.export.models}
+    model = models[model_id]
+    assert model.role == role
+    assert model.kind == kind
+    restore = model.capabilities.restore
+    assert (restore.label if restore else None) == label
+    if model_id == "core-remove-background":
+        output = build.export.prompt[model.output_node]
+        assert isinstance(output, dict)
+        inputs = output.get("inputs")
+        assert isinstance(inputs, dict)
+        assert isinstance(inputs.get("mask"), list)
+
+
+@pytest.mark.parametrize(
     ("name", "areas"),
     [
         ("mask-single-export.json", False),
