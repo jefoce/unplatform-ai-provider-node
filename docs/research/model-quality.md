@@ -72,5 +72,6 @@ Graph settings checked against current model templates and community sources.
 | LTX 4K ladder | 101, 202, 303 | a slow aerial push over a snowy mountain ridge at sunrise | 3840x2176 against 3840x2160 estimate | 3 / 1 | frames at 3840x2160 against 3840x2176 |
 | MiniMax fast faces | 101, 202, 303 | a close-up of a person turning to the camera and smiling | 1344x768 | 8 / 1 against 20 / 1 | 6, fast against full |
 | MiniMax image fast steps | 101, 202, 303 | a studio portrait of a woman in a red coat | 1328x1328 estimate | 2 / 1 against 4 / 1 | 6 stills |
+| Qwen object remover and mover: filled box against 8 px outline | 101, 202, 303 | move the red car to the empty parking spot for the mover and remove the red car and rebuild the road behind it for the remover | 1328x1328 | 8 / 1 both variants | 3 per variant |
 
 Nothing here was measured on a GPU in this session.

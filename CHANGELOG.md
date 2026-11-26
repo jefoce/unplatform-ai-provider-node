@@ -45,6 +45,7 @@
 - An oversized mask returns `413` with `too_large`.
 - A mask that names an absent image reference returns `400` with `invalid_request`.
 - Growing and eroding a mask use a separable window, so large masks no longer stall.
+- The Qwen object models now send the boxed image to the text encoder and composite the result back inside the mask instead of erasing the box.
 
 ## 0.1.1 - 2026-11-11
 

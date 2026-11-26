@@ -198,6 +198,37 @@ def test_qwen_object_models_draw_boxes_from_masks() -> None:
         assert phrase not in readme
 
 
+def test_qwen_object_models_edit_the_boxed_image() -> None:
+    graph = json.loads((WORKFLOW_DIR / "qwen-2-1-upai.json").read_text(encoding="utf-8"))
+    nodes = {node["id"]: node for node in graph["nodes"]}
+    links = {link[0]: link for link in graph["links"]}
+
+    assert all(node["type"] != "VAEEncodeForInpaint" for node in graph["nodes"])
+
+    def origin(node_id: int, input_name: str) -> dict[str, Any]:
+        entry = next(item for item in nodes[node_id]["inputs"] if item["name"] == input_name)
+        return nodes[links[entry["link"]][1]]
+
+    # Encoders 117 and 131 feed the remover and the mover.
+    for encoder_id in (117, 131):
+        assert nodes[encoder_id]["type"] == "TextEncodeQwenImage21"
+        boxed = origin(encoder_id, "images.image_1")
+        assert boxed["type"] == "ImageCompositeMasked"
+        red = origin(boxed["id"], "source")
+        assert red["type"] == "EmptyImage"
+        assert red["widgets_values"][3] == 16711680
+
+    # Composites 152 and 155 blend the result back over the mask grown 16 then 4 px.
+    for composite_id in (152, 155):
+        assert nodes[composite_id]["type"] == "ImageCompositeMasked"
+        tight = origin(composite_id, "mask")
+        assert tight["type"] == "GrowMask"
+        assert tight["widgets_values"] == [4, True]
+        wide = origin(tight["id"], "mask")
+        assert wide["type"] == "GrowMask"
+        assert wide["widgets_values"] == [16, True]
+
+
 @pytest.mark.parametrize(
     ("model_id", "role", "kind", "label"),
     [

@@ -148,7 +148,8 @@ Removes one masked object. Role `clean_up`.
 
 - References: exactly 1, required.
 - Mask: UPAI Mask named `Object Mask`, `single` mode, required, bound to image 1, grow 0, blur 0.
-- Operation: paint the mask over the object. The pack draws a pure red `#FF0000` box around the mask, 8 px outline.
+- Operation: paint the mask over the object. The pack draws a pure red `#FF0000` box around the mask, 8 px outline, and the text encoder receives that boxed copy as its image 1.
+- Back-composite: the boxed copy runs through a plain VAE Encode with no latent mask. After decode the result is composited into the original image inside the mask grown 16 px, then 4 px more, both `Grow Mask` with tapered corners, so pixels outside the mask stay unchanged.
 - Prompt: none. The baked prompt removes the object and fills the area with the surrounding background.
 - Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
 - LoRA: `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
@@ -160,7 +161,8 @@ Moves one masked object to another place in the same image. Role `generate`.
 
 - References: exactly 1, required.
 - Mask: UPAI Mask named `Move Mask`, `areas` mode, required, two areas. Area 1 is the object to move, area 2 is the target location.
-- Operation: mark the object and the target with the two area masks. The pack draws a pure red `#FF0000` box around each area, 8 px outline.
+- Operation: mark the object and the target with the two area masks. The pack draws a pure red `#FF0000` box around each area, 8 px outline, and the text encoder receives that boxed copy as its image 1.
+- Back-composite: the boxed copy runs through a plain VAE Encode with no latent mask. After decode the result is composited into the original image inside the union of the two areas grown 16 px, then 4 px more, both `Grow Mask` with tapered corners, so pixels outside the areas stay unchanged.
 - Prompt: none. The baked prompt moves the object in the first red box to the second red box and keeps the rest of the image unchanged.
 - Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
 - LoRA: `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
