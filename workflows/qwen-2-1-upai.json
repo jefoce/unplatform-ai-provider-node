@@ -9073,8 +9073,8 @@
       "widgets_values": [
         0,
         "fixed",
-        20,
-        2.5,
+        25,
+        1,
         "euler",
         "simple",
         1.0
@@ -9934,7 +9934,7 @@
       "widgets_values": [
         0,
         "fixed",
-        25,
+        8,
         1,
         "euler",
         "simple",
@@ -11242,7 +11242,7 @@
       "widgets_values": [
         0,
         "fixed",
-        25,
+        8,
         1,
         "euler",
         "simple",

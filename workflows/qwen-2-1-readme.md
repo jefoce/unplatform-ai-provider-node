@@ -25,6 +25,20 @@ To turn a model off and skip its nodes, see [Turn models off](../docs/user/build
 
 No GGUF file is used. There is no fp8 or lite variant.
 
+**Settings.**
+
+All models decode through `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`. The sampler is `euler` and the scheduler is `simple` for every model.
+
+| Model id | Steps | CFG | Sampler | Scheduler | LoRA |
+|---|---:|---:|---|---|---|
+| `qwen-2-1` | 25 | 1 | `euler` | `simple` | `qwen-image-2.1-fix-1.0-comfy` with no refs, `lenovo_qwen21` with any ref |
+| `qwen-2-1-head-swap` | 25 | 1 | `euler` | `simple` | `bfs_head_v1.1_qwen_2.1` |
+| `qwen-2-1-body-swap` | 25 | 1 | `euler` | `simple` | `bfs_body_swap_v1.0_qwen_2.1` |
+| `qwen-2-1-outpaint` | 25 | 1 | `euler` | `simple` | `qwen-image-2.1-outpaint-v2` |
+| `qwen-2-1-mask-areas` | 25 | 1 | `euler` | `simple` | none |
+| `qwen-2-1-object-remover` | 8 | 1 | `euler` | `simple` | `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000` turbo LoRA |
+| `qwen-2-1-object-mover` | 8 | 1 | `euler` | `simple` | `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000` turbo LoRA |
+
 **Licenses.**
 
 - `qwen3vl_8b_int8_convrot.safetensors`: Apache-2.0. Source: https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct
@@ -123,7 +137,7 @@ Masked image edit with one mask per area. Role `generate`.
 - References: UPAI Image Ref 1 is required and supplies the picture.
 - Mask: UPAI Mask in `areas` mode, required, 1 to 8 areas, every mask bound to image 1. Area prompts are optional and add `Area k: <text>` after the global prompt through `StringConcatenate`.
 - Area refs: `area_refs` feeds the first three edit image slots. Areas past three still paint but supply no reference picture.
-- Settings: 20 steps, CFG 2.5, `euler`, `simple`, denoise 1, area strength 1.0, bounds `default`.
+- Settings: 25 steps, CFG 1, `euler`, `simple`, denoise 1, area strength 1.0, bounds `default`.
 - Mask feather: expand 0, blur radius 4.0, inpaint noise mask on. The decoded result is composited back so pixels outside the union stay untouched.
 - Packs: `ComfyUI-KJNodes` for `GrowMaskWithBlur`.
 - License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only.
@@ -136,8 +150,8 @@ Removes one masked object. Role `clean_up`.
 - Mask: UPAI Mask named `Object Mask`, `single` mode, required, bound to image 1, grow 0, blur 0.
 - Operation: paint the mask over the object and draw a pure red `#FF0000` box inside the mask. The box marks the object.
 - Prompt: none. The baked prompt removes the object and fills the area with the surrounding background.
-- Settings: 25 steps, CFG 1, `euler`, `simple`, denoise 1.
-- LoRA: `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip.
+- Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
+- LoRA: `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
 - License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only. The remover LoRA license is not stated in the source readme.
 
 ## qwen-2-1-object-mover
@@ -148,6 +162,6 @@ Moves one masked object to another place in the same image. Role `generate`.
 - Mask: UPAI Mask named `Move Mask`, `areas` mode, required, two areas. Area 1 is the object to move, area 2 is the target location. Each area prompt states the red-box rule.
 - Operation: draw two pure red `#FF0000` boxes, the source box inside area 1 and the destination box inside area 2.
 - Prompt: none. The baked prompt moves the object in the first red box to the second red box and keeps the rest of the image unchanged.
-- Settings: 25 steps, CFG 1, `euler`, `simple`, denoise 1.
-- LoRA: `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip.
+- Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
+- LoRA: `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
 - License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only. The mover LoRA license is not stated in the source readme.

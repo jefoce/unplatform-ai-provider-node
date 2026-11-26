@@ -110,6 +110,31 @@ def test_ltx_upscale_exports_with_refine_details_lora() -> None:
     assert "ltx-2-19b-ic-lora-detailer" not in text
 
 
+def test_qwen_mask_areas_steps_match_the_template() -> None:
+    build = _derive("qwen-2-1-upai.json")
+
+    assert build.workflow_errors == ()
+    assert build.invalid_reasons == {}
+    assert {model.model_id for model in build.export.models} == {
+        "qwen-2-1",
+        "qwen-2-1-object-remover",
+        "qwen-2-1-object-mover",
+        "qwen-2-1-head-swap",
+        "qwen-2-1-body-swap",
+        "qwen-2-1-outpaint",
+        "qwen-2-1-mask-areas",
+    }
+
+    graph = json.loads((WORKFLOW_DIR / "qwen-2-1-upai.json").read_text(encoding="utf-8"))
+    samplers = {
+        node["id"]: node["widgets_values"] for node in graph["nodes"] if node["type"] == "KSampler"
+    }
+    # Node 109 feeds qwen-2-1-mask-areas. Nodes 118 and 132 feed the two turbo models.
+    assert samplers[109][2:4] == [25, 1]
+    assert samplers[118][2] == 8
+    assert samplers[132][2] == 8
+
+
 @pytest.mark.parametrize(
     ("model_id", "role", "kind", "label"),
     [
