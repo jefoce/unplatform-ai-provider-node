@@ -48,7 +48,7 @@ All models decode through `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`.
 - `lenovo_qwen21.safetensors`: Apache-2.0. Source: https://huggingface.co/Danrisi/Lenovo_Qwen
 - `bfs_head_v1.1_qwen_2.1.safetensors` and `bfs_body_swap_v1.0_qwen_2.1.safetensors`: MIT. Source: https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap
 - `qwen-image-2.1-outpaint-v2.safetensors`: Author ausboss, Qwen Research License. Source: https://huggingface.co/ausboss/Qwen-Image-2.1-Outpaint-LoRA
-- `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` ([card](https://huggingface.co/prithivMLmods/Qwen-Image-2.1-Object-Remover-Bbox-turbo)) and `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` ([card](https://huggingface.co/prithivMLmods/Qwen-Image-2.1-Object-Mover-Bbox-turbo)): both defer to the Qwen-Image 2.1 license, qwen-research, non-commercial use only. Neither card states a fill or outline rule or a width, so the pack draws an 8 px outline in pure `#FF0000`.
+- `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` ([card](https://huggingface.co/prithivMLmods/Qwen-Image-2.1-Object-Remover-Bbox-turbo)) and `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` ([card](https://huggingface.co/prithivMLmods/Qwen-Image-2.1-Object-Mover-Bbox-turbo)): both defer to the Qwen-Image 2.1 license, qwen-research, non-commercial use only. Neither card states a fill or outline rule or a width, so the pack scales the source image to a 1 MP edit canvas and draws a 6 px outline in pure `#FF0000` there.
 - `rgthree-comfy` pack: MIT. Source: https://github.com/rgthree/rgthree-comfy/blob/main/LICENSE
 - `ComfyUI-KJNodes` pack: GPL-3.0. Source: https://github.com/kijai/ComfyUI-KJNodes/blob/main/LICENSE
 
@@ -148,8 +148,8 @@ Removes one masked object. Role `clean_up`.
 
 - References: exactly 1, required.
 - Mask: UPAI Mask named `Object Mask`, `single` mode, required, bound to image 1, grow 0, blur 0.
-- Operation: paint the mask over the object. The pack draws a pure red `#FF0000` box around the mask, 8 px outline, and the text encoder receives that boxed copy as its image 1.
-- Back-composite: the boxed copy runs through a plain VAE Encode with no latent mask. After decode the result is composited into the original image inside the mask grown 16 px, then 4 px more, both `Grow Mask` with tapered corners, so pixels outside the mask stay unchanged.
+- Operation: paint the mask over the object. The pack scales the source image to a 1 MP canvas with `lanczos`, scales the box mask to the same size, and draws a pure red `#FF0000` box around the mask with a 6 px outline there. The text encoder receives that boxed canvas as its image 1 and the plain VAE Encode receives it as its pixels.
+- Back-composite: the boxed canvas runs through a plain VAE Encode with no latent mask. After decode the result is scaled with `lanczos` back to the original size, then composited into the original image inside the mask grown 16 px, then 4 px more, both `Grow Mask` with tapered corners, so pixels outside the mask stay unchanged.
 - Prompt: none. The baked prompt removes the object and fills the area with the surrounding background.
 - Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
 - LoRA: `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
@@ -161,8 +161,8 @@ Moves one masked object to another place in the same image. Role `generate`.
 
 - References: exactly 1, required.
 - Mask: UPAI Mask named `Move Mask`, `areas` mode, required, two areas. Area 1 is the object to move, area 2 is the target location.
-- Operation: mark the object and the target with the two area masks. The pack draws a pure red `#FF0000` box around each area, 8 px outline, and the text encoder receives that boxed copy as its image 1.
-- Back-composite: the boxed copy runs through a plain VAE Encode with no latent mask. After decode the result is composited into the original image inside the union of the two areas grown 16 px, then 4 px more, both `Grow Mask` with tapered corners, so pixels outside the areas stay unchanged.
+- Operation: mark the object and the target with the two area masks. The pack scales the source image to a 1 MP canvas with `lanczos`, scales the box mask to the same size, and draws a pure red `#FF0000` box around each area with a 6 px outline there. The text encoder receives that boxed canvas as its image 1 and the plain VAE Encode receives it as its pixels.
+- Back-composite: the boxed canvas runs through a plain VAE Encode with no latent mask. After decode the result is scaled with `lanczos` back to the original size, then composited into the original image inside the union of the two areas grown 16 px, then 4 px more, both `Grow Mask` with tapered corners, so pixels outside the areas stay unchanged.
 - Prompt: none. The baked prompt moves the object in the first red box to the second red box and keeps the rest of the image unchanged.
 - Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
 - LoRA: `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.

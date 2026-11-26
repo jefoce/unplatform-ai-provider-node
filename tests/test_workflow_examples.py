@@ -167,8 +167,8 @@ def test_qwen_object_models_draw_boxes_from_masks() -> None:
     nodes = {node["id"]: node for node in graph["nodes"]}
     links = {link[0]: link for link in graph["links"]}
 
-    def grow_expands(mask_name: str) -> list[int]:
-        expands: list[int] = []
+    def output_targets(mask_name: str) -> list[dict[str, Any]]:
+        targets: list[dict[str, Any]] = []
         for node in graph["nodes"]:
             if node["type"] != "UPAIMask":
                 continue
@@ -176,13 +176,31 @@ def test_qwen_object_models_draw_boxes_from_masks() -> None:
                 if output.get("name") != mask_name:
                     continue
                 for link_id in output.get("links") or []:
-                    target = nodes[links[link_id][3]]
-                    if target["type"] == "GrowMask":
-                        expands.append(target["widgets_values"][0])
-        return expands
+                    targets.append(nodes[links[link_id][3]])
+        return targets
 
-    assert -8 in grow_expands("bbox_mask")
-    assert -8 in grow_expands("bbox_union")
+    # The box mask reaches the canvas as an image before the outline is drawn.
+    # The mover also keeps feeding its 16 px grow chain straight from bbox_union.
+    for mask_name in ("bbox_mask", "bbox_union"):
+        targets = output_targets(mask_name)
+        assert sum(target["type"] == "MaskToImage" for target in targets) == 1
+        assert all(
+            target["type"] == "MaskToImage"
+            or (target["type"] == "GrowMask" and target["widgets_values"][0] == 16)
+            for target in targets
+        )
+
+    canvases = [node for node in graph["nodes"] if node["type"] == "ImageScaleToTotalPixels"]
+    assert len(canvases) == 2
+    assert all(node["widgets_values"] == ["lanczos", 1.0, 1] for node in canvases)
+
+    # Both outlines erode 6 px on the 1 MP canvas.
+    erodes = [
+        node["widgets_values"][0]
+        for node in graph["nodes"]
+        if node["type"] == "GrowMask" and node["widgets_values"][0] < 0
+    ]
+    assert erodes == [-6, -6]
 
     red_boxes = [
         node
@@ -209,24 +227,68 @@ def test_qwen_object_models_edit_the_boxed_image() -> None:
         entry = next(item for item in nodes[node_id]["inputs"] if item["name"] == input_name)
         return nodes[links[entry["link"]][1]]
 
-    # Encoders 117 and 131 feed the remover and the mover.
-    for encoder_id in (117, 131):
+    # Encoder 117 feeds the remover (paste 152, output 126).
+    # Encoder 131 feeds the mover (paste 155, output 140).
+    for encoder_id, paste_id, output_id in ((117, 152, 126), (131, 155, 140)):
         assert nodes[encoder_id]["type"] == "TextEncodeQwenImage21"
+
+        # The encoder reads a red box painted on a 1 MP lanczos canvas.
         boxed = origin(encoder_id, "images.image_1")
         assert boxed["type"] == "ImageCompositeMasked"
         red = origin(boxed["id"], "source")
         assert red["type"] == "EmptyImage"
         assert red["widgets_values"][3] == 16711680
 
-    # Composites 152 and 155 blend the result back over the mask grown 16 then 4 px.
-    for composite_id in (152, 155):
-        assert nodes[composite_id]["type"] == "ImageCompositeMasked"
-        tight = origin(composite_id, "mask")
+        canvas = origin(boxed["id"], "destination")
+        assert canvas["type"] == "ImageScaleToTotalPixels"
+        assert canvas["widgets_values"][0] == "lanczos"
+        assert canvas["widgets_values"][1] == 1.0
+
+        # The box mask enters an ImageScale sized by a GetImageSize of the canvas.
+        joint = origin(boxed["id"], "mask")
+        assert joint["type"] == "MaskComposite"
+        outline = origin(joint["id"], "source")
+        assert outline["type"] == "GrowMask"
+        assert outline["widgets_values"][0] == -6
+
+        tinted = origin(joint["id"], "destination")
+        assert tinted["type"] == "ImageToMask"
+        scaled = origin(tinted["id"], "image")
+        assert scaled["type"] == "ImageScale"
+        mask_image = origin(scaled["id"], "image")
+        assert mask_image["type"] == "MaskToImage"
+        assert origin(mask_image["id"], "mask")["type"] == "UPAIMask"
+
+        size = origin(scaled["id"], "width")
+        assert size["type"] == "GetImageSize"
+        assert origin(size["id"], "image")["id"] == canvas["id"]
+        assert origin(scaled["id"], "height")["id"] == size["id"]
+
+        # The decoded result is scaled back to the original size before the paste.
+        original = origin(paste_id, "destination")
+        assert original["type"] == "UPAIImageRef"
+
+        restored = origin(paste_id, "source")
+        assert restored["type"] == "ImageScale"
+        assert origin(restored["id"], "image")["type"] == "VAEDecode"
+
+        restore_size = origin(restored["id"], "width")
+        assert restore_size["type"] == "GetImageSize"
+        assert origin(restore_size["id"], "image")["id"] == original["id"]
+        assert origin(restored["id"], "height")["id"] == restore_size["id"]
+
+        # The paste-back mask grows the original mask 16 then 4 px.
+        tight = origin(paste_id, "mask")
         assert tight["type"] == "GrowMask"
         assert tight["widgets_values"] == [4, True]
         wide = origin(tight["id"], "mask")
         assert wide["type"] == "GrowMask"
         assert wide["widgets_values"] == [16, True]
+
+        # The output reads the paste composite, not the scaled result.
+        output = origin(output_id, "images")
+        assert output["id"] == paste_id
+        assert output["type"] == "ImageCompositeMasked"
 
 
 @pytest.mark.parametrize(

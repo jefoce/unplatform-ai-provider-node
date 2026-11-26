@@ -1,8 +1,8 @@
 {
   "id": "4af784e5-b0ad-42a7-b822-3cb040188498",
   "revision": 1,
-  "last_node_id": 155,
-  "last_link_id": 291,
+  "last_node_id": 169,
+  "last_link_id": 321,
   "nodes": [
     {
       "id": 1,
@@ -95,15 +95,15 @@
       "id": 2,
       "type": "UPAIImageRef",
       "pos": [
-        64,
-        1728
+        504,
+        938
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 13,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -180,15 +180,15 @@
       "id": 3,
       "type": "UPAIImageRef",
       "pos": [
-        504,
-        278
+        64,
+        588
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 2,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -265,15 +265,15 @@
       "id": 4,
       "type": "UPAIImageRef",
       "pos": [
-        504,
-        898
+        64,
+        1828
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 8,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -351,14 +351,14 @@
       "type": "UPAIImageRef",
       "pos": [
         504,
-        1208
+        118
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 10,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {
@@ -436,14 +436,14 @@
       "type": "UPAIImageRef",
       "pos": [
         64,
-        428
+        898
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 4,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -521,14 +521,14 @@
       "type": "UPAIImageRef",
       "pos": [
         64,
-        738
+        1518
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 7,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -605,15 +605,15 @@
       "id": 8,
       "type": "UPAIImageRef",
       "pos": [
-        64,
-        1418
+        504,
+        628
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 12,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -690,15 +690,15 @@
       "id": 9,
       "type": "UPAIImageRef",
       "pos": [
-        64,
-        2038
+        504,
+        1248
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 15,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -775,15 +775,15 @@
       "id": 10,
       "type": "UPAIImageRef",
       "pos": [
-        504,
-        588
+        64,
+        1208
       ],
       "size": [
         260.0,
         240.0
       ],
       "flags": {},
-      "order": 5,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -868,7 +868,7 @@
         160.0
       ],
       "flags": {},
-      "order": 32,
+      "order": 34,
       "mode": 0,
       "inputs": [
         {
@@ -927,15 +927,15 @@
       "id": 12,
       "type": "ComfySwitchNode",
       "pos": [
-        1404,
-        118
+        944,
+        1268
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 33,
+      "order": 46,
       "mode": 0,
       "inputs": [
         {
@@ -995,14 +995,14 @@
       "type": "ComfySwitchNode",
       "pos": [
         944,
-        348
+        578
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 36,
+      "order": 42,
       "mode": 0,
       "inputs": [
         {
@@ -1061,15 +1061,15 @@
       "id": 14,
       "type": "ComfySwitchNode",
       "pos": [
-        944,
-        1268
+        1404,
+        348
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 44,
+      "order": 37,
       "mode": 0,
       "inputs": [
         {
@@ -1129,14 +1129,14 @@
       "type": "ComfySwitchNode",
       "pos": [
         944,
-        1748
+        348
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 48,
+      "order": 38,
       "mode": 0,
       "inputs": [
         {
@@ -1196,14 +1196,14 @@
       "type": "ComfySwitchNode",
       "pos": [
         944,
-        578
+        1038
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 40,
+      "order": 45,
       "mode": 0,
       "inputs": [
         {
@@ -1262,15 +1262,15 @@
       "id": 17,
       "type": "ComfySwitchNode",
       "pos": [
-        944,
-        1038
+        1404,
+        118
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 43,
+      "order": 35,
       "mode": 0,
       "inputs": [
         {
@@ -1330,14 +1330,14 @@
       "type": "ComfySwitchNode",
       "pos": [
         944,
-        1978
+        808
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 49,
+      "order": 44,
       "mode": 0,
       "inputs": [
         {
@@ -1396,15 +1396,15 @@
       "id": 19,
       "type": "ComfySwitchNode",
       "pos": [
-        1404,
-        348
+        944,
+        1978
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 37,
+      "order": 51,
       "mode": 0,
       "inputs": [
         {
@@ -1464,14 +1464,14 @@
       "type": "ComfySwitchNode",
       "pos": [
         944,
-        808
+        1498
       ],
       "size": [
         380.0,
         160.0
       ],
       "flags": {},
-      "order": 42,
+      "order": 47,
       "mode": 0,
       "inputs": [
         {
@@ -1530,7 +1530,7 @@
       "id": 21,
       "type": "UPAISettings",
       "pos": [
-        3972,
+        5972,
         672
       ],
       "size": [
@@ -1538,7 +1538,7 @@
         780.0
       ],
       "flags": {},
-      "order": 6,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -1781,14 +1781,14 @@
       "type": "UNETLoader",
       "pos": [
         64,
-        1048
+        2138
       ],
       "size": [
         360.0,
         100.0
       ],
       "flags": {},
-      "order": 9,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
@@ -1844,15 +1844,15 @@
       "id": 23,
       "type": "CLIPLoader",
       "pos": [
-        64,
-        1218
+        504,
+        428
       ],
       "size": [
         360.0,
         130.0
       ],
       "flags": {},
-      "order": 11,
+      "order": 4,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1901,15 +1901,15 @@
       "id": 24,
       "type": "VAELoader",
       "pos": [
-        504,
-        118
+        64,
+        428
       ],
       "size": [
         360.0,
         90.0
       ],
       "flags": {},
-      "order": 34,
+      "order": 41,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1956,7 +1956,7 @@
       "id": 25,
       "type": "EmptyLatentImage",
       "pos": [
-        4312,
+        6312,
         706
       ],
       "size": [
@@ -1964,7 +1964,7 @@
         160.0
       ],
       "flags": {},
-      "order": 41,
+      "order": 43,
       "mode": 0,
       "inputs": [
         {
@@ -2026,7 +2026,7 @@
       "id": 26,
       "type": "PrimitiveBoolean",
       "pos": [
-        3972,
+        5972,
         118
       ],
       "size": [
@@ -2034,7 +2034,7 @@
         100.0
       ],
       "flags": {},
-      "order": 1,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -2085,7 +2085,7 @@
       "id": 27,
       "type": "ComfySwitchNode",
       "pos": [
-        4312,
+        6312,
         118
       ],
       "size": [
@@ -2093,7 +2093,7 @@
         160.0
       ],
       "flags": {},
-      "order": 35,
+      "order": 36,
       "mode": 0,
       "inputs": [
         {
@@ -2150,7 +2150,7 @@
       "id": 28,
       "type": "ComfySwitchNode",
       "pos": [
-        4772,
+        6772,
         118
       ],
       "size": [
@@ -2158,7 +2158,7 @@
         160.0
       ],
       "flags": {},
-      "order": 72,
+      "order": 78,
       "mode": 0,
       "inputs": [
         {
@@ -2215,7 +2215,7 @@
       "id": 29,
       "type": "ComfySwitchNode",
       "pos": [
-        5232,
+        7232,
         118
       ],
       "size": [
@@ -2223,7 +2223,7 @@
         160.0
       ],
       "flags": {},
-      "order": 91,
+      "order": 93,
       "mode": 0,
       "inputs": [
         {
@@ -2280,7 +2280,7 @@
       "id": 30,
       "type": "ComfySwitchNode",
       "pos": [
-        5692,
+        7692,
         118
       ],
       "size": [
@@ -2288,7 +2288,7 @@
         160.0
       ],
       "flags": {},
-      "order": 106,
+      "order": 104,
       "mode": 0,
       "inputs": [
         {
@@ -2345,7 +2345,7 @@
       "id": 31,
       "type": "ComfySwitchNode",
       "pos": [
-        6152,
+        8152,
         118
       ],
       "size": [
@@ -2353,7 +2353,7 @@
         160.0
       ],
       "flags": {},
-      "order": 118,
+      "order": 112,
       "mode": 0,
       "inputs": [
         {
@@ -2410,7 +2410,7 @@
       "id": 32,
       "type": "ComfySwitchNode",
       "pos": [
-        6612,
+        8612,
         118
       ],
       "size": [
@@ -2418,7 +2418,7 @@
         160.0
       ],
       "flags": {},
-      "order": 125,
+      "order": 119,
       "mode": 0,
       "inputs": [
         {
@@ -2475,7 +2475,7 @@
       "id": 33,
       "type": "ComfySwitchNode",
       "pos": [
-        7072,
+        9072,
         118
       ],
       "size": [
@@ -2483,7 +2483,7 @@
         160.0
       ],
       "flags": {},
-      "order": 133,
+      "order": 129,
       "mode": 0,
       "inputs": [
         {
@@ -2540,7 +2540,7 @@
       "id": 34,
       "type": "ComfySwitchNode",
       "pos": [
-        7532,
+        9532,
         118
       ],
       "size": [
@@ -2548,7 +2548,7 @@
         160.0
       ],
       "flags": {},
-      "order": 140,
+      "order": 138,
       "mode": 0,
       "inputs": [
         {
@@ -2605,7 +2605,7 @@
       "id": 35,
       "type": "ComfySwitchNode",
       "pos": [
-        7992,
+        9992,
         118
       ],
       "size": [
@@ -2613,7 +2613,7 @@
         160.0
       ],
       "flags": {},
-      "order": 144,
+      "order": 146,
       "mode": 0,
       "inputs": [
         {
@@ -2671,7 +2671,7 @@
       "id": 36,
       "type": "UPAIModel",
       "pos": [
-        4312,
+        6312,
         348
       ],
       "size": [
@@ -2679,7 +2679,7 @@
         288.0
       ],
       "flags": {},
-      "order": 38,
+      "order": 39,
       "mode": 0,
       "inputs": [
         {
@@ -2800,7 +2800,7 @@
       "id": 37,
       "type": "UPAILimits",
       "pos": [
-        3972,
+        5972,
         288
       ],
       "size": [
@@ -2934,14 +2934,14 @@
       "type": "LoraLoader",
       "pos": [
         944,
-        1498
+        1728
       ],
       "size": [
         360.0,
         180.0
       ],
       "flags": {},
-      "order": 45,
+      "order": 50,
       "mode": 0,
       "inputs": [
         {
@@ -3032,7 +3032,7 @@
       "id": 44,
       "type": "Power Lora Loader (rgthree)",
       "pos": [
-        7992,
+        9992,
         348
       ],
       "size": [
@@ -3040,7 +3040,7 @@
         340.0
       ],
       "flags": {},
-      "order": 39,
+      "order": 40,
       "mode": 0,
       "inputs": [
         {
@@ -3128,7 +3128,7 @@
       "id": 45,
       "type": "ComfySwitchNode",
       "pos": [
-        8452,
+        10452,
         118
       ],
       "size": [
@@ -3136,7 +3136,7 @@
         160.0
       ],
       "flags": {},
-      "order": 145,
+      "order": 149,
       "mode": 0,
       "inputs": [
         {
@@ -3193,7 +3193,7 @@
       "id": 46,
       "type": "ComfySwitchNode",
       "pos": [
-        8452,
+        10452,
         348
       ],
       "size": [
@@ -3201,7 +3201,7 @@
         160.0
       ],
       "flags": {},
-      "order": 146,
+      "order": 150,
       "mode": 0,
       "inputs": [
         {
@@ -3258,7 +3258,7 @@
       "id": 38,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        8912,
+        10912,
         118
       ],
       "size": [
@@ -3266,7 +3266,7 @@
         560.0
       ],
       "flags": {},
-      "order": 148,
+      "order": 154,
       "mode": 0,
       "inputs": [
         {
@@ -3413,7 +3413,7 @@
       "id": 39,
       "type": "KSampler",
       "pos": [
-        9392,
+        11392,
         118
       ],
       "size": [
@@ -3421,7 +3421,7 @@
         340.0
       ],
       "flags": {},
-      "order": 149,
+      "order": 157,
       "mode": 0,
       "inputs": [
         {
@@ -3495,7 +3495,7 @@
       "id": 40,
       "type": "VAEDecode",
       "pos": [
-        9852,
+        11852,
         118
       ],
       "size": [
@@ -3503,7 +3503,7 @@
         120.0
       ],
       "flags": {},
-      "order": 150,
+      "order": 162,
       "mode": 0,
       "inputs": [
         {
@@ -3542,7 +3542,7 @@
       "id": 41,
       "type": "UPAIOutput",
       "pos": [
-        10212,
+        12212,
         118
       ],
       "size": [
@@ -3550,7 +3550,7 @@
         260.0
       ],
       "flags": {},
-      "order": 151,
+      "order": 165,
       "mode": 0,
       "inputs": [
         {
@@ -3629,7 +3629,7 @@
       "id": 42,
       "type": "UPAIPrompt",
       "pos": [
-        8452,
+        10452,
         578
       ],
       "size": [
@@ -3637,7 +3637,7 @@
         240.0
       ],
       "flags": {},
-      "order": 147,
+      "order": 151,
       "mode": 0,
       "inputs": [
         {
@@ -3704,7 +3704,7 @@
       "id": 47,
       "type": "UPAIModel",
       "pos": [
-        4412,
+        6412,
         2422
       ],
       "size": [
@@ -3712,7 +3712,7 @@
         288.0
       ],
       "flags": {},
-      "order": 50,
+      "order": 53,
       "mode": 0,
       "inputs": [
         {
@@ -3833,7 +3833,7 @@
       "id": 48,
       "type": "UPAILimits",
       "pos": [
-        3972,
+        5972,
         2702
       ],
       "size": [
@@ -3966,7 +3966,7 @@
       "id": 54,
       "type": "LoraLoader",
       "pos": [
-        3972,
+        5972,
         1602
       ],
       "size": [
@@ -3974,7 +3974,7 @@
         180.0
       ],
       "flags": {},
-      "order": 46,
+      "order": 48,
       "mode": 0,
       "inputs": [
         {
@@ -4062,7 +4062,7 @@
       "id": 49,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        4412,
+        6412,
         1792
       ],
       "size": [
@@ -4070,7 +4070,7 @@
         560.0
       ],
       "flags": {},
-      "order": 74,
+      "order": 80,
       "mode": 0,
       "inputs": [
         {
@@ -4217,7 +4217,7 @@
       "id": 50,
       "type": "KSampler",
       "pos": [
-        5692,
+        7692,
         1602
       ],
       "size": [
@@ -4225,7 +4225,7 @@
         340.0
       ],
       "flags": {},
-      "order": 107,
+      "order": 105,
       "mode": 0,
       "inputs": [
         {
@@ -4299,7 +4299,7 @@
       "id": 51,
       "type": "VAEDecode",
       "pos": [
-        6152,
+        8152,
         1602
       ],
       "size": [
@@ -4307,7 +4307,7 @@
         120.0
       ],
       "flags": {},
-      "order": 119,
+      "order": 113,
       "mode": 0,
       "inputs": [
         {
@@ -4346,7 +4346,7 @@
       "id": 52,
       "type": "UPAIOutput",
       "pos": [
-        6512,
+        8512,
         1602
       ],
       "size": [
@@ -4354,7 +4354,7 @@
         260.0
       ],
       "flags": {},
-      "order": 126,
+      "order": 120,
       "mode": 0,
       "inputs": [
         {
@@ -4433,7 +4433,7 @@
       "id": 53,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        3972,
+        5972,
         3086
       ],
       "size": [
@@ -4441,7 +4441,7 @@
         220.0
       ],
       "flags": {},
-      "order": 55,
+      "order": 57,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -4475,7 +4475,7 @@
       "id": 55,
       "type": "UPAIModel",
       "pos": [
-        4412,
+        6412,
         4276
       ],
       "size": [
@@ -4483,7 +4483,7 @@
         288.0
       ],
       "flags": {},
-      "order": 62,
+      "order": 65,
       "mode": 0,
       "inputs": [
         {
@@ -4604,7 +4604,7 @@
       "id": 56,
       "type": "UPAILimits",
       "pos": [
-        3972,
+        5972,
         4556
       ],
       "size": [
@@ -4737,7 +4737,7 @@
       "id": 62,
       "type": "LoraLoader",
       "pos": [
-        3972,
+        5972,
         3456
       ],
       "size": [
@@ -4745,7 +4745,7 @@
         180.0
       ],
       "flags": {},
-      "order": 57,
+      "order": 59,
       "mode": 0,
       "inputs": [
         {
@@ -4833,7 +4833,7 @@
       "id": 57,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        4412,
+        6412,
         3646
       ],
       "size": [
@@ -4841,7 +4841,7 @@
         560.0
       ],
       "flags": {},
-      "order": 78,
+      "order": 84,
       "mode": 0,
       "inputs": [
         {
@@ -4988,7 +4988,7 @@
       "id": 58,
       "type": "KSampler",
       "pos": [
-        5692,
+        7692,
         3456
       ],
       "size": [
@@ -4996,7 +4996,7 @@
         340.0
       ],
       "flags": {},
-      "order": 109,
+      "order": 107,
       "mode": 0,
       "inputs": [
         {
@@ -5070,7 +5070,7 @@
       "id": 59,
       "type": "VAEDecode",
       "pos": [
-        6152,
+        8152,
         3456
       ],
       "size": [
@@ -5078,7 +5078,7 @@
         120.0
       ],
       "flags": {},
-      "order": 121,
+      "order": 115,
       "mode": 0,
       "inputs": [
         {
@@ -5117,7 +5117,7 @@
       "id": 60,
       "type": "UPAIOutput",
       "pos": [
-        6512,
+        8512,
         3456
       ],
       "size": [
@@ -5125,7 +5125,7 @@
         260.0
       ],
       "flags": {},
-      "order": 129,
+      "order": 123,
       "mode": 0,
       "inputs": [
         {
@@ -5204,7 +5204,7 @@
       "id": 61,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        3972,
+        5972,
         4940
       ],
       "size": [
@@ -5212,7 +5212,7 @@
         220.0
       ],
       "flags": {},
-      "order": 64,
+      "order": 68,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -5246,7 +5246,7 @@
       "id": 63,
       "type": "UPAISettings",
       "pos": [
-        3972,
+        5972,
         1852
       ],
       "size": [
@@ -5495,7 +5495,7 @@
       "id": 64,
       "type": "ResizeImagesByShorterEdge",
       "pos": [
-        4412,
+        6412,
         1602
       ],
       "size": [
@@ -5503,7 +5503,7 @@
         120.0
       ],
       "flags": {},
-      "order": 47,
+      "order": 49,
       "mode": 0,
       "inputs": [
         {
@@ -5551,7 +5551,7 @@
       "id": 65,
       "type": "GetImageSize",
       "pos": [
-        4892,
+        6892,
         1602
       ],
       "size": [
@@ -5559,7 +5559,7 @@
         100.0
       ],
       "flags": {},
-      "order": 73,
+      "order": 79,
       "mode": 0,
       "inputs": [
         {
@@ -5605,7 +5605,7 @@
       "id": 66,
       "type": "EmptyLatentImage",
       "pos": [
-        5272,
+        7272,
         1602
       ],
       "size": [
@@ -5613,7 +5613,7 @@
         160.0
       ],
       "flags": {},
-      "order": 92,
+      "order": 94,
       "mode": 0,
       "inputs": [
         {
@@ -5676,7 +5676,7 @@
       "id": 67,
       "type": "UPAISettings",
       "pos": [
-        3972,
+        5972,
         3706
       ],
       "size": [
@@ -5925,7 +5925,7 @@
       "id": 68,
       "type": "ResizeImagesByShorterEdge",
       "pos": [
-        4412,
+        6412,
         3456
       ],
       "size": [
@@ -5933,7 +5933,7 @@
         120.0
       ],
       "flags": {},
-      "order": 58,
+      "order": 60,
       "mode": 0,
       "inputs": [
         {
@@ -5981,7 +5981,7 @@
       "id": 69,
       "type": "GetImageSize",
       "pos": [
-        4892,
+        6892,
         3456
       ],
       "size": [
@@ -5989,7 +5989,7 @@
         100.0
       ],
       "flags": {},
-      "order": 77,
+      "order": 83,
       "mode": 0,
       "inputs": [
         {
@@ -6035,7 +6035,7 @@
       "id": 70,
       "type": "EmptyLatentImage",
       "pos": [
-        5272,
+        7272,
         3456
       ],
       "size": [
@@ -6043,7 +6043,7 @@
         160.0
       ],
       "flags": {},
-      "order": 96,
+      "order": 98,
       "mode": 0,
       "inputs": [
         {
@@ -6106,7 +6106,7 @@
       "id": 71,
       "type": "UPAIModel",
       "pos": [
-        4312,
+        6312,
         5310
       ],
       "size": [
@@ -6114,7 +6114,7 @@
         288.0
       ],
       "flags": {},
-      "order": 65,
+      "order": 69,
       "mode": 0,
       "inputs": [
         {
@@ -6236,7 +6236,7 @@
       "id": 72,
       "type": "UPAILimits",
       "pos": [
-        3972,
+        5972,
         5310
       ],
       "size": [
@@ -6244,7 +6244,7 @@
         314.0
       ],
       "flags": {},
-      "order": 26,
+      "order": 27,
       "mode": 0,
       "inputs": [
         {
@@ -6370,7 +6370,7 @@
       "id": 73,
       "type": "UPAISettings",
       "pos": [
-        3972,
+        5972,
         5694
       ],
       "size": [
@@ -6378,7 +6378,7 @@
         780.0
       ],
       "flags": {},
-      "order": 28,
+      "order": 30,
       "mode": 0,
       "inputs": [
         {
@@ -6623,7 +6623,7 @@
       "id": 74,
       "type": "UPAIImageRef",
       "pos": [
-        3972,
+        5972,
         6544
       ],
       "size": [
@@ -6631,7 +6631,7 @@
         240.0
       ],
       "flags": {},
-      "order": 31,
+      "order": 32,
       "mode": 0,
       "inputs": [
         {
@@ -6707,7 +6707,7 @@
       "id": 75,
       "type": "UPAIOutput",
       "pos": [
-        7272,
+        9272,
         5310
       ],
       "size": [
@@ -6795,7 +6795,7 @@
       "id": 76,
       "type": "LoraLoader",
       "pos": [
-        5072,
+        7072,
         5770
       ],
       "size": [
@@ -6803,7 +6803,7 @@
         180.0
       ],
       "flags": {},
-      "order": 88,
+      "order": 92,
       "mode": 0,
       "inputs": [
         {
@@ -6887,7 +6887,7 @@
       "id": 77,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        5072,
+        7072,
         6020
       ],
       "size": [
@@ -6895,7 +6895,7 @@
         180.0
       ],
       "flags": {},
-      "order": 104,
+      "order": 103,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -6926,7 +6926,7 @@
       "id": 78,
       "type": "GetImageSize",
       "pos": [
-        4312,
+        6312,
         6108
       ],
       "size": [
@@ -6934,7 +6934,7 @@
         100.0
       ],
       "flags": {},
-      "order": 71,
+      "order": 75,
       "mode": 0,
       "inputs": [
         {
@@ -6983,7 +6983,7 @@
       "id": 80,
       "type": "EmptyImage",
       "pos": [
-        4312,
+        6312,
         5878
       ],
       "size": [
@@ -6991,7 +6991,7 @@
         160.0
       ],
       "flags": {},
-      "order": 69,
+      "order": 73,
       "mode": 0,
       "inputs": [
         {
@@ -7058,7 +7058,7 @@
       "id": 83,
       "type": "ComfyMathExpression",
       "pos": [
-        4692,
+        6692,
         5310
       ],
       "size": [
@@ -7066,7 +7066,7 @@
         120.0
       ],
       "flags": {},
-      "order": 83,
+      "order": 87,
       "mode": 0,
       "inputs": [
         {
@@ -7120,7 +7120,7 @@
       "id": 84,
       "type": "ComfyMathExpression",
       "pos": [
-        4692,
+        6692,
         5500
       ],
       "size": [
@@ -7128,7 +7128,7 @@
         120.0
       ],
       "flags": {},
-      "order": 84,
+      "order": 88,
       "mode": 0,
       "inputs": [
         {
@@ -7182,7 +7182,7 @@
       "id": 85,
       "type": "ImageCompositeMasked",
       "pos": [
-        5072,
+        7072,
         5540
       ],
       "size": [
@@ -7190,7 +7190,7 @@
         160.0
       ],
       "flags": {},
-      "order": 101,
+      "order": 102,
       "mode": 0,
       "inputs": [
         {
@@ -7264,7 +7264,7 @@
       "id": 86,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        5572,
+        7572,
         5590
       ],
       "size": [
@@ -7272,7 +7272,7 @@
         560.0
       ],
       "flags": {},
-      "order": 115,
+      "order": 111,
       "mode": 0,
       "inputs": [
         {
@@ -7415,7 +7415,7 @@
       "id": 87,
       "type": "KSampler",
       "pos": [
-        6052,
+        8052,
         5310
       ],
       "size": [
@@ -7423,7 +7423,7 @@
         340.0
       ],
       "flags": {},
-      "order": 123,
+      "order": 117,
       "mode": 0,
       "inputs": [
         {
@@ -7489,7 +7489,7 @@
       "id": 88,
       "type": "VAEDecode",
       "pos": [
-        6512,
+        8512,
         5310
       ],
       "size": [
@@ -7497,7 +7497,7 @@
         120.0
       ],
       "flags": {},
-      "order": 131,
+      "order": 126,
       "mode": 0,
       "inputs": [
         {
@@ -7537,7 +7537,7 @@
       "id": 89,
       "type": "SolidMask",
       "pos": [
-        4692,
+        6692,
         5690
       ],
       "size": [
@@ -7545,7 +7545,7 @@
         140.0
       ],
       "flags": {},
-      "order": 86,
+      "order": 90,
       "mode": 0,
       "inputs": [
         {
@@ -7603,7 +7603,7 @@
       "id": 90,
       "type": "SolidMask",
       "pos": [
-        4312,
+        6312,
         5668
       ],
       "size": [
@@ -7611,7 +7611,7 @@
         140.0
       ],
       "flags": {},
-      "order": 67,
+      "order": 71,
       "mode": 0,
       "inputs": [
         {
@@ -7669,7 +7669,7 @@
       "id": 91,
       "type": "MaskComposite",
       "pos": [
-        5072,
+        7072,
         5310
       ],
       "size": [
@@ -7743,7 +7743,7 @@
       "id": 92,
       "type": "GrowMaskWithBlur",
       "pos": [
-        5572,
+        7572,
         5310
       ],
       "size": [
@@ -7751,7 +7751,7 @@
         210.0
       ],
       "flags": {},
-      "order": 113,
+      "order": 109,
       "mode": 0,
       "inputs": [
         {
@@ -7789,7 +7789,7 @@
       "id": 93,
       "type": "ImageCompositeMasked",
       "pos": [
-        6872,
+        8872,
         5310
       ],
       "size": [
@@ -7797,7 +7797,7 @@
         160.0
       ],
       "flags": {},
-      "order": 137,
+      "order": 134,
       "mode": 0,
       "inputs": [
         {
@@ -7872,14 +7872,14 @@
       "type": "UPAIModel",
       "pos": [
         2464,
-        2644
+        2604
       ],
       "size": [
         320.0,
         388.0
       ],
       "flags": {},
-      "order": 128,
+      "order": 122,
       "mode": 0,
       "inputs": [
         {
@@ -8008,14 +8008,14 @@
       "type": "UPAIImageRef",
       "pos": [
         864,
-        2638
+        2598
       ],
       "size": [
         320.0,
         212.0
       ],
       "flags": {},
-      "order": 76,
+      "order": 82,
       "mode": 0,
       "inputs": [
         {
@@ -8088,7 +8088,7 @@
       "type": "UPAIPrompt",
       "pos": [
         64,
-        2428
+        2388
       ],
       "size": [
         320.0,
@@ -8162,7 +8162,7 @@
       "type": "UPAIMask",
       "pos": [
         64,
-        2650
+        2610
       ],
       "size": [
         320.0,
@@ -8266,14 +8266,14 @@
       "type": "StringConcatenate",
       "pos": [
         464,
-        2428
+        2388
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 51,
+      "order": 52,
       "mode": 0,
       "inputs": [
         {
@@ -8325,14 +8325,14 @@
       "type": "ImageFromBatch",
       "pos": [
         464,
-        2638
+        2598
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 52,
+      "order": 54,
       "mode": 0,
       "inputs": [
         {
@@ -8380,14 +8380,14 @@
       "type": "ImageFromBatch",
       "pos": [
         464,
-        2848
+        2808
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 53,
+      "order": 55,
       "mode": 0,
       "inputs": [
         {
@@ -8435,14 +8435,14 @@
       "type": "ImageFromBatch",
       "pos": [
         464,
-        3058
+        3018
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 54,
+      "order": 56,
       "mode": 0,
       "inputs": [
         {
@@ -8490,14 +8490,14 @@
       "type": "UNETLoader",
       "pos": [
         1264,
-        2638
+        2598
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 94,
+      "order": 96,
       "mode": 0,
       "inputs": [
         {
@@ -8540,7 +8540,7 @@
       "type": "CLIPLoader",
       "pos": [
         64,
-        3240
+        3200
       ],
       "size": [
         320.0,
@@ -8600,7 +8600,7 @@
       "type": "VAELoader",
       "pos": [
         64,
-        3450
+        3410
       ],
       "size": [
         320.0,
@@ -8644,14 +8644,14 @@
       "type": "TextEncodeQwenImageEditPlus",
       "pos": [
         864,
-        2428
+        2388
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 75,
+      "order": 81,
       "mode": 0,
       "inputs": [
         {
@@ -8714,14 +8714,14 @@
       "type": "TextEncodeQwenImageEditPlus",
       "pos": [
         464,
-        3594
+        3554
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 59,
+      "order": 61,
       "mode": 0,
       "inputs": [
         {
@@ -8784,14 +8784,14 @@
       "type": "GrowMaskWithBlur",
       "pos": [
         464,
-        3268
+        3228
       ],
       "size": [
         320.0,
         256.0
       ],
       "flags": {},
-      "order": 56,
+      "order": 58,
       "mode": 0,
       "inputs": [
         {
@@ -8899,14 +8899,14 @@
       "type": "InpaintModelConditioning",
       "pos": [
         1264,
-        2428
+        2388
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 93,
+      "order": 95,
       "mode": 0,
       "inputs": [
         {
@@ -8979,14 +8979,14 @@
       "type": "KSampler",
       "pos": [
         1664,
-        2428
+        2388
       ],
       "size": [
         320.0,
         270.0
       ],
       "flags": {},
-      "order": 108,
+      "order": 106,
       "mode": 0,
       "inputs": [
         {
@@ -9086,14 +9086,14 @@
       "type": "VAEDecode",
       "pos": [
         2064,
-        2428
+        2388
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 120,
+      "order": 114,
       "mode": 0,
       "inputs": [
         {
@@ -9127,14 +9127,14 @@
       "type": "ImageCompositeMasked",
       "pos": [
         2464,
-        2428
+        2388
       ],
       "size": [
         320.0,
         146.0
       ],
       "flags": {},
-      "order": 127,
+      "order": 121,
       "mode": 0,
       "inputs": [
         {
@@ -9202,14 +9202,14 @@
       "type": "UPAIOutput",
       "pos": [
         2864,
-        2428
+        2388
       ],
       "size": [
         320.0,
         264.0
       ],
       "flags": {},
-      "order": 134,
+      "order": 130,
       "mode": 0,
       "inputs": [
         {
@@ -9308,14 +9308,14 @@
       "type": "UPAISettings",
       "pos": [
         1264,
-        2848
+        2808
       ],
       "size": [
         320.0,
         668.0
       ],
       "flags": {},
-      "order": 95,
+      "order": 97,
       "mode": 0,
       "inputs": [
         {
@@ -9549,7 +9549,7 @@
       "type": "UNETLoader",
       "pos": [
         64,
-        3884
+        3844
       ],
       "size": [
         360.0,
@@ -9611,14 +9611,14 @@
       "type": "CLIPLoader",
       "pos": [
         64,
-        4684
+        4926
       ],
       "size": [
         360.0,
         130.0
       ],
       "flags": {},
-      "order": 25,
+      "order": 26,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -9665,15 +9665,15 @@
       "id": 116,
       "type": "VAELoader",
       "pos": [
-        1344,
-        4390
+        2944,
+        4350
       ],
       "size": [
         360.0,
         90.0
       ],
       "flags": {},
-      "order": 99,
+      "order": 133,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -9716,15 +9716,15 @@
       "id": 117,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        1784,
-        4094
+        3384,
+        4054
       ],
       "size": [
         400.0,
         560.0
       ],
       "flags": {},
-      "order": 111,
+      "order": 140,
       "mode": 0,
       "inputs": [
         {
@@ -9872,15 +9872,15 @@
       "id": 118,
       "type": "KSampler",
       "pos": [
-        2264,
-        3884
+        3864,
+        3844
       ],
       "size": [
         380.0,
         340.0
       ],
       "flags": {},
-      "order": 122,
+      "order": 147,
       "mode": 0,
       "inputs": [
         {
@@ -9955,15 +9955,15 @@
       "id": 119,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        1344,
-        4100
+        2944,
+        4060
       ],
       "size": [
         260.0,
         220.0
       ],
       "flags": {},
-      "order": 98,
+      "order": 132,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -9998,14 +9998,14 @@
       "type": "Power Lora Loader (rgthree)",
       "pos": [
         504,
-        4304
+        4264
       ],
       "size": [
         360.0,
         340.0
       ],
       "flags": {},
-      "order": 63,
+      "order": 64,
       "mode": 0,
       "inputs": [
         {
@@ -10093,15 +10093,15 @@
       "id": 121,
       "type": "UPAIModel",
       "pos": [
-        3124,
-        4100
+        5124,
+        4060
       ],
       "size": [
         320.0,
         388.0
       ],
       "flags": {},
-      "order": 136,
+      "order": 159,
       "mode": 0,
       "inputs": [
         {
@@ -10230,15 +10230,15 @@
       "id": 122,
       "type": "UPAIImageRef",
       "pos": [
-        944,
-        4514
+        64,
+        4644
       ],
       "size": [
         320.0,
         212.0
       ],
       "flags": {},
-      "order": 82,
+      "order": 25,
       "mode": 0,
       "inputs": [
         {
@@ -10271,8 +10271,9 @@
           "name": "image",
           "type": "IMAGE",
           "links": [
-            267,
-            282
+            282,
+            292,
+            302
           ]
         },
         {
@@ -10312,7 +10313,7 @@
       "type": "UPAIMask",
       "pos": [
         64,
-        4054
+        4014
       ],
       "size": [
         320.0,
@@ -10488,8 +10489,7 @@
           "name": "bbox_mask",
           "type": "MASK",
           "links": [
-            264,
-            265
+            294
           ]
         },
         {
@@ -10521,15 +10521,15 @@
       "id": 124,
       "type": "VAEEncode",
       "pos": [
-        1784,
-        3884
+        3384,
+        3844
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 110,
+      "order": 139,
       "mode": 0,
       "inputs": [
         {
@@ -10562,15 +10562,15 @@
       "id": 125,
       "type": "VAEDecode",
       "pos": [
-        2724,
-        3884
+        4324,
+        3844
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 130,
+      "order": 152,
       "mode": 0,
       "inputs": [
         {
@@ -10589,7 +10589,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            283
+            305
           ]
         }
       ],
@@ -10603,15 +10603,15 @@
       "id": 126,
       "type": "UPAIOutput",
       "pos": [
-        3524,
-        3884
+        5524,
+        3844
       ],
       "size": [
         320.0,
         264.0
       ],
       "flags": {},
-      "order": 141,
+      "order": 163,
       "mode": 0,
       "inputs": [
         {
@@ -10710,15 +10710,15 @@
       "id": 127,
       "type": "UPAISettings",
       "pos": [
-        1784,
-        4724
+        3384,
+        4684
       ],
       "size": [
         320.0,
         668.0
       ],
       "flags": {},
-      "order": 112,
+      "order": 141,
       "mode": 0,
       "inputs": [
         {
@@ -10953,14 +10953,14 @@
       "type": "UNETLoader",
       "pos": [
         64,
-        5542
+        5502
       ],
       "size": [
         360.0,
         100.0
       ],
       "flags": {},
-      "order": 27,
+      "order": 28,
       "mode": 0,
       "inputs": [
         {
@@ -11015,14 +11015,14 @@
       "type": "CLIPLoader",
       "pos": [
         64,
-        6342
+        6584
       ],
       "size": [
         360.0,
         130.0
       ],
       "flags": {},
-      "order": 30,
+      "order": 33,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -11069,15 +11069,15 @@
       "id": 130,
       "type": "VAELoader",
       "pos": [
-        1344,
-        6048
+        2944,
+        6008
       ],
       "size": [
         360.0,
         90.0
       ],
       "flags": {},
-      "order": 105,
+      "order": 137,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -11120,15 +11120,15 @@
       "id": 131,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        1784,
-        5752
+        3384,
+        5712
       ],
       "size": [
         400.0,
         560.0
       ],
       "flags": {},
-      "order": 116,
+      "order": 144,
       "mode": 0,
       "inputs": [
         {
@@ -11276,15 +11276,15 @@
       "id": 132,
       "type": "KSampler",
       "pos": [
-        2264,
-        5542
+        3864,
+        5502
       ],
       "size": [
         380.0,
         340.0
       ],
       "flags": {},
-      "order": 124,
+      "order": 148,
       "mode": 0,
       "inputs": [
         {
@@ -11359,15 +11359,15 @@
       "id": 133,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        1344,
-        5758
+        2944,
+        5718
       ],
       "size": [
         260.0,
         220.0
       ],
       "flags": {},
-      "order": 103,
+      "order": 136,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -11402,14 +11402,14 @@
       "type": "Power Lora Loader (rgthree)",
       "pos": [
         504,
-        5962
+        5922
       ],
       "size": [
         360.0,
         340.0
       ],
       "flags": {},
-      "order": 70,
+      "order": 74,
       "mode": 0,
       "inputs": [
         {
@@ -11497,15 +11497,15 @@
       "id": 135,
       "type": "UPAIModel",
       "pos": [
-        3124,
-        5758
+        5124,
+        5718
       ],
       "size": [
         320.0,
         388.0
       ],
       "flags": {},
-      "order": 139,
+      "order": 161,
       "mode": 0,
       "inputs": [
         {
@@ -11634,15 +11634,15 @@
       "id": 136,
       "type": "UPAIImageRef",
       "pos": [
-        944,
-        5962
+        64,
+        6302
       ],
       "size": [
         320.0,
         212.0
       ],
       "flags": {},
-      "order": 89,
+      "order": 31,
       "mode": 0,
       "inputs": [
         {
@@ -11675,8 +11675,9 @@
           "name": "image",
           "type": "IMAGE",
           "links": [
-            274,
-            288
+            288,
+            307,
+            317
           ]
         },
         {
@@ -11716,7 +11717,7 @@
       "type": "UPAIMask",
       "pos": [
         64,
-        5712
+        5672
       ],
       "size": [
         320.0,
@@ -11895,9 +11896,8 @@
           "name": "bbox_union",
           "type": "MASK",
           "links": [
-            271,
-            272,
-            286
+            286,
+            309
           ]
         }
       ],
@@ -11924,15 +11924,15 @@
       "id": 138,
       "type": "VAEEncode",
       "pos": [
-        1784,
-        5542
+        3384,
+        5502
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 114,
+      "order": 143,
       "mode": 0,
       "inputs": [
         {
@@ -11965,15 +11965,15 @@
       "id": 139,
       "type": "VAEDecode",
       "pos": [
-        2724,
-        5542
+        4324,
+        5502
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 132,
+      "order": 153,
       "mode": 0,
       "inputs": [
         {
@@ -11992,7 +11992,7 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            289
+            320
           ]
         }
       ],
@@ -12006,15 +12006,15 @@
       "id": 140,
       "type": "UPAIOutput",
       "pos": [
-        3524,
-        5542
+        5524,
+        5502
       ],
       "size": [
         320.0,
         264.0
       ],
       "flags": {},
-      "order": 143,
+      "order": 164,
       "mode": 0,
       "inputs": [
         {
@@ -12113,15 +12113,15 @@
       "id": 141,
       "type": "UPAISettings",
       "pos": [
-        1784,
-        6382
+        3384,
+        6342
       ],
       "size": [
         320.0,
         668.0
       ],
       "flags": {},
-      "order": 117,
+      "order": 145,
       "mode": 0,
       "inputs": [
         {
@@ -12355,21 +12355,21 @@
       "id": 142,
       "type": "GrowMask",
       "pos": [
-        504,
-        4094
+        2144,
+        3844
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 61,
+      "order": 116,
       "mode": 0,
       "inputs": [
         {
           "name": "mask",
           "type": "MASK",
-          "link": 264
+          "link": 299
         },
         {
           "name": "expand",
@@ -12401,7 +12401,7 @@
         "Node name for S&R": "GrowMask"
       },
       "widgets_values": [
-        -8,
+        -6,
         true
       ],
       "title": "OBJECT OUTLINE ERODE"
@@ -12410,21 +12410,21 @@
       "id": 143,
       "type": "MaskComposite",
       "pos": [
-        944,
-        4094
+        2544,
+        3844
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 80,
+      "order": 124,
       "mode": 0,
       "inputs": [
         {
           "name": "destination",
           "type": "MASK",
-          "link": 265
+          "link": 300
         },
         {
           "name": "source",
@@ -12479,15 +12479,15 @@
       "id": 144,
       "type": "EmptyImage",
       "pos": [
-        944,
-        4304
+        2544,
+        4054
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 81,
+      "order": 125,
       "mode": 0,
       "inputs": [
         {
@@ -12547,21 +12547,21 @@
       "id": 145,
       "type": "ImageCompositeMasked",
       "pos": [
-        1344,
-        3884
+        2944,
+        3844
       ],
       "size": [
         320.0,
         146.0
       ],
       "flags": {},
-      "order": 97,
+      "order": 131,
       "mode": 0,
       "inputs": [
         {
           "name": "destination",
           "type": "IMAGE",
-          "link": 267
+          "link": 301
         },
         {
           "name": "source",
@@ -12623,21 +12623,21 @@
       "id": 146,
       "type": "GrowMask",
       "pos": [
-        504,
-        5752
+        2144,
+        5502
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 68,
+      "order": 118,
       "mode": 0,
       "inputs": [
         {
           "name": "mask",
           "type": "MASK",
-          "link": 271
+          "link": 314
         },
         {
           "name": "expand",
@@ -12669,7 +12669,7 @@
         "Node name for S&R": "GrowMask"
       },
       "widgets_values": [
-        -8,
+        -6,
         true
       ],
       "title": "MOVE OUTLINE ERODE"
@@ -12678,21 +12678,21 @@
       "id": 147,
       "type": "MaskComposite",
       "pos": [
-        944,
-        5752
+        2544,
+        5502
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 87,
+      "order": 127,
       "mode": 0,
       "inputs": [
         {
           "name": "destination",
           "type": "MASK",
-          "link": 272
+          "link": 315
         },
         {
           "name": "source",
@@ -12747,15 +12747,15 @@
       "id": 148,
       "type": "EmptyImage",
       "pos": [
-        944,
-        6244
+        2544,
+        5712
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 90,
+      "order": 128,
       "mode": 0,
       "inputs": [
         {
@@ -12815,21 +12815,21 @@
       "id": 149,
       "type": "ImageCompositeMasked",
       "pos": [
-        1344,
-        5542
+        2944,
+        5502
       ],
       "size": [
         320.0,
         146.0
       ],
       "flags": {},
-      "order": 102,
+      "order": 135,
       "mode": 0,
       "inputs": [
         {
           "name": "destination",
           "type": "IMAGE",
-          "link": 274
+          "link": 316
         },
         {
           "name": "source",
@@ -12892,14 +12892,14 @@
       "type": "GrowMask",
       "pos": [
         504,
-        3884
+        4054
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 60,
+      "order": 63,
       "mode": 0,
       "inputs": [
         {
@@ -12947,14 +12947,14 @@
       "type": "GrowMask",
       "pos": [
         944,
-        3884
+        3844
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 79,
+      "order": 85,
       "mode": 0,
       "inputs": [
         {
@@ -13001,15 +13001,15 @@
       "id": 152,
       "type": "ImageCompositeMasked",
       "pos": [
-        3124,
-        3884
+        5124,
+        3844
       ],
       "size": [
         320.0,
-        146
+        146.0
       ],
       "flags": {},
-      "order": 135,
+      "order": 158,
       "mode": 0,
       "inputs": [
         {
@@ -13020,7 +13020,7 @@
         {
           "name": "source",
           "type": "IMAGE",
-          "link": 283
+          "link": 306
         },
         {
           "name": "x",
@@ -13077,14 +13077,14 @@
       "type": "GrowMask",
       "pos": [
         504,
-        5542
+        5712
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 66,
+      "order": 72,
       "mode": 0,
       "inputs": [
         {
@@ -13132,14 +13132,14 @@
       "type": "GrowMask",
       "pos": [
         944,
-        5542
+        5502
       ],
       "size": [
         320.0,
         140.0
       ],
       "flags": {},
-      "order": 85,
+      "order": 89,
       "mode": 0,
       "inputs": [
         {
@@ -13186,15 +13186,15 @@
       "id": 155,
       "type": "ImageCompositeMasked",
       "pos": [
-        3124,
-        5542
+        5124,
+        5502
       ],
       "size": [
         320.0,
-        146
+        146.0
       ],
       "flags": {},
-      "order": 138,
+      "order": 160,
       "mode": 0,
       "inputs": [
         {
@@ -13205,7 +13205,7 @@
         {
           "name": "source",
           "type": "IMAGE",
-          "link": 289
+          "link": 321
         },
         {
           "name": "x",
@@ -13256,6 +13256,786 @@
         false
       ],
       "title": "MOVE COMPOSITE"
+    },
+    {
+      "id": 156,
+      "type": "ImageScaleToTotalPixels",
+      "pos": [
+        504,
+        4674
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 66,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 292
+        },
+        {
+          "name": "upscale_method",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "upscale_method"
+          }
+        },
+        {
+          "name": "megapixels",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "megapixels"
+          }
+        },
+        {
+          "name": "resolution_steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "resolution_steps"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            293,
+            301
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScaleToTotalPixels"
+      },
+      "widgets_values": [
+        "lanczos",
+        1.0,
+        1
+      ],
+      "title": "OBJECT CANVAS"
+    },
+    {
+      "id": 157,
+      "type": "GetImageSize",
+      "pos": [
+        944,
+        4054
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 86,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 293
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            296
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            297
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": [],
+      "title": "OBJECT CANVAS SIZE"
+    },
+    {
+      "id": 158,
+      "type": "MaskToImage",
+      "pos": [
+        504,
+        3844
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 62,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 294
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            295
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskToImage"
+      },
+      "widgets_values": [],
+      "title": "OBJECT BOX MASK"
+    },
+    {
+      "id": 159,
+      "type": "ImageScale",
+      "pos": [
+        1344,
+        3844
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 99,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 295
+        },
+        {
+          "name": "upscale_method",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "upscale_method"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 296,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 297,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "crop",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "crop"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            298
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        1,
+        1,
+        "disabled"
+      ],
+      "title": "OBJECT MASK SCALE"
+    },
+    {
+      "id": 160,
+      "type": "ImageToMask",
+      "pos": [
+        1744,
+        3844
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 108,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 298
+        },
+        {
+          "name": "channel",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "channel"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            299,
+            300
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageToMask"
+      },
+      "widgets_values": [
+        "red"
+      ],
+      "title": "OBJECT MASK AT CANVAS"
+    },
+    {
+      "id": 161,
+      "type": "GetImageSize",
+      "pos": [
+        504,
+        4884
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 67,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 302
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            303
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            304
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": [],
+      "title": "OBJECT ORIGINAL SIZE"
+    },
+    {
+      "id": 162,
+      "type": "ImageScale",
+      "pos": [
+        4724,
+        3844
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 155,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 305
+        },
+        {
+          "name": "upscale_method",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "upscale_method"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 303,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 304,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "crop",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "crop"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            306
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        1,
+        1,
+        "disabled"
+      ],
+      "title": "OBJECT RESULT SCALE"
+    },
+    {
+      "id": 163,
+      "type": "ImageScaleToTotalPixels",
+      "pos": [
+        504,
+        6332
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 76,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 307
+        },
+        {
+          "name": "upscale_method",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "upscale_method"
+          }
+        },
+        {
+          "name": "megapixels",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "megapixels"
+          }
+        },
+        {
+          "name": "resolution_steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "resolution_steps"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            308,
+            316
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScaleToTotalPixels"
+      },
+      "widgets_values": [
+        "lanczos",
+        1.0,
+        1
+      ],
+      "title": "MOVE CANVAS"
+    },
+    {
+      "id": 164,
+      "type": "GetImageSize",
+      "pos": [
+        944,
+        5712
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 91,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 308
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            311
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            312
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": [],
+      "title": "MOVE CANVAS SIZE"
+    },
+    {
+      "id": 165,
+      "type": "MaskToImage",
+      "pos": [
+        504,
+        5502
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 70,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 309
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            310
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskToImage"
+      },
+      "widgets_values": [],
+      "title": "MOVE BOX MASK"
+    },
+    {
+      "id": 166,
+      "type": "ImageScale",
+      "pos": [
+        1344,
+        5502
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 101,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 310
+        },
+        {
+          "name": "upscale_method",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "upscale_method"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 311,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 312,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "crop",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "crop"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            313
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        1,
+        1,
+        "disabled"
+      ],
+      "title": "MOVE MASK SCALE"
+    },
+    {
+      "id": 167,
+      "type": "ImageToMask",
+      "pos": [
+        1744,
+        5502
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 110,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 313
+        },
+        {
+          "name": "channel",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "channel"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": [
+            314,
+            315
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageToMask"
+      },
+      "widgets_values": [
+        "red"
+      ],
+      "title": "MOVE MASK AT CANVAS"
+    },
+    {
+      "id": 168,
+      "type": "GetImageSize",
+      "pos": [
+        504,
+        6542
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 77,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 317
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            318
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            319
+          ]
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      },
+      "widgets_values": [],
+      "title": "MOVE ORIGINAL SIZE"
+    },
+    {
+      "id": 169,
+      "type": "ImageScale",
+      "pos": [
+        4724,
+        5502
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 156,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 320
+        },
+        {
+          "name": "upscale_method",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "upscale_method"
+          }
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "link": 318,
+          "widget": {
+            "name": "width"
+          }
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "link": 319,
+          "widget": {
+            "name": "height"
+          }
+        },
+        {
+          "name": "crop",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "crop"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            321
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageScale"
+      },
+      "widgets_values": [
+        "lanczos",
+        1,
+        1,
+        "disabled"
+      ],
+      "title": "MOVE RESULT SCALE"
     }
   ],
   "links": [
@@ -15228,36 +16008,12 @@
       "VAE"
     ],
     [
-      264,
-      123,
-      10,
-      142,
-      0,
-      "MASK"
-    ],
-    [
-      265,
-      123,
-      10,
-      143,
-      0,
-      "MASK"
-    ],
-    [
       266,
       142,
       0,
       143,
       1,
       "MASK"
-    ],
-    [
-      267,
-      122,
-      0,
-      145,
-      0,
-      "IMAGE"
     ],
     [
       268,
@@ -15284,36 +16040,12 @@
       "IMAGE"
     ],
     [
-      271,
-      137,
-      11,
-      146,
-      0,
-      "MASK"
-    ],
-    [
-      272,
-      137,
-      11,
-      147,
-      0,
-      "MASK"
-    ],
-    [
       273,
       146,
       0,
       147,
       1,
       "MASK"
-    ],
-    [
-      274,
-      136,
-      0,
-      149,
-      0,
-      "IMAGE"
     ],
     [
       275,
@@ -15380,14 +16112,6 @@
       "IMAGE"
     ],
     [
-      283,
-      125,
-      0,
-      152,
-      1,
-      "IMAGE"
-    ],
-    [
       284,
       151,
       0,
@@ -15428,14 +16152,6 @@
       "IMAGE"
     ],
     [
-      289,
-      139,
-      0,
-      155,
-      1,
-      "IMAGE"
-    ],
-    [
       290,
       154,
       0,
@@ -15450,6 +16166,246 @@
       140,
       6,
       "IMAGE"
+    ],
+    [
+      292,
+      122,
+      0,
+      156,
+      0,
+      "IMAGE"
+    ],
+    [
+      293,
+      156,
+      0,
+      157,
+      0,
+      "IMAGE"
+    ],
+    [
+      294,
+      123,
+      10,
+      158,
+      0,
+      "MASK"
+    ],
+    [
+      295,
+      158,
+      0,
+      159,
+      0,
+      "IMAGE"
+    ],
+    [
+      296,
+      157,
+      0,
+      159,
+      2,
+      "INT"
+    ],
+    [
+      297,
+      157,
+      1,
+      159,
+      3,
+      "INT"
+    ],
+    [
+      298,
+      159,
+      0,
+      160,
+      0,
+      "IMAGE"
+    ],
+    [
+      299,
+      160,
+      0,
+      142,
+      0,
+      "MASK"
+    ],
+    [
+      300,
+      160,
+      0,
+      143,
+      0,
+      "MASK"
+    ],
+    [
+      301,
+      156,
+      0,
+      145,
+      0,
+      "IMAGE"
+    ],
+    [
+      302,
+      122,
+      0,
+      161,
+      0,
+      "IMAGE"
+    ],
+    [
+      303,
+      161,
+      0,
+      162,
+      2,
+      "INT"
+    ],
+    [
+      304,
+      161,
+      1,
+      162,
+      3,
+      "INT"
+    ],
+    [
+      305,
+      125,
+      0,
+      162,
+      0,
+      "IMAGE"
+    ],
+    [
+      306,
+      162,
+      0,
+      152,
+      1,
+      "IMAGE"
+    ],
+    [
+      307,
+      136,
+      0,
+      163,
+      0,
+      "IMAGE"
+    ],
+    [
+      308,
+      163,
+      0,
+      164,
+      0,
+      "IMAGE"
+    ],
+    [
+      309,
+      137,
+      11,
+      165,
+      0,
+      "MASK"
+    ],
+    [
+      310,
+      165,
+      0,
+      166,
+      0,
+      "IMAGE"
+    ],
+    [
+      311,
+      164,
+      0,
+      166,
+      2,
+      "INT"
+    ],
+    [
+      312,
+      164,
+      1,
+      166,
+      3,
+      "INT"
+    ],
+    [
+      313,
+      166,
+      0,
+      167,
+      0,
+      "IMAGE"
+    ],
+    [
+      314,
+      167,
+      0,
+      146,
+      0,
+      "MASK"
+    ],
+    [
+      315,
+      167,
+      0,
+      147,
+      0,
+      "MASK"
+    ],
+    [
+      316,
+      163,
+      0,
+      149,
+      0,
+      "IMAGE"
+    ],
+    [
+      317,
+      136,
+      0,
+      168,
+      0,
+      "IMAGE"
+    ],
+    [
+      318,
+      168,
+      0,
+      169,
+      2,
+      "INT"
+    ],
+    [
+      319,
+      168,
+      1,
+      169,
+      3,
+      "INT"
+    ],
+    [
+      320,
+      139,
+      0,
+      169,
+      0,
+      "IMAGE"
+    ],
+    [
+      321,
+      169,
+      0,
+      155,
+      1,
+      "IMAGE"
     ]
   ],
   "groups": [
@@ -15459,7 +16415,7 @@
         40.0,
         40.0,
         1768.0,
-        2262.0
+        2222.0
       ],
       "color": "#3f789e",
       "font_size": 24,
@@ -15468,7 +16424,7 @@
     {
       "title": "qwen-2-1",
       "bounding": [
-        3948.0,
+        5948.0,
         40.0,
         6548.0,
         1436.0
@@ -15480,7 +16436,7 @@
     {
       "title": "qwen-2-1-head-swap",
       "bounding": [
-        3948.0,
+        5948.0,
         1524.0,
         2848.0,
         1806.0
@@ -15492,7 +16448,7 @@
     {
       "title": "qwen-2-1-body-swap",
       "bounding": [
-        3948.0,
+        5948.0,
         3378.0,
         2848.0,
         1806.0
@@ -15504,7 +16460,7 @@
     {
       "title": "qwen-2-1-outpaint",
       "bounding": [
-        3948.0,
+        5948.0,
         5232.0,
         3608.0,
         1576.0
@@ -15517,7 +16473,7 @@
       "title": "qwen-2-1-mask-areas",
       "bounding": [
         40.0,
-        2350.0,
+        2310.0,
         3168.0,
         1408.0
       ],
@@ -15529,8 +16485,8 @@
       "title": "qwen-2-1-object-remover",
       "bounding": [
         40.0,
-        3806.0,
-        3828.0,
+        3766.0,
+        5828.0,
         1610.0
       ],
       "color": "#3f789e",
@@ -15541,8 +16497,8 @@
       "title": "qwen-2-1-object-mover",
       "bounding": [
         40.0,
-        5464.0,
-        3828.0,
+        5424.0,
+        5828.0,
         1610.0
       ],
       "color": "#3f789e",
