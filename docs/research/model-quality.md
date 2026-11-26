@@ -57,7 +57,7 @@ Graph settings checked against current model templates and community sources.
 
 ## Unchanged
 
-- Flux 2 Klein: no source found, graph unchanged.
+- FLUX.2 Klein: no source found, graph unchanged.
 - Ideogram 4: no source found, graph unchanged.
 - Krea 2: no source found, graph unchanged.
 - Moss Image: no source found, graph unchanged.

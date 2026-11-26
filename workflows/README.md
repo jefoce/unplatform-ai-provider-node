@@ -14,7 +14,7 @@
 <tbody>
 <tr>
 <td width="90" align="center"><a href="flux-2-klein-readme.md"><img src="../docs/images/flux-2-klein.png" width="64" alt=""></a></td>
-<td>Flux 2 Klein</td>
+<td>FLUX.2 Klein</td>
 <td>Image</td>
 <td>T2I, I2I ≤4 refs</td>
 <td>16 GB</td>
@@ -48,7 +48,7 @@
 <td width="90" align="center"><a href="minimax-h3-readme.md"><img src="../docs/images/minimax-h3.png" width="64" alt=""></a></td>
 <td>MiniMax H3</td>
 <td>Video</td>
-<td>T2V, I2V, FLF2V, R2V ≤9 img/3 vid/3 aud refs +A, V2V extend ≤15 s +A</td>
+<td>T2V, I2V, FLF2V, R2V ≤9 img/3 vid/3 aud refs +A, V2V extend ≤15 s +A, Fast ≤9 s</td>
 <td>32 GB</td>
 <td><a href="minimax-h3-upai.json">JSON</a><br><a href="minimax-h3-readme.md">Guide</a><br><a href="minimax-h3-skill.md">Skill</a></td>
 </tr>
@@ -56,7 +56,7 @@
 <td width="90" align="center"><a href="minimax-h3-image-readme.md"><img src="../docs/images/minimax-h3.png" width="64" alt=""></a></td>
 <td>MiniMax H3 Image</td>
 <td>Image</td>
-<td>T2I, I2I ≤16 refs</td>
+<td>T2I, I2I ≤16 refs, Fast</td>
 <td>32 GB</td>
 <td><a href="minimax-h3-image-upai.json">JSON</a><br><a href="minimax-h3-image-readme.md">Guide</a></td>
 </tr>
