@@ -6,6 +6,8 @@ Qwen-Image 2.1 weights are under the Qwen Research License, non-commercial use o
 
 One UPAI image workflow for Qwen Image 2.1 with seven model ids. Every model id has its own group. `SHARED` holds the text encoder, VAE and reference gates used by several models. Each model keeps its own diffusion loader, LoRA wiring, UPAI Settings, UPAI Model and UPAI Output.
 
+To turn a model off and skip its nodes, see [Turn models off](../docs/user/build-a-workflow.md#turn-models-off).
+
 **Models and files.**
 
 | File | Folder | Note |

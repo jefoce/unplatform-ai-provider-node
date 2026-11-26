@@ -36,6 +36,12 @@ pair becomes one model.
 - The display name is the UPAI Model `name`.
 - One invalid model does not hide the others in the same file.
 
+## Turn models off
+
+Set the **enabled** toggle on a **UPAI Model** node to off to turn that model off. The editor bypasses the nodes inside the model group, or only the model ancestors when the file has no group. Bypassed nodes are skipped by the missing-model scan, so their weights are not requested. Shared nodes stay active. Set the toggle back to on to restore the nodes the toggle changed.
+
+When this ComfyUI build supports it, the toggle refreshes the missing-model panel. Otherwise reload the workflow to refresh the panel.
+
 ## Test in the editor
 
 1. Pick a size and write a prompt in the editor.

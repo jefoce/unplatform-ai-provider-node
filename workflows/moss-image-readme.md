@@ -6,6 +6,8 @@
 
 Text-to-image, single-image img2img and depth-controlled pose with MOSS Image base at 50 steps. Img2img and pose scale the reference to the UPAI Settings size with a center crop, so the output follows the settings size in every mode.
 
+To turn a model off and skip its nodes, see [Turn models off](../docs/user/build-a-workflow.md#turn-models-off).
+
 ## Modes
 
 | Mode | Input | Output |

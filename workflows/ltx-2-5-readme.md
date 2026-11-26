@@ -6,6 +6,8 @@
 
 Three UPAI video models: `ltx-2-5` (text, start and end frame video), `ltx-2-5-extend` (extend a source video) and `ltx-2-5-upscale` (upscale a source video). The `ltx-2-5` graph has three paths selected by the optional start and end frames: text-to-video, image-to-video and first-last-frame video. Audio is generated and muxed into the final MP4 by UPAI Output.
 
+To turn a model off and skip its nodes, see [Turn models off](../docs/user/build-a-workflow.md#turn-models-off).
+
 ## Modes
 
 | Start | End | Mode |

@@ -4,6 +4,8 @@
 
 One UPAI image workflow for MiniMax H3 Image. It ships two model ids, `minimax-h3-image` at 6 steps and `minimax-h3-image-fast` at 2 steps with the pDMD LoRA. Both do text-to-image when no reference is set and reference editing when one or more references are set. Output is a PNG.
 
+To turn a model off and skip its nodes, see [Turn models off](../docs/user/build-a-workflow.md#turn-models-off).
+
 The video presets `minimax-h3`, `minimax-h3-fast` and `minimax-h3-extend` live in `minimax-h3-upai.json`. See [minimax-h3-readme.md](minimax-h3-readme.md).
 
 ## Modes

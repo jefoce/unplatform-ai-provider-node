@@ -6,6 +6,8 @@
 
 One UPAI workflow for MiniMax H3 with video presets `minimax-h3` (MiniMax H3, 20 steps) and `minimax-h3-fast` (MiniMax H3 Fast, 8 steps). Input is a prompt, optional start and end frames, and up to 9 image refs, 3 video refs and 3 audio refs. Output is 24 fps MP4.
 
+To turn a model off and skip its nodes, see [Turn models off](../docs/user/build-a-workflow.md#turn-models-off).
+
 The image presets `minimax-h3-image` and `minimax-h3-image-fast` moved to `minimax-h3-image-upai.json`. See [minimax-h3-image-readme.md](minimax-h3-image-readme.md).
 
 ## Modes
