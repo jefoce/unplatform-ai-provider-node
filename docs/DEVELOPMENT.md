@@ -404,6 +404,14 @@ reproduces the committed bytes.
   registry icon. Needs Pillow only.
 - `scripts/make_shots.py` crops, rounds and shadows the workflow screenshots
   from `docs/images/src/shots/`. Needs Pillow only.
+- `scripts/capture_shots.py` loads each saved workflow into a running ComfyUI
+  and shoots the canvas at 2x. Needs Playwright and ComfyUI on
+  `http://127.0.0.1:8189` (`--url`). `--slugs` limits the run, `--groups` adds
+  one shot per workflow group. It fetches `object_info`, skips a workflow whose
+  node types are missing, prints the pack for each type and exits nonzero. Then
+  it runs `make_shots.py`. Required packs: this pack, rgthree-comfy,
+  ComfyUI-GGUF, ComfyUI-KJNodes, ComfyUI-Frame-Interpolation, ComfyUI_BiRefNet_ll,
+  comfyui_controlnet_aux and ComfyUI-SeedVR2_VideoUpscaler.
 - `scripts/make_hero.py` builds `hero-dark.svg`, `hero-dark.png`, the full MP4
   loop, the 6 s cut and `social-preview.png`. It needs Playwright, ffmpeg and
   fontTools. The Inter font and its OFL license live in `docs/images/fonts/`.
