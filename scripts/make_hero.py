@@ -44,7 +44,7 @@ HEADER_TEXT = "Unplatform AI Provider"
 HEADER_SIZE = 32
 HEADER_WEIGHT = 600
 HEADER_X = 56
-HEADER_CENTER_Y = 28
+HEADER_CENTER_Y = 28  # icon spans y 4 to 52, so its center is 28
 HEADER_HEIGHT = 56
 HEADER_LIGHT = "#1f2328"
 HEADER_DARK = "#f0f6fc"
@@ -456,16 +456,15 @@ def text_run(
 
 
 def _header_text_metrics(text: str) -> tuple[float, float]:
-    """Baseline that centers the glyph bounds on HEADER_CENTER_Y, plus the rightmost path x."""
+    """Baseline that centers the cap height on HEADER_CENTER_Y, plus the rightmost path x."""
     font = _inter(HEADER_WEIGHT)
     glyph_set = font.getGlyphSet()
     cmap = font.getBestCmap() or {}
     units = int(font["head"].unitsPerEm)  # type: ignore[attr-defined]
+    cap_units = int(font["OS/2"].sCapHeight)  # type: ignore[attr-defined]
     scale = HEADER_SIZE / units
     cursor = float(HEADER_X)
     x_max = float(HEADER_X)
-    y_min = float("inf")
-    y_max = float("-inf")
     for letter in text:
         name = cmap.get(ord(letter))
         if name is None:
@@ -474,12 +473,12 @@ def _header_text_metrics(text: str) -> tuple[float, float]:
         pen = BoundsPen(glyph_set)
         glyph.draw(pen)
         if pen.bounds is not None:
-            _, glyph_min, x1, glyph_max = pen.bounds
+            _, _, x1, _ = pen.bounds
             x_max = max(x_max, cursor + x1 * scale)
-            y_min = min(y_min, glyph_min)
-            y_max = max(y_max, glyph_max)
         cursor += int(font["hmtx"][name][0]) * scale
-    baseline = HEADER_CENTER_Y + (y_min + y_max) / 2 * scale
+    # Cap height read from the font, so a font change recomputes the baseline.
+    cap_height = cap_units / units * HEADER_SIZE
+    baseline = HEADER_CENTER_Y + cap_height / 2
     return baseline, x_max
 
 
