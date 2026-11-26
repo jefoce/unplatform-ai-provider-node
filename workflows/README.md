@@ -13,30 +13,6 @@
 </thead>
 <tbody>
 <tr>
-<td width="90" align="center"></td>
-<td>Background Removal</td>
-<td>Image</td>
-<td>Image-to-image background removal with 1 reference. Returns the cutout and the mask.</td>
-<td>4 GB</td>
-<td><a href="background-removal-upai.json">JSON</a><br><a href="background-removal-readme.md">Guide</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
-<td>Blur Background</td>
-<td>Image</td>
-<td>Image-to-image background blur with 1 reference. A depth mask keeps the subject sharp.</td>
-<td>4 GB</td>
-<td><a href="blur-background-upai.json">JSON</a><br><a href="blur-background-readme.md">Guide</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
-<td>Clean Up Core Inpaint</td>
-<td>Image</td>
-<td>Object removal with 1 reference and 1 required mask. No prompt. Core chain, result at input size.</td>
-<td>8 GB</td>
-<td><a href="clean-up-core-inpaint-upai.json">JSON</a><br><a href="clean-up-core-inpaint-readme.md">Guide</a></td>
-</tr>
-<tr>
 <td width="90" align="center"><a href="flux-2-klein-readme.md"><img src="../docs/images/flux-2-klein.png" width="64" alt=""></a></td>
 <td>FLUX.2 Klein</td>
 <td>Image</td>
@@ -51,22 +27,6 @@
 <td>Text-to-image.</td>
 <td>24 GB</td>
 <td><a href="ideogram-4-upai.json">JSON</a><br><a href="ideogram-4-readme.md">Guide</a><br><a href="ideogram-4-skill.md">Skill</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
-<td>Image Upscale</td>
-<td>Image</td>
-<td>Image upscale with 1 reference and a 4x upscale model.</td>
-<td>4 GB</td>
-<td><a href="image-upscale-upai.json">JSON</a><br><a href="image-upscale-readme.md">Guide</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
-<td>Interpolate RIFE</td>
-<td>Video</td>
-<td>Video-to-video frame interpolation with 1 video reference. Modes x2, x4 and slow. Silent.</td>
-<td>8 GB</td>
-<td><a href="interpolate-rife-upai.json">JSON</a><br><a href="interpolate-rife-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="krea-2-readme.md"><img src="../docs/images/krea-2.png" width="64" alt=""></a></td>
@@ -115,30 +75,6 @@
 <td>Text-to-image / image-to-image with up to 10 references.<br>Image-to-image with 2 references. No prompt.<br>Image-to-image with 2 references. No prompt.<br>Image-to-image outpaint to the selected resolution and aspect. No prompt.</td>
 <td>12 GB</td>
 <td><a href="qwen-2-1-upai.json">JSON</a><br><a href="qwen-2-1-readme.md">Guide</a><br><a href="qwen-2-1-skill.md">Skill</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
-<td>Restore Faces</td>
-<td>Image</td>
-<td>Image-to-image face restore with 1 reference. GFPGAN v1.4.</td>
-<td>4 GB</td>
-<td><a href="restore-faces-upai.json">JSON</a><br><a href="restore-faces-readme.md">Guide</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
-<td>SD Inpaint</td>
-<td>Image</td>
-<td>Masked image-to-image with 1 reference and 1 mask on an SD or SDXL checkpoint.</td>
-<td>8 GB</td>
-<td><a href="sd-inpaint-upai.json">JSON</a><br><a href="sd-inpaint-readme.md">Guide</a></td>
-</tr>
-<tr>
-<td width="90" align="center"></td>
-<td>SDXL Mask Areas</td>
-<td>Image</td>
-<td>Regional inpainting on SDXL with 1 reference, 1 to 8 painted areas and one global prompt.</td>
-<td>8 GB</td>
-<td><a href="sdxl-mask-areas-upai.json">JSON</a><br><a href="sdxl-mask-areas-readme.md">Guide</a></td>
 </tr>
 <tr>
 <td width="90" align="center"><a href="wan-2-2-readme.md"><img src="../docs/images/wan-2-2.png" width="64" alt=""></a></td>
