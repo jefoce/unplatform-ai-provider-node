@@ -1,6 +1,7 @@
 export const MODEL_CLASS = "UPAIModel";
 export const MODE_ACTIVE = 0;
 export const MODE_BYPASS = 4;
+const SHARED_GROUP = "SHARED";
 
 const bypassedByModel = new WeakMap();
 
@@ -113,28 +114,61 @@ export function isInsideGroup(node, group) {
   return x >= rect[0] && x <= rect[0] + rect[2] && y >= rect[1] && y <= rect[1] + rect[3];
 }
 
+function sharedNodes(graph) {
+  const group = (graph?.groups ?? []).find((entry) => entry?.title === SHARED_GROUP);
+  if (!group) return [];
+
+  return (graph?.nodes ?? []).filter((node) => isInsideGroup(node, group));
+}
+
+function neededByModels(graph) {
+  const needed = new Set();
+  for (const node of graph?.nodes ?? []) {
+    if (!isModelNode(node)) continue;
+    for (const ancestor of modelAncestors(graph, node)) needed.add(ancestor);
+  }
+  return needed;
+}
+
 export function bypassTargets(graph, model) {
+  const deps = modelAncestors(graph, model);
   const group = groupForModel(graph, model);
-  const candidates = group
+  const own = group
     ? (graph?.nodes ?? []).filter((node) => isInsideGroup(node, group))
-    : [...modelAncestors(graph, model)];
+    : [...deps];
+  // Toggle only the shared nodes this model uses, plus ones no model uses at all.
+  const needed = neededByModels(graph);
+  const shared = sharedNodes(graph).filter((node) => deps.has(node) || !needed.has(node));
   const guard = otherEnabledAncestors(graph, model);
-  return candidates.filter((node) => {
+  const candidates = new Set([...own, ...shared]);
+
+  return [...candidates].filter((node) => {
     if (guard.has(node)) return false;
     return node === model || !isModelNode(node) || !isModelEnabled(node);
   });
 }
 
 export function toggleModel(graph, model, enabled) {
+  const targets = bypassTargets(graph, model);
   if (!enabled) {
-    const targets = bypassTargets(graph, model);
     for (const node of targets) node.mode = MODE_BYPASS;
     bypassedByModel.set(model, targets);
     return targets;
   }
-  const targets = bypassedByModel.get(model) ?? [];
   for (const node of targets) node.mode = MODE_ACTIVE;
   bypassedByModel.delete(model);
+  return targets;
+}
+
+// Reapply a saved enabled state after a workflow loads.
+export function syncModel(model, app) {
+  if (!isModelNode(model)) return [];
+  const graph = model.graph ?? app?.graph;
+  if (!graph) return [];
+
+  const targets = bypassTargets(graph, model);
+  const mode = isModelEnabled(model) ? MODE_ACTIVE : MODE_BYPASS;
+  for (const node of targets) node.mode = mode;
   return targets;
 }
 

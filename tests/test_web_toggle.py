@@ -109,6 +109,75 @@ toggle.toggleModel(grouped, grouped.modelA, true);
 for (const entry of changed) assert.equal(entry.mode, 0);
 assert.equal(foreign.mode, 4);
 assert.equal(grouped.shared.mode, 0);
+
+// A SHARED group holds a loader used by enabled modelB and a loader nobody uses.
+function buildShared() {
+  const modelA = node(1, "UPAIModel", [15, 45], [20, 20], false);
+  const loaderA = node(2, "UPAILoader", [15, 80], [20, 20]);
+  const outA = node(3, "UPAIOutput", [15, 115], [20, 20]);
+  const modelB = node(4, "UPAIModel", [315, 45], [20, 20], true);
+  const loaderB = node(5, "UPAILoader", [315, 80], [20, 20]);
+  const outB = node(6, "UPAIOutput", [315, 115], [20, 20]);
+  const sharedLoader = node(200, "UPAILoader", [615, 80], [20, 20]);
+  const orphan = node(201, "UPAILoader", [615, 15], [20, 20]);
+  const links = [
+    [2, 1, 0, 3, 2, "MODEL"],
+    [3, 2, 0, 3, 1, "IMAGE"],
+    [4, 4, 0, 6, 2, "MODEL"],
+    [5, 5, 0, 6, 1, "IMAGE"],
+    [6, 200, 0, 6, 3, "IMAGE"],
+  ];
+  return {
+    nodes: [modelA, loaderA, outA, modelB, loaderB, outB, sharedLoader, orphan],
+    links,
+    groups: [
+      { title: "m1", bounding: [0, 0, 120, 150] },
+      { title: "m4", bounding: [300, 0, 120, 150] },
+      { title: "SHARED", bounding: [600, 0, 120, 150] },
+    ],
+    modelA,
+    loaderA,
+    outA,
+    modelB,
+    loaderB,
+    outB,
+    sharedLoader,
+    orphan,
+  };
+}
+
+// Enable recomputes from the graph, so a node added since disable is restored.
+const grown = build(true, false);
+toggle.toggleModel(grown, grown.modelA, false);
+const late = node(7, "UPAILoader", [15, 10], [20, 20]);
+late.mode = 4;
+grown.nodes.push(late);
+toggle.toggleModel(grown, grown.modelA, true);
+assert.equal(late.mode, 0);
+assert.equal(grown.modelA.mode, 0);
+
+// Load sync applies a saved enabled false.
+const loaded = build(true, false);
+loaded.modelA.widgets.find((widget) => widget.name === "enabled").value = false;
+toggle.syncModel(loaded.modelA, { graph: loaded });
+for (const id of [1, 2, 3]) {
+  assert.equal(loaded.nodes.find((entry) => entry.id === id).mode, 4);
+}
+assert.equal(loaded.shared.mode, 0);
+assert.equal(loaded.modelB.mode, 0);
+
+// A SHARED loader an enabled model needs stays active, an unused SHARED node is bypassed.
+const shared = buildShared();
+const sharedIds = ids(toggle.bypassTargets(shared, shared.modelA));
+assert.equal(sharedIds.includes(200), false);
+assert.equal(sharedIds.includes(201), true);
+toggle.syncModel(shared.modelA, { graph: shared });
+assert.equal(shared.sharedLoader.mode, 0);
+assert.equal(shared.orphan.mode, 4);
+assert.equal(shared.modelB.mode, 0);
+
+// A node that is not a UPAI Model is ignored by load sync.
+assert.deepEqual(toggle.syncModel(shared.loaderA, { graph: shared }), []);
 """
 
 
@@ -140,6 +209,8 @@ def test_toggle_source_contract() -> None:
 
     assert "./upai-toggle.js" in source
     assert "attachModelToggle(node, app, showToast)" in source
+    assert "loadedGraphNode" in source
+    assert "syncModel" in combined
     assert "refreshMissingModels" in combined
     assert "MODE_BYPASS = 4" in combined
 
