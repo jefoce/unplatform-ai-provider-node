@@ -203,6 +203,13 @@ def test_saved_mask_widgets_keep_their_positions() -> None:
     assert all(item.io_type == "BOOLEAN" for item in new_inputs)
     assert all(item.kwargs["default"] is True for item in new_inputs)
 
+    tool_values = [True, False, True, False, False, True, False]
+    saved_with_tools = [*saved_widgets, *tool_values]
+    assert len(saved_with_tools) == len(widget_inputs)
+    read_back = dict(zip((item.id for item in widget_inputs), saved_with_tools, strict=True))
+    assert [read_back[name] for name in MASK_TOOL_INPUTS] == tool_values
+    assert read_back["mode"] == "areas"
+
 
 @pytest.mark.parametrize(
     "name",

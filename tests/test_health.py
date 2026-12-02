@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 from aiohttp.test_utils import TestClient
-from conftest import assert_schema, make_client, make_runtime
+from conftest import assert_schema, load_schema, make_client, make_runtime
 from helpers import HEALTH, json_body
 
 import upai_provider.diskutil as diskutil_module
@@ -42,6 +42,18 @@ async def test_health(client: TestClient, runtime: Runtime) -> None:
         "tools.v2",
         "mask_tools.v1",
     ]
+
+
+async def test_health_advertises_mask_tools_once_and_last(client: TestClient) -> None:
+    body = await json_body(await client.get(HEALTH))
+    features = body["features"]
+
+    assert features.count("mask_tools.v1") == 1
+    assert features[-1] == "mask_tools.v1"
+
+    schema = load_schema("models")
+    assert schema["type"] == "object"
+    assert schema["properties"]["data"]["type"] == "array"
 
 
 async def test_health_reports_features(
