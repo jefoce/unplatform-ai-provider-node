@@ -505,6 +505,8 @@ Each mask must be an 8-bit grayscale (`L`) PNG at most 20 MiB and 16 megapixels.
 
 `capabilities.masks.tools` is an optional array of the enabled editor tools. The closed list, in order, is `brush`, `segment`, `ellipse`, `rect`, `eraser`, `invert` and `refine`. Absent means every tool is enabled. When several UPAI Mask nodes set tools, the exported value is their intersection, so a tool appears only when every mask node enables it. An export with no drawing tool enabled on any UPAI Mask node is invalid with the message `Enable at least one drawing tool on UPAI Mask`. The eraser, invert and refine tools do not count as drawing tools. The field is a hint for the client editor, not a server rule.
 
+The job route does not validate which editor tool produced a mask. The server receives only mask PNGs, so `capabilities.masks.tools` and the export error are a client hint and a packaging rule, not a runtime check.
+
 ### Mask areas
 
 An area is one mask item that masks image 1 and pairs it with a second image reference and its own prompt. Every area applies to image 1. The masked region comes from image 1, the content to place there comes from the image at `ref_index`, and `prompt` describes the edit. This is the UPAI Mask node in areas mode. The area mask and ref files resolve only inside the pack input directory, and a path outside it is treated as absent.

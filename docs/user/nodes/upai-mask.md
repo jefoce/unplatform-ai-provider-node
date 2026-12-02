@@ -55,6 +55,7 @@ The node has two modes. `single` takes one mask per slot. `areas` takes one mask
 - At most 8 masks, 4 image reference slots and 8 areas.
 - In areas mode every area applies to image 1 and each area can carry its own prompt and a second image reference. `ref_index` must name a different image reference slot.
 - The `mask` widget is a test file for the editor. At run time the app replaces it with the user's upload.
+- The drawing tool switches are a client hint and a packaging rule. The job route accepts any mask PNG and does not check which tool drew it.
 - `bbox_union` exists because a MASK batch cannot be collapsed to one frame with core nodes, and a graph that marks two rectangles at once needs one frame.
 
 ## Example
