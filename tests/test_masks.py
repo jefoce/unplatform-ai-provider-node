@@ -6,6 +6,7 @@ import base64
 import io
 import json
 import struct
+import subprocess
 import time
 import zlib
 from dataclasses import replace
@@ -43,6 +44,16 @@ from upai_provider.validation_image import validate_image
 
 SHA_A = "a" * 64
 SHA_B = "b" * 64
+WIDGET_TYPES = frozenset({"STRING", "INT", "FLOAT", "BOOLEAN", "COMBO"})
+MASK_TOOL_INPUTS = (
+    "tool_brush",
+    "tool_segment",
+    "tool_ellipse",
+    "tool_rect",
+    "tool_eraser",
+    "tool_invert",
+    "tool_refine",
+)
 
 
 def derive(prompt: dict[str, Any]):
@@ -133,6 +144,13 @@ def test_node_schema_has_the_mask_inputs_and_outputs() -> None:
         "area_strength",
         "area_bounds",
         "upai_areas",
+        "tool_brush",
+        "tool_segment",
+        "tool_ellipse",
+        "tool_rect",
+        "tool_eraser",
+        "tool_invert",
+        "tool_refine",
     ]
     assert [item.id for item in schema.outputs] == [
         "mask",
@@ -148,6 +166,42 @@ def test_node_schema_has_the_mask_inputs_and_outputs() -> None:
         "bbox_mask",
         "bbox_union",
     ]
+
+
+def test_saved_mask_widgets_keep_their_positions() -> None:
+    result = subprocess.run(  # noqa: S603
+        ["git", "show", "f08f344:workflows/qwen-2-1-upai.json"],  # noqa: S607
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    graph = json.loads(result.stdout)
+    saved = next(item for item in graph["nodes"] if item["id"] == 97)
+    saved_widgets = saved["widgets_values"]
+    schema = UPaiMask.define_schema()
+    widget_inputs = [item for item in schema.inputs if item.io_type in WIDGET_TYPES]
+
+    assert [item.id for item in widget_inputs[: len(saved_widgets)]] == [
+        "mode",
+        "index",
+        "image_index",
+        "required",
+        "invert",
+        "grow",
+        "blur",
+        "mask",
+        "ref_size",
+        "area_strength",
+        "area_bounds",
+        "upai_areas",
+    ]
+    assert saved_widgets == ["areas", 1, 1, True, False, 0, 0, "", 1024, 1.0, "default", ""]
+
+    new_inputs = widget_inputs[len(saved_widgets) :]
+    assert [item.id for item in new_inputs] == list(MASK_TOOL_INPUTS)
+    assert all(item.io_type == "BOOLEAN" for item in new_inputs)
+    assert all(item.kwargs["default"] is True for item in new_inputs)
 
 
 @pytest.mark.parametrize(

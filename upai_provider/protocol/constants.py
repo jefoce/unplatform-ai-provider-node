@@ -35,6 +35,16 @@ MASK_MAX_BYTES = 20_971_520
 MASK_MAX_PIXELS = 16_000_000
 MASK_MAX_PROMPT_CHARS = 500
 MASK_AREAS_MAX = 8
+MASK_TOOLS: tuple[str, ...] = (
+    "brush",
+    "segment",
+    "ellipse",
+    "rect",
+    "eraser",
+    "invert",
+    "refine",
+)
+MASK_DRAWING_TOOLS: tuple[str, ...] = ("brush", "segment", "ellipse", "rect")
 TOOL_OPTIONS_MAX = 8
 TOOL_OPTION_CHOICES_MAX = 8
 TOOL_OPTION_LABEL_MAX_CHARS = 24

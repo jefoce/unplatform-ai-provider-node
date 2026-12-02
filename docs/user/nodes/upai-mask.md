@@ -22,6 +22,13 @@ The node has two modes. `single` takes one mask per slot. `areas` takes one mask
 | `area_strength` | float | no | `1.0` | 0.0 to 2.0 |
 | `area_bounds` | combo | no | `default` | `default`, `mask bounds` |
 | `upai_areas` | string | no | empty | set by the job route |
+| `tool_brush` | boolean | no | `true` | true, false |
+| `tool_segment` | boolean | no | `true` | true, false |
+| `tool_ellipse` | boolean | no | `true` | true, false |
+| `tool_rect` | boolean | no | `true` | true, false |
+| `tool_eraser` | boolean | no | `true` | true, false |
+| `tool_invert` | boolean | no | `true` | true, false |
+| `tool_refine` | boolean | no | `true` | true, false |
 
 ## Outputs
 

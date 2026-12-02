@@ -379,6 +379,15 @@ Inputs:
 | `area_strength` | number | `1.0` | Area mask strength from 0 to 2. |
 | `area_bounds` | `default` or `mask bounds` | `default` | Restrict sampling to the mask bounds. |
 | `upai_areas` | string | empty | Area JSON written by the job route. Never typed by users. |
+| `tool_brush` | boolean | `true` | Show the brush tool in the mask editor. |
+| `tool_segment` | boolean | `true` | Show the segment tool in the mask editor. |
+| `tool_ellipse` | boolean | `true` | Show the ellipse tool in the mask editor. |
+| `tool_rect` | boolean | `true` | Show the rectangle tool in the mask editor. |
+| `tool_eraser` | boolean | `true` | Show the eraser tool in the mask editor. |
+| `tool_invert` | boolean | `true` | Show the invert tool in the mask editor. |
+| `tool_refine` | boolean | `true` | Show the refine tool in the mask editor. |
+
+Clearing the mask is not a tool and cannot be disabled.
 
 Outputs:
 

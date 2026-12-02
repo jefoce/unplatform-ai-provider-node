@@ -109,6 +109,41 @@ class UPaiMask(io.ComfyNode):
                     default="",
                     tooltip="Set by the job route, never typed by users.",
                 ),
+                io.Boolean.Input(
+                    "tool_brush",
+                    default=True,
+                    tooltip="Show the brush tool in the mask editor.",
+                ),
+                io.Boolean.Input(
+                    "tool_segment",
+                    default=True,
+                    tooltip="Show the segment tool in the mask editor.",
+                ),
+                io.Boolean.Input(
+                    "tool_ellipse",
+                    default=True,
+                    tooltip="Show the ellipse tool in the mask editor.",
+                ),
+                io.Boolean.Input(
+                    "tool_rect",
+                    default=True,
+                    tooltip="Show the rectangle tool in the mask editor.",
+                ),
+                io.Boolean.Input(
+                    "tool_eraser",
+                    default=True,
+                    tooltip="Show the eraser tool in the mask editor.",
+                ),
+                io.Boolean.Input(
+                    "tool_invert",
+                    default=True,
+                    tooltip="Show the invert tool in the mask editor.",
+                ),
+                io.Boolean.Input(
+                    "tool_refine",
+                    default=True,
+                    tooltip="Show the refine tool in the mask editor.",
+                ),
             ],
             outputs=[
                 io.Mask.Output("mask"),
@@ -163,8 +198,26 @@ class UPaiMask(io.ComfyNode):
         area_strength: float = 1.0,
         area_bounds: str = "default",
         upai_areas: str = "",
+        tool_brush: bool = True,
+        tool_segment: bool = True,
+        tool_ellipse: bool = True,
+        tool_rect: bool = True,
+        tool_eraser: bool = True,
+        tool_invert: bool = True,
+        tool_refine: bool = True,
     ) -> io.NodeOutput:
-        del index, image_index, required
+        del (
+            index,
+            image_index,
+            required,
+            tool_brush,
+            tool_segment,
+            tool_ellipse,
+            tool_rect,
+            tool_eraser,
+            tool_invert,
+            tool_refine,
+        )
         if mode == "areas":
             return cls._execute_areas(
                 invert=invert,
