@@ -42,11 +42,13 @@ from .protocol import (
 from .protocol.constants import (
     MASK_AREAS_MAX,
     MASK_MAX_PROMPT_CHARS,
+    MASK_TOOLS,
     RESTORE_DESCRIPTION_MAX_CHARS,
     RESTORE_LABEL_MAX_CHARS,
     TOOL_OPTION_LABEL_MAX_CHARS,
     TOOL_OPTION_NAME_PATTERN,
 )
+from .protocol.export import intersect_mask_tools
 
 _RESOLUTION_LABELS = {"video": VIDEO_RESOLUTIONS, "image": IMAGE_RESOLUTIONS}
 _REFERENCE_LABEL_PREFIX = "prompt_reference_label_"
@@ -281,6 +283,8 @@ def derive_capabilities(
     audio_output: bool | None = None
     masks: MasksCapability | None = None
     if graph.masks:
+        tools = intersect_mask_tools(graph.masks)
+        tools = () if tools == MASK_TOOLS else tools
         if any(binding.mode == "areas" for binding in graph.masks):
             masks = MasksCapability(
                 MASK_AREAS_MAX,
@@ -288,11 +292,13 @@ def derive_capabilities(
                 prompts=True,
                 areas=True,
                 max_prompt_chars=MASK_MAX_PROMPT_CHARS,
+                tools=tools,
             )
         else:
             masks = MasksCapability(
                 max(binding.index for binding in graph.masks),
                 any(binding.required for binding in graph.masks),
+                tools=tools,
             )
 
     restore: RestoreCapability | None = None

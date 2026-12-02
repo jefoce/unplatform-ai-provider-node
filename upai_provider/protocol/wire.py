@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 
 from .capabilities import Capabilities, ToolOption
+from .constants import MASK_TOOLS
 from .shapes import (
     CreateJobResponse,
     Health,
@@ -96,6 +97,8 @@ def capabilities_to_wire(capabilities: Capabilities) -> dict[str, object]:
         }
         if capabilities.masks.max_prompt_chars is not None:
             masks["max_prompt_chars"] = capabilities.masks.max_prompt_chars
+        if capabilities.masks.tools and set(capabilities.masks.tools) != set(MASK_TOOLS):
+            masks["tools"] = list(capabilities.masks.tools)
         data["masks"] = masks
 
     if capabilities.restore is not None:

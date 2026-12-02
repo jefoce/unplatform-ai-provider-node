@@ -9,6 +9,7 @@ from .export_fields import (
     _int,
     _obj,
     _optional_str,
+    _optional_strings,
     _str,
     _string_map,
     _strings,
@@ -125,6 +126,7 @@ def capabilities_from_data(value: object) -> Capabilities:
             _int(masks_obj, "max_prompt_chars")
             if masks_obj.get("max_prompt_chars") is not None
             else None,
+            tools=_optional_strings(masks_obj, "tools"),
         )
 
     restore = None

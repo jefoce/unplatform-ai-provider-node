@@ -140,6 +140,7 @@ class MasksCapability:
     prompts: bool = False
     areas: bool = False
     max_prompt_chars: int | None = None
+    tools: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

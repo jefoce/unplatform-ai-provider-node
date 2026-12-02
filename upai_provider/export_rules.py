@@ -27,7 +27,8 @@ from .export_graph import (
 )
 from .export_types import ModelGraph, NodeMap
 from .protocol import MaskBinding, RefBinding
-from .protocol.constants import MASK_IMAGE_INDEX_MAX, MASK_INDEX_MAX
+from .protocol.constants import MASK_DRAWING_TOOLS, MASK_IMAGE_INDEX_MAX, MASK_INDEX_MAX, MASK_TOOLS
+from .protocol.export import intersect_mask_tools
 from .protocol.shapes import ModelKind, ModelRole
 
 _REF_CLASSES = {
@@ -35,6 +36,10 @@ _REF_CLASSES = {
     NODE_UPAI_VIDEO_REF: "video",
     NODE_UPAI_AUDIO_REF: "audio",
 }
+
+
+def _enabled_tools(inputs: Mapping[str, object]) -> tuple[str, ...]:
+    return tuple(tool for tool in MASK_TOOLS if inputs.get(f"tool_{tool}") is not False)
 
 
 def model_graph(
@@ -120,6 +125,7 @@ def model_graph(
                 image_index,
                 _bool(inputs, "required"),
                 _text(inputs, "mode") or "single",
+                _enabled_tools(inputs),
             )
         )
 
@@ -133,6 +139,9 @@ def model_graph(
         invalid.append("Use one UPAI Mask in areas mode per workflow.")
     elif area_masks and single_masks:
         invalid.append("Use one mask mode per workflow.")
+
+    if masks and not any(tool in MASK_DRAWING_TOOLS for tool in intersect_mask_tools(tuple(masks))):
+        invalid.append("Enable at least one drawing tool on UPAI Mask")
 
     tool_nodes = tuple(
         sorted(
