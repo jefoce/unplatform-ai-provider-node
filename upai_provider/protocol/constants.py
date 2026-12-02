@@ -15,6 +15,7 @@ FEATURES: tuple[str, ...] = (
     "range.v1",
     "masks.v2",
     "tools.v2",
+    "mask_tools.v1",
 )
 
 MASK_INDEX_MAX = 8

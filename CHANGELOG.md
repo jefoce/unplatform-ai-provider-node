@@ -19,6 +19,7 @@
 - Example workflows for mask edit, mask areas, inpainting, background removal, image upscale and clean up.
 - UPAI Tool Option node and an optional `tool_options` request field, so a tool model can expose a number or choice value to the client.
 - `tools.v2` feature name, so clients detect the new tool roles and `tool_options`.
+- `mask_tools.v1` feature name, so clients detect the mask editor tool list on `capabilities.masks`.
 - Object remover and object mover workflows.
 - Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and GMFSS interpolation.
 - Model on and off toggle that bypasses a model's groups.

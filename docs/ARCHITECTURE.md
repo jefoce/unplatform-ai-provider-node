@@ -403,7 +403,7 @@ Access fields are `auth_required` and `lan_allowed`.
 | `max_inline_bytes` | Informational upper bound for a JSON body that carries one data URL. Per-reference caps still apply. |
 | `disk_free_bytes` | Minimum free bytes across the upload, result and data volumes, cached and refreshed every 5 s, `0` when unknown. |
 | `result_delete` | True when a client may delete a final job with `DELETE`. |
-| `features` | Protocol features the server reports: `tools.v1`, `masks.v1`, `outputs.v1`, `range.v1`, `masks.v2` and `tools.v2`. |
+| `features` | Protocol features the server reports: `tools.v1`, `masks.v1`, `outputs.v1`, `range.v1`, `masks.v2`, `tools.v2` and `mask_tools.v1`. |
 
 ## Tools
 

@@ -40,6 +40,7 @@ async def test_health(client: TestClient, runtime: Runtime) -> None:
         "range.v1",
         "masks.v2",
         "tools.v2",
+        "mask_tools.v1",
     ]
 
 
