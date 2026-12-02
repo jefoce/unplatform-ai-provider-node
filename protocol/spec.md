@@ -319,7 +319,8 @@ Capabilities common to every model:
 | `seed` | boolean | Whether the model accepts a seed. |
 | `reference_limits.image.max_bytes` | integer | Maximum bytes for one image reference. |
 | `reference_limits.image.formats` | array of string | Accepted image file extensions without the dot. |
-| `masks` | object or absent | Optional `{max, required, prompts, areas, max_prompt_chars}` mask limits. Absent when the graph has no UPAI Mask node. |
+| `masks` | object or absent | Optional `{max, required, prompts, areas, max_prompt_chars, tools}` mask limits. Absent when the graph has no UPAI Mask node. |
+| `masks.tools` | array of string or absent | Optional enabled mask editor tools from the closed list. Absent means every tool. |
 | `restore` | object or absent | Optional `{label, description}` display block. Present only for role `restore`. |
 
 `prompt.reference_label` is an optional template a client may use to build reference labels. Placeholders are `{kind}` for the lowercase kind, `{Kind}` for the capitalized kind, `{n}` for the 1-based slot and `{i}` for the 0-based slot. The template is at most 64 characters and must contain `{n}` or `{i}`. When absent, the client decides the label format. Optional and additive in `upai/1`.
@@ -499,6 +500,10 @@ A `masks` item has:
 | `ref_index` | integer | no | Image reference slot for the area, from 2 to the image reference count. Accepted when `capabilities.masks.areas` is true. |
 
 Each mask must be an 8-bit grayscale (`L`) PNG at most 20 MiB and 16 megapixels. A 1-bit (`1`) or `LA` PNG is also accepted, and the `L` channel is used. Its width and height must equal the bound image reference at its display size after EXIF orientation. A file over 20 MiB or over 16 megapixels returns `413` with `too_large` and `details.field` set to `masks[i].url`. A format failure or a size mismatch returns `400` with `invalid_request` and `details.field` set to `masks[i].url`. A mask whose `image_index` names an image reference slot the request does not carry returns `400` with `invalid_request`, message `mask needs image reference <n>`, and `details.field` set to `masks[i].image_index`.
+
+### Mask editor tools
+
+`capabilities.masks.tools` is an optional array of the enabled editor tools. The closed list, in order, is `brush`, `segment`, `ellipse`, `rect`, `eraser`, `invert` and `refine`. Absent means every tool is enabled. When several UPAI Mask nodes set tools, the exported value is their intersection, so a tool appears only when every mask node enables it. An export with no drawing tool enabled on any UPAI Mask node is invalid with the message `Enable at least one drawing tool on UPAI Mask`. The eraser, invert and refine tools do not count as drawing tools. The field is a hint for the client editor, not a server rule.
 
 ### Mask areas
 

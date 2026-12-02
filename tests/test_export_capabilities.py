@@ -6,6 +6,7 @@ from dataclasses import replace
 from typing import Any, cast
 
 import pytest
+from conftest import assert_schema, load_fixture
 from test_export_support import clean_up_prompt, copy_prompt, image_prompt, node
 
 from upai_provider.export_capabilities_io import capabilities_from_data, capabilities_to_data
@@ -147,3 +148,23 @@ def test_mask_tools_round_trip() -> None:
 
     assert restored.masks is not None
     assert restored.masks.tools == ("brush", "eraser")
+
+
+@pytest.mark.parametrize(
+    ("fixture", "expected"),
+    [
+        ("models-mask-tools-all.json", None),
+        ("models-mask-tools-brush-eraser.json", ["brush", "eraser"]),
+        (
+            "models-mask-tools-segment-off.json",
+            ["brush", "ellipse", "rect", "eraser", "invert", "refine"],
+        ),
+    ],
+)
+def test_mask_tool_fixtures_parse_and_wire(fixture: str, expected: list[str] | None) -> None:
+    document = load_fixture(fixture)
+    assert_schema(document, "models")
+    capabilities = capabilities_from_data(document["data"][0]["capabilities"])
+    masks = cast(dict[str, object], capabilities_to_wire(capabilities)["masks"])
+
+    assert masks.get("tools") == expected

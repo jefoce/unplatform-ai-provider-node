@@ -439,6 +439,23 @@
         "max_prompt_chars": {
           "type": "integer",
           "minimum": 1
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "brush",
+              "segment",
+              "ellipse",
+              "rect",
+              "eraser",
+              "invert",
+              "refine"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 1
         }
       },
       "additionalProperties": true
