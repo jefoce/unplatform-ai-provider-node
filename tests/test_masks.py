@@ -1080,12 +1080,11 @@ def area_request(
     )
 
 
-def test_empty_area_prompt_is_rejected() -> None:
-    with pytest.raises(ProtocolError) as raised:
-        validate_image(area_request(prompt=""), areas_model())
+def test_empty_area_prompt_is_treated_as_absent() -> None:
+    request = area_request(prompt="")
+    validate_image(request, areas_model())
 
-    assert raised.value.code == "invalid_request"
-    assert raised.value.details["field"] == "masks[0].prompt"
+    assert request.masks[0].prompt == ""
 
 
 def test_long_area_prompt_is_rejected() -> None:

@@ -381,19 +381,12 @@ def validate_mask_request(
                 details={"field": f"masks[{position}].image_index"},
             )
 
-        if block.areas and mask.prompt is not None:
-            if not mask.prompt:
-                raise ProtocolError(
-                    "invalid_request",
-                    "mask prompt must not be empty",
-                    details={"field": f"masks[{position}].prompt"},
-                )
-            if len(mask.prompt) > MASK_MAX_PROMPT_CHARS:
-                raise ProtocolError(
-                    "invalid_request",
-                    f"mask prompt exceeds {MASK_MAX_PROMPT_CHARS} characters",
-                    details={"field": f"masks[{position}].prompt"},
-                )
+        if block.areas and mask.prompt and len(mask.prompt) > MASK_MAX_PROMPT_CHARS:
+            raise ProtocolError(
+                "invalid_request",
+                f"mask prompt exceeds {MASK_MAX_PROMPT_CHARS} characters",
+                details={"field": f"masks[{position}].prompt"},
+            )
 
         if (
             block.areas

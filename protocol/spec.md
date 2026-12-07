@@ -512,7 +512,7 @@ The job route does not validate which editor tool produced a mask. The server re
 An area is one mask item that masks image 1 and pairs it with a second image reference and its own prompt. Every area applies to image 1. The masked region comes from image 1, the content to place there comes from the image at `ref_index`, and `prompt` describes the edit. This is the UPAI Mask node in areas mode. The area mask and ref files resolve only inside the pack input directory, and a path outside it is treated as absent.
 
 - `image_index` is optional and must be absent or 1. Any other value returns `400` with `invalid_request`, message `areas bind to image 1`, and `details.field` set to `masks[i].image_index`. Areas do not take refs by image slot.
-- `prompt` is optional and holds 1 to `capabilities.masks.max_prompt_chars` characters. An empty string or a longer prompt returns `400` with `invalid_request` and `details.field` set to `masks[i].prompt`.
+- `prompt` is optional and holds 1 to `capabilities.masks.max_prompt_chars` characters. An empty string is treated as no prompt. A longer prompt returns `400` with `invalid_request` and `details.field` set to `masks[i].prompt`.
 - `ref_index` is optional and names an image reference slot. It must be at least 2 and within the image references sent, so the first image reference can never be the area's own ref. A value outside those rules returns `400` with `invalid_request` and `details.field` set to `masks[i].ref_index`.
 - Several areas may share one `ref_index` with different prompts.
 
