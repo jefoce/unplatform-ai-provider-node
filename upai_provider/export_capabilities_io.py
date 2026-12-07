@@ -31,6 +31,7 @@ from .protocol import (
     capabilities_to_wire,
     split_reference_labels,
 )
+from .protocol.constants import MASK_TOOLS
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +71,17 @@ def _tool_options_from_data(value: object) -> tuple[ToolOption, ...]:
     return tuple(options)
 
 
-def capabilities_from_data(value: object) -> Capabilities:
+def _filter_mask_tools(tools: tuple[str, ...], export_id: str) -> tuple[str, ...]:
+    known = set(MASK_TOOLS)
+    dropped = [tool for tool in tools if tool not in known]
+    kept = {tool for tool in tools if tool in known}
+    if dropped:
+        logger.debug("export %s dropped unknown mask tools %s", export_id, dropped)
+
+    return tuple(tool for tool in MASK_TOOLS if tool in kept)
+
+
+def capabilities_from_data(value: object, *, export_id: str = "") -> Capabilities:
     obj = _obj(value, "capabilities")
     prompt = _obj(obj.get("prompt"), "capabilities.prompt")
     refs = _obj(obj.get("references"), "capabilities.references")
@@ -126,7 +137,7 @@ def capabilities_from_data(value: object) -> Capabilities:
             _int(masks_obj, "max_prompt_chars")
             if masks_obj.get("max_prompt_chars") is not None
             else None,
-            tools=_optional_strings(masks_obj, "tools"),
+            tools=_filter_mask_tools(_optional_strings(masks_obj, "tools"), export_id),
         )
 
     restore = None

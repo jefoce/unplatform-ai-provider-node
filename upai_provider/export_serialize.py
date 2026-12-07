@@ -168,8 +168,9 @@ def _model_from_data(value: object) -> tuple[ExportModel, str | None]:
     if role not in MODEL_ROLES:
         raise ValueError(f"model.role must be one of {', '.join(MODEL_ROLES)}")
 
+    model_id = _str(obj, "model_id")
     model = ExportModel(
-        model_id=_str(obj, "model_id"),
+        model_id=model_id,
         name=_str(obj, "name"),
         description=_str(obj, "description"),
         kind=cast(ModelKind, kind),
@@ -179,7 +180,7 @@ def _model_from_data(value: object) -> tuple[ExportModel, str | None]:
         ),
         output_node=_str(obj, "output_node"),
         bindings=_binding_from_data(obj.get("bindings")),
-        capabilities=capabilities_from_data(obj.get("capabilities")),
+        capabilities=capabilities_from_data(obj.get("capabilities"), export_id=model_id),
         role=cast(ModelRole, role),
         input_kind=_optional_kind(obj, "input_kind"),
         output_kind=_optional_kind(obj, "output_kind"),

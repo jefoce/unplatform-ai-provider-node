@@ -113,6 +113,42 @@ def _two_model_mask_prompt(first: dict[str, Any]) -> dict[str, Any]:
     return prompt
 
 
+def _tool_capabilities(tools: list[str]):
+    build = _derive(_mask_prompt())
+    data = capabilities_to_data(build.export.models[0].capabilities)
+    masks = cast(dict[str, object], data["masks"])
+    masks["tools"] = tools
+
+    return capabilities_from_data(data)
+
+
+def test_unknown_mask_tool_is_dropped_on_read() -> None:
+    capabilities = _tool_capabilities(["brush", "spray"])
+
+    assert capabilities.masks is not None
+    assert capabilities.masks.tools == ("brush",)
+    masks = cast(dict[str, object], capabilities_to_wire(capabilities)["masks"])
+    assert masks["tools"] == ["brush"]
+
+
+def test_all_unknown_mask_tools_read_as_all_on() -> None:
+    unknown = [f"unknown_{index}" for index in range(len(MASK_TOOLS))]
+
+    capabilities = _tool_capabilities(unknown)
+
+    assert capabilities.masks is not None
+    assert capabilities.masks.tools == ()
+    masks = cast(dict[str, object], capabilities_to_wire(capabilities)["masks"])
+    assert "tools" not in masks
+
+
+def test_duplicate_known_mask_tool_dedupes_on_read() -> None:
+    capabilities = _tool_capabilities(["rect", "brush", "rect"])
+
+    assert capabilities.masks is not None
+    assert capabilities.masks.tools == ("brush", "rect")
+
+
 def test_default_mask_tools_emit_no_field() -> None:
     build = _derive(_mask_prompt())
     masks = build.export.models[0].capabilities.masks
