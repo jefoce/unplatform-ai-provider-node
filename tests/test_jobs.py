@@ -359,6 +359,38 @@ async def test_probe_failure_leaves_fps_absent_without_failing_job(
     assert job.id in caplog.text
 
 
+async def test_video_stream_without_rate_leaves_fps_absent(
+    tmp_path: Path, clock: FakeClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _Stream:
+        average_rate = None
+
+    class _Streams:
+        video = [_Stream()]
+
+    class _Container:
+        streams = _Streams()
+
+        def __enter__(self) -> "_Container":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "0.mp4"
+    path.write_bytes(b"")
+    monkeypatch.setattr(jobs_output.av, "open", lambda *args, **kwargs: _Container())
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.output_fps == (None,)
+
+
 async def test_register_output_times_out_safely(
     tmp_path: Path,
     clock: FakeClock,

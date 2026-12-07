@@ -65,12 +65,16 @@ def _file_fps(job_id: str, name: str) -> float | None:
             if not streams:
                 return None
 
-            rate = float(streams[0].average_rate)
+            average_rate = streams[0].average_rate
     except (OSError, ValueError, FFmpegError) as exc:
         # A missing rate is cosmetic, so the job keeps its file and status.
         logger.debug("cannot read fps for job %s file %s: %s", job_id, name, exc)
         return None
 
+    if average_rate is None:
+        return None
+
+    rate = float(average_rate)
     return round(rate, 3) if rate > 0 else None
 
 
