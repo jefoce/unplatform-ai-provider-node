@@ -2786,7 +2786,7 @@
       "widgets_values": [
         "qwen-2-1",
         "Qwen 2.1",
-        "Text-to-image / image-to-image with up to 10 references.",
+        "Qwen image model for text-to-image and edits with up to 10 references.",
         "image",
         true,
         0.0,
@@ -3819,7 +3819,7 @@
       "widgets_values": [
         "qwen-2-1-head-swap",
         "Qwen 2.1 Head Swap",
-        "Image-to-image with 2 references. No prompt.",
+        "Puts the head from image 2 onto the person in image 1. No prompt.",
         "image",
         true,
         0.0,
@@ -4590,7 +4590,7 @@
       "widgets_values": [
         "qwen-2-1-body-swap",
         "Qwen 2.1 Body Swap",
-        "Image-to-image with 2 references. No prompt.",
+        "Puts the body and outfit from image 2 into the scene of image 1. No prompt.",
         "image",
         true,
         0.0,
@@ -6221,7 +6221,7 @@
       "widgets_values": [
         "qwen-2-1-outpaint",
         "Qwen 2.1 Outpaint",
-        "Image-to-image outpaint to the selected resolution and aspect. No prompt.",
+        "Extends image 1 to the chosen size and aspect. No prompt.",
         "image",
         true,
         0.0,
@@ -7992,7 +7992,7 @@
       "widgets_values": [
         "qwen-2-1-mask-areas",
         "Qwen 2.1 Mask Areas",
-        "Regional mask edit of one reference. Each area carries its own prompt and image reference.",
+        "Edits image 1 inside painted areas, each area with its own prompt.",
         "image",
         "generate",
         true,
@@ -10214,7 +10214,7 @@
       "widgets_values": [
         "qwen-2-1-object-remover",
         "Qwen 2.1 Object Remover",
-        "Paint the mask over the object. The pack draws a pure red box around the mask.",
+        "Removes the painted object from image 1 and fills in the background. No prompt.",
         "image",
         "generate",
         true,
@@ -11618,7 +11618,7 @@
       "widgets_values": [
         "qwen-2-1-object-mover",
         "Qwen 2.1 Object Mover",
-        "Paint the two area masks. The pack draws a pure red box around each area.",
+        "Moves the object in area 1 to area 2 on image 1. No prompt.",
         "image",
         "generate",
         true,

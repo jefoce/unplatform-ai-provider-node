@@ -431,7 +431,7 @@
       "widgets_values": [
         "minimax-h3",
         "MiniMax H3",
-        "Text-to-video / image-to-video with up to 9 image, 3 video and 3 audio references.",
+        "Start frame sets the first, end frame sets the last, other refs guide the clip.",
         "video",
         true,
         0.0,
@@ -560,7 +560,7 @@
       "widgets_values": [
         "minimax-h3-fast",
         "MiniMax H3 Fast",
-        "Fast text-to-video / image-to-video with up to 9 image, 3 video and 3 audio references.",
+        "Start frame sets the first, end frame sets the last, other refs guide the clip.",
         "video",
         true,
         0.0,

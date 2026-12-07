@@ -459,7 +459,7 @@
       "widgets_values": [
         "ltx-2-5",
         "LTX 2.5",
-        "Text-to-video / image-to-video / first-last-frame video with up to 2 frame references. Generates audio.",
+        "Start frame sets the first frame and end frame sets the last.",
         "video",
         true,
         0.0,

@@ -118,6 +118,21 @@ def test_saved_upai_areas_are_empty() -> None:
             assert node["widgets_values"][index] == "", path.name
 
 
+def test_model_descriptions_are_short_and_set() -> None:
+    for path in sorted(WORKFLOW_DIR.glob("*-upai.json")):
+        graph = json.loads(path.read_text(encoding="utf-8"))
+        for node in graph["nodes"]:
+            if node["type"] != "UPAIModel":
+                continue
+
+            widget_names = [entry["name"] for entry in node["inputs"] if "widget" in entry]
+            description = node["widgets_values"][widget_names.index("description")]
+            assert description, path.name
+            assert len(description) <= 100, (path.name, description)
+            assert ";" not in description, path.name
+            assert "\u2014" not in description, path.name
+
+
 def test_ltx_upscale_exports_with_refine_details_lora() -> None:
     build = _derive("ltx-2-5-upai.json")
 
