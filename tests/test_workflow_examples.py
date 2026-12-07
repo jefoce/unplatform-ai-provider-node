@@ -360,11 +360,26 @@ def _skill_hashes() -> dict[str, str]:
     return json.loads(SKILL_HASHES.read_text(encoding="utf-8"))
 
 
+def _skill_digest(data: bytes) -> str:
+    # The frozen hashes were taken from LF. Fold CRLF so a Windows checkout matches.
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def test_skill_files_are_frozen_at_0_1_1() -> None:
     expected = _skill_hashes()
     found = {f"workflows/{path.name}" for path in WORKFLOW_DIR.glob("*-skill.md")}
 
     assert found == set(expected)
     for name in sorted(found):
-        digest = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        digest = _skill_digest((ROOT / name).read_bytes())
         assert digest == expected[name], name
+
+
+def test_skill_freeze_accepts_a_crlf_checkout() -> None:
+    expected = _skill_hashes()
+    name = "workflows/qwen-2-1-skill.md"
+    lf = (ROOT / name).read_bytes().replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+
+    assert b"\r\n" in crlf
+    assert _skill_digest(crlf) == expected[name]
