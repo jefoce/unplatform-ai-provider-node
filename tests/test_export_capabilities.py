@@ -277,3 +277,14 @@ def test_mask_tool_fixtures_parse_and_wire(fixture: str, expected: list[str] | N
     masks = cast(dict[str, object], capabilities_to_wire(capabilities)["masks"])
 
     assert masks.get("tools") == expected
+
+
+def test_clean_up_model_requires_one_single_mask() -> None:
+    build = _derive(clean_up_prompt())
+
+    assert build.invalid_reasons == {}
+
+    masks = build.export.models[0].capabilities.masks
+    assert masks is not None
+    assert masks.max == 1
+    assert masks.required is True

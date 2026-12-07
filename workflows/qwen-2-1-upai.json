@@ -10216,7 +10216,7 @@
         "Qwen 2.1 Object Remover",
         "Paint the mask over the object. The pack draws a pure red box around the mask.",
         "image",
-        "clean_up",
+        "generate",
         true,
         0.0,
         "",

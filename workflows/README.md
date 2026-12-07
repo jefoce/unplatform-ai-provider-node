@@ -72,7 +72,7 @@
 <td width="90" align="center"><a href="qwen-2-1-readme.md"><img src="../docs/images/qwen-2-1.png" width="64" alt=""></a></td>
 <td>Qwen 2.1</td>
 <td>Image</td>
-<td>T2I, I2I ≤10 refs, head/body swap ≤2 refs, outpaint, mask areas, object remove/move</td>
+<td>T2I, I2I ≤10 refs, head/body swap ≤2 refs, outpaint, mask areas, I2I + mask</td>
 <td>12 GB</td>
 <td><a href="qwen-2-1-upai.json">JSON</a><br><a href="qwen-2-1-readme.md">Guide</a><br><a href="qwen-2-1-skill.md">Skill</a></td>
 </tr>

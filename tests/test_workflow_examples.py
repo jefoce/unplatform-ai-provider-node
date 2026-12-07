@@ -130,6 +130,34 @@ def test_ltx_upscale_exports_with_refine_details_lora() -> None:
     assert "ltx-2-19b-ic-lora-detailer" not in text
 
 
+def test_qwen_object_remover_exports_as_generate() -> None:
+    build = _derive("qwen-2-1-upai.json")
+
+    assert build.workflow_errors == ()
+    assert build.invalid_reasons == {}
+
+    remover = next(
+        model for model in build.export.models if model.model_id == "qwen-2-1-object-remover"
+    )
+    assert remover.role == "generate"
+    assert remover.kind == "image"
+
+    image_models = [
+        model.model_id
+        for model in build.export.models
+        if model.kind == "image" and model.role == "generate"
+    ]
+    tool_models = [model.model_id for model in build.export.models if model.role != "generate"]
+    assert "qwen-2-1-object-remover" in image_models
+    assert "qwen-2-1-object-remover" not in tool_models
+
+    masks = remover.capabilities.masks
+    assert masks is not None
+    assert masks.max == 1
+    assert masks.required is True
+    assert remover.capabilities.prompt.required is False
+
+
 def test_qwen_mask_areas_steps_match_the_template() -> None:
     build = _derive("qwen-2-1-upai.json")
 

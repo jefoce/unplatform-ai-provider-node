@@ -40,6 +40,7 @@
 - The masks request carries `image_index`, `prompt` and `ref_index` per item.
 - Video and audio references may be up to 1 GiB.
 - A mask workflow with no drawing tool enabled fails the export instead of publishing a dead mask editor.
+- The Qwen 2.1 object remover is a generate image model, so no shipped model uses the clean_up role.
 
 ### Fixed
 

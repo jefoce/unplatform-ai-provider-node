@@ -144,7 +144,7 @@ Masked image edit with one mask per area. Role `generate`.
 
 ## qwen-2-1-object-remover
 
-Removes one masked object. Role `clean_up`.
+Removes one masked object. Mode `I2I + mask`. Role `generate`.
 
 - References: exactly 1, required.
 - Mask: UPAI Mask named `Object Mask`, `single` mode, required, bound to image 1, grow 0, blur 0.
