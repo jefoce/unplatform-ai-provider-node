@@ -258,7 +258,7 @@ class UPaiOutput(io.ComfyNode):
                 io.Video.Input("video", optional=True),
                 io.Audio.Input("audio", optional=True),
                 io.Mask.Input("mask", optional=True),
-                io.Boolean.Input("mask_output", default=False),
+                io.Boolean.Input("mask_output", default=False, optional=True),
                 io.Float.Input("fps", default=DEFAULT_FPS, min=0.01, max=240.0, optional=True),
                 io.Combo.Input(
                     "format",

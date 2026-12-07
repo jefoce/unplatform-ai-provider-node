@@ -21,22 +21,27 @@ class UPaiToolOption(io.ComfyNode):
                 io.String.Input(
                     "name",
                     default="",
+                    optional=True,
                     tooltip="[a-z_.]{1,32}, unique per graph",
                 ),
-                io.Combo.Input("kind", options=list(KINDS), default=NUMBER),
-                io.Float.Input("min", default=0.0),
-                io.Float.Input("max", default=100.0),
-                io.Float.Input("step", default=1.0),
+                io.Combo.Input("kind", options=list(KINDS), default=NUMBER, optional=True),
+                io.Float.Input("min", default=0.0, optional=True),
+                io.Float.Input("max", default=100.0, optional=True),
+                io.Float.Input("step", default=1.0, optional=True),
                 io.String.Input(
                     "choices",
                     default="",
+                    optional=True,
                     tooltip="Comma list, at most 8, each [a-z0-9_]{1,16}",
                 ),
-                io.String.Input("default", default=""),
-                io.String.Input("label", default="", tooltip="At most 24 characters"),
+                io.String.Input("default", default="", optional=True),
+                io.String.Input(
+                    "label", default="", optional=True, tooltip="At most 24 characters"
+                ),
                 io.String.Input(
                     "value",
                     default="",
+                    optional=True,
                     tooltip="Set by the job route, never typed",
                 ),
             ],
@@ -73,15 +78,15 @@ class UPaiToolOption(io.ComfyNode):
     @classmethod
     def execute(
         cls,
-        name: str,
-        kind: str,
-        min: float,
-        max: float,
-        step: float,
-        choices: str,
-        default: str,
-        label: str,
-        value: str,
+        name: str = "",
+        kind: str = NUMBER,
+        min: float = 0.0,
+        max: float = 100.0,
+        step: float = 1.0,
+        choices: str = "",
+        default: str = "",
+        label: str = "",
+        value: str = "",
     ) -> io.NodeOutput:
         number, integer, text = resolve_option(kind, value, default, min, parse_choices(choices))
         return io.NodeOutput(number, integer, text)

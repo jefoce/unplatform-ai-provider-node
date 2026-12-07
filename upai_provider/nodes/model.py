@@ -21,7 +21,9 @@ class UPaiModel(io.ComfyNode):
                 io.String.Input("name", default=""),
                 io.String.Input("description", default="", multiline=True),
                 io.Combo.Input("kind", options=["video", "image"], default="video"),
-                io.Combo.Input("role", options=list(MODEL_ROLES), default="generate"),
+                io.Combo.Input(
+                    "role", options=list(MODEL_ROLES), default="generate", optional=True
+                ),
                 io.Boolean.Input("enabled", default=True),
                 io.Float.Input("price_per_run_usd", default=0.0, min=0.0, max=1000.0, step=0.001),
                 io.String.Input(

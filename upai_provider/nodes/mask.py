@@ -59,7 +59,9 @@ class UPaiMask(io.ComfyNode):
             display_name="UPAI Mask",
             category=CATEGORY,
             inputs=[
-                io.Combo.Input("mode", options=["single", "areas"], default="single"),
+                io.Combo.Input(
+                    "mode", options=["single", "areas"], default="single", optional=True
+                ),
                 io.Int.Input(
                     "index",
                     default=1,
@@ -91,6 +93,7 @@ class UPaiMask(io.ComfyNode):
                     min=MASK_REF_SIZE_MIN,
                     max=MASK_REF_SIZE_MAX,
                     step=1,
+                    optional=True,
                 ),
                 io.Clip.Input("clip", optional=True),
                 io.Conditioning.Input("conditioning", optional=True),
@@ -100,48 +103,60 @@ class UPaiMask(io.ComfyNode):
                     min=MASK_AREA_STRENGTH_MIN,
                     max=MASK_AREA_STRENGTH_MAX,
                     step=0.01,
+                    optional=True,
                 ),
                 io.Combo.Input(
-                    "area_bounds", options=["default", "mask bounds"], default="default"
+                    "area_bounds",
+                    options=["default", "mask bounds"],
+                    default="default",
+                    optional=True,
                 ),
                 io.String.Input(
                     "upai_areas",
                     default="",
+                    optional=True,
                     tooltip="Set by the job route, never typed by users.",
                 ),
                 io.Boolean.Input(
                     "tool_brush",
                     default=True,
+                    optional=True,
                     tooltip="Show the brush tool in the mask editor.",
                 ),
                 io.Boolean.Input(
                     "tool_segment",
                     default=True,
+                    optional=True,
                     tooltip="Show the segment tool in the mask editor.",
                 ),
                 io.Boolean.Input(
                     "tool_ellipse",
                     default=True,
+                    optional=True,
                     tooltip="Show the ellipse tool in the mask editor.",
                 ),
                 io.Boolean.Input(
                     "tool_rect",
                     default=True,
+                    optional=True,
                     tooltip="Show the rectangle tool in the mask editor.",
                 ),
                 io.Boolean.Input(
                     "tool_eraser",
                     default=True,
+                    optional=True,
                     tooltip="Show the eraser tool in the mask editor.",
                 ),
                 io.Boolean.Input(
                     "tool_invert",
                     default=True,
+                    optional=True,
                     tooltip="Show the invert tool in the mask editor.",
                 ),
                 io.Boolean.Input(
                     "tool_refine",
                     default=True,
+                    optional=True,
                     tooltip="Show the refine tool in the mask editor.",
                 ),
             ],
