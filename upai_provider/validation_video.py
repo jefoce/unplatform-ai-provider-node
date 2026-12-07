@@ -24,7 +24,7 @@ def validate_video(request: VideoJobRequest, model: Model) -> None:
     duration = capabilities.duration
     if duration is not None:
         value = duration.default if request.duration is None else request.duration
-        if not float(value).is_integer():
+        if request.duration is not None and not float(value).is_integer():
             raise ProtocolError(
                 "invalid_request",
                 "duration must be an integer",
