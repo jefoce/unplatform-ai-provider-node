@@ -732,3 +732,159 @@ def test_duplicate_tool_option_names_are_rejected() -> None:
     build = derive(prompt)
 
     assert "tool option names must be unique" in build.invalid_reasons["sdxl"]
+
+
+def test_size_override_unknown_labels_warn() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "2K 4:5 = 1024x1024"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 2K x 4:5 is not a known resolution and aspect" in (
+        build.warnings
+    )
+
+
+def test_size_override_malformed_line_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "480p 16:9"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 480p 16:9 is malformed" in build.warnings
+
+
+def test_size_override_unknown_resolution_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "9000p 16:9 = 480x480"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 9000p x 16:9 is not a known resolution" in build.warnings
+
+
+def test_size_override_unknown_aspect_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "480p 4:5 = 480x480"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 480p x 4:5 is not a known aspect" in build.warnings
+
+
+def test_size_override_misaligned_size_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "480p 16:9 = 480x481"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 480p x 16:9 = 480x481 is not a multiple of 16" in build.warnings
+
+
+def test_size_override_duplicate_key_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "480p 16:9 = 832x480\n480p 16:9 = 848x480"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 2: 480p x 16:9 repeats an earlier size" in build.warnings
+
+
+def test_valid_size_overrides_produce_no_warnings() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = (
+        "480p 16:9 = 832x480\n480p 9:16 = 480x832\n720p 16:9 = 1280x736\n720p 9:16 = 736x1280"
+    )
+
+    build = derive(prompt)
+
+    assert not [warning for warning in build.warnings if "size_overrides" in warning]
+
+
+def test_resolutions_empty_entry_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["resolutions"] = "480p,,720p"
+
+    build = derive(prompt)
+
+    assert "resolutions has an empty entry" in build.warnings
+
+
+def test_aspect_ratios_empty_entry_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["aspect_ratios"] = "16:9,,9:16"
+
+    build = derive(prompt)
+
+    assert "aspect_ratios has an empty entry" in build.warnings
+
+
+def test_aspect_ratios_malformed_entry_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["aspect_ratios"] = "16:9,banana"
+
+    build = derive(prompt)
+
+    assert "aspect_ratios entry banana is not a width:height ratio" in build.warnings
+
+
+def test_aspect_ratio_special_label_is_not_warned() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["aspect_ratios"] = "source"
+    prompt["7"]["inputs"]["size_overrides"] = "480p source = 832x480"
+
+    build = derive(prompt)
+
+    assert not [warning for warning in build.warnings if "width:height ratio" in warning]
+
+
+def test_tool_option_malformed_choice_warns() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option(
+        "blur_background.mode", kind="choice", choices="x2,Bad", default="x2"
+    )
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert (
+        "tool option blur_background.mode choices entry 'Bad' must match [a-z0-9_]{1,16}"
+        in build.warnings
+    )
+
+
+def test_tool_option_empty_choice_entry_warns() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option(
+        "blur_background.mode", kind="choice", choices="x2,,x4", default="x2"
+    )
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert "tool option blur_background.mode choices has an empty entry" in build.warnings
+
+
+def test_tool_option_empty_choices_warns() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option("blur_background.mode", kind="choice", choices="")
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert "tool option blur_background.mode choices is empty" in build.warnings
+
+
+def test_tool_option_too_many_choices_warns() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option(
+        "blur_background.mode",
+        kind="choice",
+        choices="a,b,c,d,e,f,g,h,i",
+        default="a",
+    )
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert "tool option blur_background.mode choices has more than 8 entries" in (build.warnings)

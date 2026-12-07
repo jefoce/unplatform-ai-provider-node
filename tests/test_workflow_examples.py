@@ -426,3 +426,20 @@ def test_skill_freeze_accepts_a_crlf_checkout() -> None:
 
     assert b"\r\n" in crlf
     assert _skill_digest(crlf) == expected[name]
+
+
+@pytest.mark.parametrize(
+    "name",
+    sorted(path.name for path in WORKFLOW_DIR.glob("*-upai.json")),
+)
+def test_saved_workflows_export_without_settings_warnings(name: str) -> None:
+    build = _derive(name)
+
+    assert [
+        warning
+        for warning in build.warnings
+        if "size_overrides" in warning
+        or "resolution" in warning
+        or "aspect" in warning
+        or "choice" in warning
+    ] == []

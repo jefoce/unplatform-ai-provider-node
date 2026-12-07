@@ -20,7 +20,12 @@ from .export_capability_limits import (
     _reference,
     _text,
 )
-from .export_sizing import build_sizes, override_resolutions
+from .export_sizing import (
+    aspect_warnings,
+    build_sizes,
+    override_resolutions,
+    override_warnings,
+)
 from .export_types import ModelGraph
 from .protocol import (
     Capabilities,
@@ -45,6 +50,8 @@ from .protocol.constants import (
     MASK_TOOLS,
     RESTORE_DESCRIPTION_MAX_CHARS,
     RESTORE_LABEL_MAX_CHARS,
+    TOOL_OPTION_CHOICE_PATTERN,
+    TOOL_OPTION_CHOICES_MAX,
     TOOL_OPTION_LABEL_MAX_CHARS,
     TOOL_OPTION_NAME_PATTERN,
 )
@@ -89,6 +96,14 @@ def _labels(inputs: Mapping[str, object], name: str) -> tuple[str, ...]:
     return ()
 
 
+def _empty_entry_warnings(raw: object, field: str) -> tuple[str, ...]:
+    """Warn about an empty entry between commas. An empty value has no entries."""
+    if not isinstance(raw, str) or raw == "":
+        return ()
+
+    return tuple(f"{field} has an empty entry" for item in raw.split(",") if not item.strip())
+
+
 def _reference_limits() -> ReferenceLimits:
     return ReferenceLimits(ReferenceLimit(REFERENCE_MAX_BYTES, ALLOWED_IMAGE_FORMATS))
 
@@ -103,7 +118,29 @@ def _has_link(inputs: Mapping[str, object], name: str) -> bool:
     )
 
 
-def _tool_options(graph: ModelGraph, invalid: list[str]) -> tuple[ToolOption, ...]:
+def _choice_warnings(inputs: Mapping[str, object], name: str, warnings: list[str]) -> None:
+    """Warn about the choice entries a saved graph can hold without validation."""
+    raw = _text(inputs, "choices")
+    choices = _labels(inputs, "choices")
+    if raw == "":
+        warnings.append(f"tool option {name} choices is empty")
+    elif any(not item.strip() for item in raw.split(",")):
+        warnings.append(f"tool option {name} choices has an empty entry")
+
+    for choice in choices:
+        if TOOL_OPTION_CHOICE_PATTERN.fullmatch(choice) is None:
+            warnings.append(
+                f"tool option {name} choices entry {choice!r} must match [a-z0-9_]{{1,16}}"
+            )
+    if len(choices) > TOOL_OPTION_CHOICES_MAX:
+        warnings.append(
+            f"tool option {name} choices has more than {TOOL_OPTION_CHOICES_MAX} entries"
+        )
+
+
+def _tool_options(
+    graph: ModelGraph, invalid: list[str], warnings: list[str]
+) -> tuple[ToolOption, ...]:
     options: list[ToolOption] = []
     seen: set[str] = set()
     for node_id in graph.tool_nodes:
@@ -125,6 +162,7 @@ def _tool_options(graph: ModelGraph, invalid: list[str]) -> tuple[ToolOption, ..
 
         kind = _text(inputs, "kind").strip() or "number"
         if kind == "choice":
+            _choice_warnings(inputs, name, warnings)
             choices = _labels(inputs, "choices")
             default = _text(inputs, "default").strip()
             options.append(
@@ -203,12 +241,14 @@ def _prompt(graph: ModelGraph, invalid: list[str], warnings: list[str]) -> Promp
 
 
 def _settings(
-    graph: ModelGraph,
+    graph: ModelGraph, warnings: list[str]
 ) -> tuple[Mapping[str, object], tuple[str, ...], tuple[str, ...], int, str]:
     if graph.settings_node is None:
         return {}, (), (), 16, ""
 
     inputs = _inputs(graph.nodes.get(graph.settings_node))
+    warnings.extend(_empty_entry_warnings(inputs.get("resolutions"), "resolutions"))
+    warnings.extend(_empty_entry_warnings(inputs.get("aspect_ratios"), "aspect_ratios"))
     resolutions = _labels(inputs, "resolutions")
     aspect_ratios = _labels(inputs, "aspect_ratios")
     align = _int(inputs, "align", 16) or 16
@@ -224,7 +264,10 @@ def derive_capabilities(
     warnings: list[str] = []
     limits = _inputs(graph.nodes.get(graph.limits_node)) if graph.limits_node else {}
 
-    settings, resolutions, aspect_ratios, align, overrides = _settings(graph)
+    settings, resolutions, aspect_ratios, align, overrides = _settings(graph, warnings)
+    raw_resolutions = resolutions
+    warnings.extend(override_warnings(overrides, raw_resolutions, aspect_ratios, align))
+    warnings.extend(aspect_warnings(aspect_ratios, overrides))
     if graph.settings_node is None:
         invalid.append("model has no UPAI Settings node")
 
@@ -354,7 +397,7 @@ def derive_capabilities(
         count=count,
         masks=masks,
         restore=restore,
-        tool_options=_tool_options(graph, invalid),
+        tool_options=_tool_options(graph, invalid, warnings),
     )
     reason = "; ".join(invalid) if invalid else None
     return CapabilityResult(capabilities, reason, tuple(warnings))
