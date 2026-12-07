@@ -5,8 +5,8 @@ from __future__ import annotations
 import base64
 import io
 import json
+import re
 import struct
-import subprocess
 import time
 import zlib
 from dataclasses import replace
@@ -169,15 +169,9 @@ def test_node_schema_has_the_mask_inputs_and_outputs() -> None:
 
 
 def test_saved_mask_widgets_keep_their_positions() -> None:
-    result = subprocess.run(  # noqa: S603
-        ["git", "show", "f08f344:workflows/qwen-2-1-upai.json"],  # noqa: S607
-        cwd=Path(__file__).resolve().parents[1],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    graph = json.loads(result.stdout)
-    saved = next(item for item in graph["nodes"] if item["id"] == 97)
+    fixture = Path(__file__).resolve().parent / "fixtures" / "mask-widgets-0.2.0.json"
+    saved = json.loads(fixture.read_text(encoding="utf-8"))
+    assert saved["node_id"] == 97
     saved_widgets = saved["widgets_values"]
     schema = UPaiMask.define_schema()
     widget_inputs = [item for item in schema.inputs if item.io_type in WIDGET_TYPES]
@@ -209,6 +203,20 @@ def test_saved_mask_widgets_keep_their_positions() -> None:
     read_back = dict(zip((item.id for item in widget_inputs), saved_with_tools, strict=True))
     assert [read_back[name] for name in MASK_TOOL_INPUTS] == tool_values
     assert read_back["mode"] == "areas"
+
+
+def test_tests_do_not_read_fixtures_with_git_show() -> None:
+    git_word = "git"
+    show_word = "show"
+    pattern = re.compile(rf"\b{git_word}\b[^\n]*\b{show_word}\b")
+    tests_dir = Path(__file__).resolve().parent
+    offenders = sorted(
+        str(path.relative_to(tests_dir))
+        for path in tests_dir.rglob("*.py")
+        if pattern.search(path.read_text(encoding="utf-8"))
+    )
+
+    assert not offenders, f"forbidden git command in tests: {offenders}"
 
 
 @pytest.mark.parametrize(
