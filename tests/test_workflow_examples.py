@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
-import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +16,7 @@ from upai_provider.protocol.constants import MASK_AREAS_MAX, MASK_MAX_PROMPT_CHA
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_DIR = ROOT / "workflows"
 GRAPH_DIR = Path(__file__).resolve().parent / "graphs"
-FROZEN_SKILL_COMMIT = "1aa0568"
+SKILL_HASHES = Path(__file__).resolve().parent / "fixtures" / "skill-hashes-0.1.1.json"
 _WIDGET_TYPES = frozenset({"STRING", "INT", "FLOAT", "BOOLEAN", "COMBO"})
 
 
@@ -356,39 +356,15 @@ def test_synthetic_mask_graphs_export_without_workflow_errors(name: str, areas: 
         assert masks.max_prompt_chars is None
 
 
-def _git(*args: str) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run(  # noqa: S603
-        ["git", *args],  # noqa: S607
-        cwd=ROOT,
-        capture_output=True,
-        check=False,
-    )
-
-
-def _skill_files() -> set[str]:
-    return {path.name for path in WORKFLOW_DIR.glob("*-skill.md")}
-
-
-def _skill_files_at(commit: str) -> set[str]:
-    result = _git("ls-tree", "--name-only", f"{commit}:workflows")
-    result.check_returncode()
-
-    return {
-        Path(line).name
-        for line in result.stdout.decode().splitlines()
-        if line.endswith("-skill.md")
-    }
+def _skill_hashes() -> dict[str, str]:
+    return json.loads(SKILL_HASHES.read_text(encoding="utf-8"))
 
 
 def test_skill_files_are_frozen_at_0_1_1() -> None:
-    if (
-        _git("rev-parse", "--verify", "--quiet", f"{FROZEN_SKILL_COMMIT}^{{commit}}").returncode
-        != 0
-    ):
-        pytest.skip(f"commit {FROZEN_SKILL_COMMIT} is not in this checkout")
+    expected = _skill_hashes()
+    found = {f"workflows/{path.name}" for path in WORKFLOW_DIR.glob("*-skill.md")}
 
-    assert _skill_files() == _skill_files_at(FROZEN_SKILL_COMMIT)
-    for name in sorted(_skill_files()):
-        frozen = _git("show", f"{FROZEN_SKILL_COMMIT}:workflows/{name}")
-        frozen.check_returncode()
-        assert (WORKFLOW_DIR / name).read_bytes() == frozen.stdout, name
+    assert found == set(expected)
+    for name in sorted(found):
+        digest = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        assert digest == expected[name], name

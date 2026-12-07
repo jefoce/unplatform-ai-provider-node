@@ -205,18 +205,29 @@ def test_saved_mask_widgets_keep_their_positions() -> None:
     assert read_back["mode"] == "areas"
 
 
-def test_tests_do_not_read_fixtures_with_git_show() -> None:
+# These modules drive external tools under test and may spawn processes.
+_EXTERNAL_TOOL_TESTS = frozenset(
+    {
+        "e2e/conftest.py",
+        "test_release_version_script.py",
+        "test_web_toggle.py",
+    }
+)
+
+
+def test_tests_do_not_shell_out() -> None:
+    subprocess_word = "sub" + "process"  # avoid matching this test itself
     git_word = "git"
-    show_word = "show"
-    pattern = re.compile(rf"\b{git_word}\b[^\n]*\b{show_word}\b")
+    pattern = re.compile(rf"\b{subprocess_word}\b|\b{git_word}\s")
     tests_dir = Path(__file__).resolve().parent
     offenders = sorted(
-        str(path.relative_to(tests_dir))
+        relative
         for path in tests_dir.rglob("*.py")
-        if pattern.search(path.read_text(encoding="utf-8"))
+        if (relative := path.relative_to(tests_dir).as_posix()) not in _EXTERNAL_TOOL_TESTS
+        and pattern.search(path.read_text(encoding="utf-8"))
     )
 
-    assert not offenders, f"forbidden git command in tests: {offenders}"
+    assert not offenders, f"forbidden {subprocess_word} or {git_word} call in tests: {offenders}"
 
 
 @pytest.mark.parametrize(
