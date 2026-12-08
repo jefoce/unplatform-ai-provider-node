@@ -18,6 +18,13 @@ WORKFLOW_DIR = ROOT / "workflows"
 GRAPH_DIR = Path(__file__).resolve().parent / "graphs"
 SKILL_HASHES = Path(__file__).resolve().parent / "fixtures" / "skill-hashes-0.1.1.json"
 _WIDGET_TYPES = frozenset({"STRING", "INT", "FLOAT", "BOOLEAN", "COMBO"})
+# GMFSS Fortuna VFI fetches its weights into ckpts/gmfss_fortuna, not models.
+_DOWNLOAD_EXEMPT_NODE_TYPES = frozenset({"GMFSS Fortuna VFI"})
+# Model loaders whose type name does not contain "Loader".
+_EXTRA_MODEL_LOADERS = frozenset(
+    {"SeedVR2LoadDiTModel", "SeedVR2LoadVAEModel", "AutoDownloadBiRefNetModel"}
+)
+_MODEL_FILE_SUFFIXES = (".safetensors", ".gguf", ".ckpt", ".pt", ".pth", ".bin")
 
 
 def _mask_widget_names() -> tuple[str, ...]:
@@ -131,6 +138,58 @@ def test_model_descriptions_are_short_and_set() -> None:
             assert len(description) <= 100, (path.name, description)
             assert ";" not in description, path.name
             assert "\u2014" not in description, path.name
+
+
+def _is_model_loader(node_type: str) -> bool:
+    return "Loader" in node_type or node_type in _EXTRA_MODEL_LOADERS
+
+
+def _model_files(node: dict[str, Any]) -> set[str]:
+    # Loader widgets keep the model file name among scalar widget values.
+    return {
+        value
+        for value in node.get("widgets_values") or []
+        if isinstance(value, str) and value.endswith(_MODEL_FILE_SUFFIXES)
+    }
+
+
+def test_model_loaders_carry_download_metadata() -> None:
+    for path in sorted(WORKFLOW_DIR.glob("*-upai.json")):
+        graph = json.loads(path.read_text(encoding="utf-8"))
+        nodes = graph["nodes"]
+        # A loader may reuse a file another loader already declares with metadata.
+        declared = {
+            entry["name"]
+            for node in nodes
+            for entry in (node.get("properties") or {}).get("models") or []
+            if isinstance(entry, dict) and entry.get("name")
+        }
+        for node in nodes:
+            node_type = node["type"]
+            if not _is_model_loader(node_type) or node_type in _DOWNLOAD_EXEMPT_NODE_TYPES:
+                continue
+
+            models = (node.get("properties") or {}).get("models")
+            if not models:
+                loaded = _model_files(node)
+                assert loaded and loaded <= declared, (path.name, node["id"], node_type)
+                continue
+
+            assert isinstance(models, list), (path.name, node["id"], node_type)
+            for entry in models:
+                assert entry.get("name"), (path.name, node["id"], node_type)
+                assert entry.get("directory"), (path.name, node["id"], node_type)
+                url = entry.get("url")
+                assert isinstance(url, str) and url.startswith("https://"), (
+                    path.name,
+                    node["id"],
+                    node_type,
+                )
+
+    core = json.loads((WORKFLOW_DIR / "core-tools-upai.json").read_text(encoding="utf-8"))
+    node_36 = next(node for node in core["nodes"] if node["id"] == 36)
+    assert node_36["type"] in _DOWNLOAD_EXEMPT_NODE_TYPES
+    assert "models" not in (node_36.get("properties") or {})
 
 
 def test_ltx_upscale_exports_with_refine_details_lora() -> None:

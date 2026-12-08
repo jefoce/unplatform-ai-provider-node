@@ -185,4 +185,4 @@ No segment group is included. SAM 3.1 uses the Meta SAM License, which is not pe
 
 - The SeedVR2 device widgets are set to `cuda:0`. Change them to `mps` or `cpu` when that is the device you use.
 - The workflow references model file names only. It contains no model files and no absolute paths.
-- ComfyUI can offer downloads for the SeedVR2, BiRefNet and GMFSS weights from the workflow error tab. The 7B mixed block35 file may need a manual download from the AInVFX repository.
+- The SeedVR2 and BiRefNet loaders carry download links for the workflow error tab, while the GMFSS Fortuna pack fetches its own weights into `ckpts/gmfss_fortuna`, not `models`, so the models dialog does not offer them. The 7B mixed block35 file may need a manual download from the AInVFX repository.
