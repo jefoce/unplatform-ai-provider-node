@@ -74,6 +74,54 @@
         }
       ]
     },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "url",
+          "media_type",
+          "role"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "media_type": {
+            "enum": [
+              "image/png",
+              "image/jpeg",
+              "image/webp",
+              "image/gif",
+              "video/mp4",
+              "video/webm",
+              "audio/wav",
+              "audio/mpeg",
+              "audio/flac",
+              "audio/mp4",
+              "audio/ogg"
+            ]
+          },
+          "role": {
+            "enum": [
+              "primary",
+              "mask"
+            ]
+          },
+          "fps": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": true
+      }
+    },
     "error": {
       "type": [
         "string",

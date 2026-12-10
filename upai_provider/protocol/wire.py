@@ -2,11 +2,13 @@
 
 from collections.abc import Mapping
 
-from .capabilities import Capabilities
+from .capabilities import Capabilities, ToolOption
+from .constants import MASK_TOOLS
 from .shapes import (
     CreateJobResponse,
     Health,
     Job,
+    JobOutput,
     JobProgress,
     Model,
     SyncImageResponse,
@@ -86,7 +88,46 @@ def capabilities_to_wire(capabilities: Capabilities) -> dict[str, object]:
     if capabilities.count is not None:
         data["count"] = {"max": capabilities.count.max}
 
+    if capabilities.masks is not None:
+        masks: dict[str, object] = {
+            "max": capabilities.masks.max,
+            "required": capabilities.masks.required,
+            "prompts": capabilities.masks.prompts,
+            "areas": capabilities.masks.areas,
+        }
+        if capabilities.masks.max_prompt_chars is not None:
+            masks["max_prompt_chars"] = capabilities.masks.max_prompt_chars
+        if capabilities.masks.tools and set(capabilities.masks.tools) != set(MASK_TOOLS):
+            masks["tools"] = list(capabilities.masks.tools)
+        data["masks"] = masks
+
+    if capabilities.restore is not None:
+        restore: dict[str, object] = {"label": capabilities.restore.label}
+        if capabilities.restore.description is not None:
+            restore["description"] = capabilities.restore.description
+        data["restore"] = restore
+
+    if capabilities.tool_options:
+        data["tool_options"] = [
+            _tool_option_to_wire(option) for option in capabilities.tool_options
+        ]
+
     return data
+
+
+def _tool_option_to_wire(option: ToolOption) -> dict[str, object]:
+    entry: dict[str, object] = {"name": option.name, "kind": option.kind, "label": option.label}
+    if option.min is not None:
+        entry["min"] = option.min
+    if option.max is not None:
+        entry["max"] = option.max
+    if option.step is not None:
+        entry["step"] = option.step
+    entry["default"] = option.default
+    if option.choices is not None:
+        entry["choices"] = list(option.choices)
+
+    return entry
 
 
 def _model_to_wire(model: Model) -> dict[str, object]:
@@ -95,6 +136,7 @@ def _model_to_wire(model: Model) -> dict[str, object]:
         "name": model.name,
         "description": model.description,
         "kind": model.kind,
+        "role": model.role,
         "status": model.status,
         "status_reason": model.status_reason,
         "updated_at": model.updated_at,
@@ -103,6 +145,12 @@ def _model_to_wire(model: Model) -> dict[str, object]:
     }
     if model.workflow is not None:
         data["workflow"] = {"id": model.workflow.id, "name": model.workflow.name}
+
+    if model.input_kind is not None:
+        data["input_kind"] = model.input_kind
+
+    if model.output_kind is not None:
+        data["output_kind"] = model.output_kind
 
     return data
 
@@ -123,7 +171,7 @@ def _progress_to_wire(progress: JobProgress | None) -> dict[str, object] | None:
 
 def health_to_wire(health: Health) -> dict[str, object]:
     """Serialize GET /health."""
-    return {
+    data: dict[str, object] = {
         "protocol": health.protocol,
         "server": health.server,
         "server_version": health.server_version,
@@ -140,6 +188,10 @@ def health_to_wire(health: Health) -> dict[str, object]:
         "disk_free_bytes": health.disk_free_bytes,
         "result_delete": health.result_delete,
     }
+    if health.features:
+        data["features"] = list(health.features)
+
+    return data
 
 
 def models_to_wire(models: tuple[Model, ...]) -> dict[str, object]:
@@ -147,9 +199,22 @@ def models_to_wire(models: tuple[Model, ...]) -> dict[str, object]:
     return {"data": [_model_to_wire(model) for model in models]}
 
 
+def _output_to_wire(output: JobOutput) -> dict[str, object]:
+    data: dict[str, object] = {
+        "index": output.index,
+        "url": output.url,
+        "media_type": output.media_type,
+        "role": output.role,
+    }
+    if output.fps is not None:
+        data["fps"] = output.fps
+
+    return data
+
+
 def job_to_wire(job: Job) -> dict[str, object]:
     """Serialize a job. Internal file paths stay out of the wire."""
-    return {
+    data: dict[str, object] = {
         "id": job.id,
         "kind": job.kind,
         "model": job.model,
@@ -157,13 +222,21 @@ def job_to_wire(job: Job) -> dict[str, object]:
         "progress": _progress_to_wire(job.progress),
         "seed": job.seed,
         "urls": list(job.urls) if job.urls is not None else None,
-        "error": job.error,
-        "usage": {"cost": job.usage_cost},
-        "created_at": job.created_at,
-        "started_at": job.started_at,
-        "finished_at": job.finished_at,
-        "expires_at": job.expires_at,
     }
+    if job.outputs:
+        data["outputs"] = [_output_to_wire(output) for output in job.outputs]
+
+    data.update(
+        {
+            "error": job.error,
+            "usage": {"cost": job.usage_cost},
+            "created_at": job.created_at,
+            "started_at": job.started_at,
+            "finished_at": job.finished_at,
+            "expires_at": job.expires_at,
+        }
+    )
+    return data
 
 
 def create_job_to_wire(response: CreateJobResponse) -> dict[str, object]:

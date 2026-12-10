@@ -23,6 +23,7 @@ from .protocol import (
     FrameRule,
     FramesCapability,
     JobStatus,
+    MasksCapability,
     Model,
     Pricing,
     PromptCapability,
@@ -30,6 +31,7 @@ from .protocol import (
     ReferenceLimit,
     ReferenceLimits,
     ReferencesCapability,
+    RestoreCapability,
 )
 
 _UPDATED_AT = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -219,6 +221,135 @@ _IMAGE_MODELS: tuple[Model, ...] = (
 )
 
 
+_CLEAN_UP_CAPABILITIES = Capabilities(
+    prompt=PromptCapability(False, 4000),
+    negative_prompt=False,
+    references=ReferencesCapability(
+        image=ReferenceCapability(1, 1),
+        video=ReferenceCapability(0, 0),
+        audio=ReferenceCapability(0, 0),
+    ),
+    resolutions=IMAGE_RESOLUTIONS,
+    default_resolution="1K",
+    aspect_ratios=IMAGE_ASPECT_RATIOS,
+    default_aspect_ratio="1:1",
+    sizes=_IMAGE_SIZES,
+    seed=True,
+    reference_limits=_reference_limits(),
+    count=CountCapability(1),
+    masks=MasksCapability(max=1, required=True),
+)
+
+_CLEAN_UP_MODEL = Model(
+    id="clean-up-image",
+    name="Clean Up (local)",
+    description="",
+    kind="image",
+    status="ready",
+    status_reason=None,
+    updated_at=_UPDATED_AT,
+    pricing=Pricing(0),
+    capabilities=_CLEAN_UP_CAPABILITIES,
+    role="clean_up",
+    input_kind="image",
+    output_kind="image",
+)
+
+
+def _image_tool_capabilities(restore: RestoreCapability | None = None) -> Capabilities:
+    return Capabilities(
+        prompt=PromptCapability(False, 4000),
+        negative_prompt=False,
+        references=ReferencesCapability(
+            image=ReferenceCapability(1, 1),
+            video=ReferenceCapability(0, 0),
+            audio=ReferenceCapability(0, 0),
+        ),
+        resolutions=IMAGE_RESOLUTIONS,
+        default_resolution="1K",
+        aspect_ratios=IMAGE_ASPECT_RATIOS,
+        default_aspect_ratio="1:1",
+        sizes=_IMAGE_SIZES,
+        seed=True,
+        reference_limits=_reference_limits(),
+        count=CountCapability(1),
+        restore=restore,
+    )
+
+
+_RESTORE_MODEL = Model(
+    id="restore-image",
+    name="Restore (local)",
+    description="",
+    kind="image",
+    status="ready",
+    status_reason=None,
+    updated_at=_UPDATED_AT,
+    pricing=Pricing(0),
+    capabilities=_image_tool_capabilities(RestoreCapability("Restore (local)")),
+    role="restore",
+    input_kind="image",
+    output_kind="image",
+)
+
+_BLUR_BACKGROUND_MODEL = Model(
+    id="blur-background-image",
+    name="Blur Background (local)",
+    description="",
+    kind="image",
+    status="ready",
+    status_reason=None,
+    updated_at=_UPDATED_AT,
+    pricing=Pricing(0),
+    capabilities=_image_tool_capabilities(),
+    role="blur_background",
+    input_kind="image",
+    output_kind="image",
+)
+
+_INTERPOLATE_MODEL = Model(
+    id="interpolate-video",
+    name="Interpolate (local)",
+    description="",
+    kind="video",
+    status="ready",
+    status_reason=None,
+    updated_at=_UPDATED_AT,
+    pricing=Pricing(0),
+    capabilities=Capabilities(
+        prompt=PromptCapability(False, 4000),
+        negative_prompt=False,
+        references=ReferencesCapability(
+            image=ReferenceCapability(0, 0),
+            video=ReferenceCapability(1, 1),
+            audio=ReferenceCapability(0, 0),
+        ),
+        resolutions=("480p",),
+        default_resolution="480p",
+        aspect_ratios=("16:9",),
+        default_aspect_ratio="16:9",
+        sizes={"480p": {"16:9": "832x480"}},
+        seed=True,
+        reference_limits=_reference_limits(),
+    ),
+    role="interpolate",
+    input_kind="video",
+    output_kind="video",
+)
+
+_TOOL_MODELS: tuple[Model, ...] = (
+    _CLEAN_UP_MODEL,
+    _RESTORE_MODEL,
+    _BLUR_BACKGROUND_MODEL,
+    _INTERPOLATE_MODEL,
+)
+
+
 def image_models() -> tuple[Model, ...]:
     """Return the local SDXL mock model."""
     return _IMAGE_MODELS
+
+
+def tool_models() -> tuple[Model, ...]:
+    """Return the local non-generate mock models."""
+    return _TOOL_MODELS

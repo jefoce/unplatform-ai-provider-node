@@ -1,0 +1,8 @@
+{
+  "model": "restore-photo",
+  "prompt": "fix it",
+  "tool_options": {
+    "blur_background.strength": 30,
+    "interpolate.mode": "x4"
+  }
+}

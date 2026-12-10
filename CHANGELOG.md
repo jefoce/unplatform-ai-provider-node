@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.2.0 - unreleased
+
+### Added
+
+- Optional `outputs[].fps` frame rate for video results, so clients can play a result at its real speed.
+- Optional `features` list in the health response, so clients can detect supported protocol features.
+- Model roles and a tools list, so clients can offer upscale, background removal, segmentation and clean up models next to generation.
+- `outputs` array in the job object with a zero-based `index`, media type and role, so a client can address each result on the content route.
+- UPAI Mask node and an optional `masks` request field, so a model can take a mask next to an image reference.
+- Mask single and areas modes. Single mode binds one mask to one image reference. Areas mode returns the union of the area masks and one mask per area.
+- Optional area prompt and second image reference per mask item, so a mask can describe an edit and name the image it draws from. The mask capability block reports `prompts`, `areas` and `max_prompt_chars`.
+- `bbox_mask` and `bbox_union` outputs on the UPAI Mask node, so a client can draw a filled rectangle over the mask extent and mark several areas in one frame.
+- `clean_up` model role that removes content inside one mask from one image and restores the input size on the result.
+- `restore`, `blur_background` and `interpolate` model roles, with an optional restore label and description.
+- RGBA PNG output when a mask is connected, and optional mask output next to the result.
+- Byte range requests on result content routes, so clients can seek video playback.
+- Example workflows for mask edit, mask areas, inpainting, background removal, image upscale and clean up.
+- UPAI Tool Option node and an optional `tool_options` request field, so a tool model can expose a number or choice value to the client.
+- `tools.v2` feature name, so clients detect the new tool roles and `tool_options`.
+- `mask_tools.v1` feature name, so clients detect the mask editor tool list on `capabilities.masks`.
+- Drawing tool switches on UPAI Mask, so a workflow reports only the mask editor tools a client may offer.
+- Object remover and object mover workflows.
+- Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and GMFSS interpolation.
+- Model on and off toggle that bypasses a model's groups.
+- 4K option on the LTX 2.5 upscale, which runs the Refine Details IC-LoRA.
+
+### Changed
+
+- One workflow file per model.
+- MiniMax H3 Image split into its own workflow.
+- Qwen 2.1 models merged with mask areas into one workflow.
+- The Qwen object models edit on a 1 MP canvas and scale the result back to the original size.
+- Tool workflows that duplicated the app built-ins removed.
+- Compact workflow tables.
+- Qwen 2.1 sampler settings aligned with the official template.
+- Skill files frozen at 0.1.1.
+- Mask uploads also accept 1-bit and LA PNGs, using the L channel.
+- The masks request carries `image_index`, `prompt` and `ref_index` per item.
+- Video and audio references may be up to 1 GiB.
+- A mask workflow with no drawing tool enabled fails the export instead of publishing a dead mask editor.
+- The Qwen 2.1 object remover is a generate image model, so no shipped model uses the clean_up role.
+
+### Fixed
+
+- Header text centered on the icon.
+- Areas mode binds every area to image 1 and rejects an `image_index` other than 1 with `400 invalid_request`.
+- An oversized mask returns `413` with `too_large`.
+- An empty area prompt is treated as no prompt instead of a rejected request.
+- A mask that names an absent image reference returns `400` with `invalid_request`.
+- Growing and eroding a mask use a separable window, so large masks no longer stall.
+- The Qwen object models now send the boxed image to the text encoder and composite the result back inside the mask instead of erasing the box.
+
 ## 0.1.1 - 2026-11-11
 
 ### Added

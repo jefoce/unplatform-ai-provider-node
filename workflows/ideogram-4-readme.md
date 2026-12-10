@@ -64,6 +64,7 @@ Licenses:
 - `ideogram4_unconditional_fp8_scaled.safetensors`: License: Ideogram Non-Commercial License. Source: https://huggingface.co/ideogram-ai/ideogram-4-fp8
 - `qwen3vl_8b_fp8_scaled.safetensors`: License: Apache-2.0. Source: https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct
 - `flux2-vae.safetensors`: License: Ideogram Non-Commercial License. Source: https://huggingface.co/Comfy-Org/Ideogram-4
+- `ComfyUI-KJNodes` pack: GPL-3.0. Source: https://github.com/kijai/ComfyUI-KJNodes/blob/main/LICENSE
 
 `ImageSharpenKJ` comes from `ComfyUI-KJNodes`. The rest is core Ideogram 4 support: `DualModelGuider`, `CFGOverride`, `EmptyFlux2LatentImage` and `ModelSamplingAuraFlow`. Update ComfyUI if any are missing.
 

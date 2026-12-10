@@ -1,19 +1,19 @@
 {
   "id": "ltx-2-5-upai",
   "revision": 1,
-  "last_node_id": 1111,
-  "last_link_id": 307,
+  "last_node_id": 1113,
+  "last_link_id": 329,
   "nodes": [
     {
       "id": 1,
       "type": "UPAISettings",
       "pos": [
-        40,
-        40
+        64,
+        118
       ],
       "size": [
-        320,
-        840
+        320.0,
+        840.0
       ],
       "flags": {},
       "order": 0,
@@ -274,15 +274,15 @@
       "id": 2,
       "type": "UPAIPrompt",
       "pos": [
-        680,
-        40
+        64,
+        1028
       ],
       "size": [
-        320,
-        240
+        320.0,
+        240.0
       ],
       "flags": {},
-      "order": 1,
+      "order": 4,
       "mode": 0,
       "inputs": [
         {
@@ -349,15 +349,15 @@
       "id": 3,
       "type": "UPAIModel",
       "pos": [
-        680,
-        320
+        64,
+        1518
       ],
       "size": [
-        320,
-        260
+        320.0,
+        362
       ],
       "flags": {},
-      "order": 2,
+      "order": 154,
       "mode": 0,
       "inputs": [
         {
@@ -459,7 +459,7 @@
       "widgets_values": [
         "ltx-2-5",
         "LTX 2.5",
-        "Text-to-video / image-to-video / first-last-frame video with up to 2 frame references. Generates audio.",
+        "Start frame sets the first frame and end frame sets the last.",
         "video",
         true,
         0.0,
@@ -473,15 +473,15 @@
       "id": 4,
       "type": "UPAIStartFrame",
       "pos": [
-        680,
-        620
+        464,
+        118
       ],
       "size": [
-        280,
-        180
+        280.0,
+        180.0
       ],
       "flags": {},
-      "order": 3,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {
@@ -534,15 +534,15 @@
       "id": 5,
       "type": "UPAIEndFrame",
       "pos": [
-        680,
-        840
+        464,
+        548
       ],
       "size": [
-        280,
-        180
+        280.0,
+        180.0
       ],
       "flags": {},
-      "order": 4,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -594,15 +594,15 @@
       "id": 16,
       "type": "ComfyMathExpression",
       "pos": [
-        400,
-        40
+        864,
+        118
       ],
       "size": [
-        240,
-        120
+        240.0,
+        120.0
       ],
       "flags": {},
-      "order": 5,
+      "order": 14,
       "mode": 0,
       "inputs": [
         {
@@ -648,15 +648,15 @@
       "id": 17,
       "type": "ComfyMathExpression",
       "pos": [
-        400,
-        200
+        864,
+        308
       ],
       "size": [
-        240,
-        120
+        240.0,
+        120.0
       ],
       "flags": {},
-      "order": 6,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
@@ -702,15 +702,15 @@
       "id": 20,
       "type": "CLIPTextEncode",
       "pos": [
-        1040,
-        40
+        864,
+        708
       ],
       "size": [
-        280,
-        180
+        280.0,
+        180.0
       ],
       "flags": {},
-      "order": 7,
+      "order": 18,
       "mode": 0,
       "inputs": [
         {
@@ -747,15 +747,15 @@
       "id": 21,
       "type": "CLIPTextEncode",
       "pos": [
-        1040,
-        260
+        864,
+        958
       ],
       "size": [
-        280,
-        140
+        280.0,
+        140.0
       ],
       "flags": {},
-      "order": 8,
+      "order": 21,
       "mode": 0,
       "inputs": [
         {
@@ -784,15 +784,15 @@
       "id": 22,
       "type": "LTXVConditioning",
       "pos": [
-        1040,
-        440
+        1244,
+        118
       ],
       "size": [
-        280,
-        140
+        280.0,
+        140.0
       ],
       "flags": {},
-      "order": 9,
+      "order": 42,
       "mode": 0,
       "inputs": [
         {
@@ -851,15 +851,15 @@
       "id": 10,
       "type": "UNETLoader",
       "pos": [
-        1360,
-        40
+        64,
+        1338
       ],
       "size": [
-        300,
-        110
+        300.0,
+        110.0
       ],
       "flags": {},
-      "order": 10,
+      "order": 5,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -867,7 +867,15 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            9
+            9,
+            308,
+            309,
+            310,
+            311,
+            312,
+            313,
+            314,
+            315
           ]
         }
       ],
@@ -892,15 +900,15 @@
       "id": 11,
       "type": "LoraLoaderModelOnly",
       "pos": [
-        1360,
-        190
+        864,
+        498
       ],
       "size": [
-        300,
-        140
+        300.0,
+        140.0
       ],
       "flags": {},
-      "order": 11,
+      "order": 17,
       "mode": 0,
       "inputs": [
         {
@@ -914,16 +922,7 @@
           "name": "MODEL",
           "type": "MODEL",
           "links": [
-            19,
-            34,
-            61,
-            79,
-            115,
-            143,
-            249,
-            250,
-            290,
-            291
+            326
           ]
         }
       ],
@@ -931,32 +930,31 @@
         "Node name for S&R": "LoraLoaderModelOnly",
         "models": [
           {
-            "name": "ltx-2-19b-ic-lora-detailer.safetensors",
-            "url": "https://huggingface.co/Lightricks/LTX-2-19b-IC-LoRA-Detailer/resolve/main/ltx-2-19b-ic-lora-detailer.safetensors",
-            "hash": "05efdae9e472e06d168e122f5ebb890e7ef348cc047cf9876da6504c36d7d0e2",
-            "hash_type": "SHA256",
+            "name": "ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors",
+            "url": "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Refine-Details/resolve/main/ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors",
             "directory": "loras"
           }
         ]
       },
       "widgets_values": [
-        "ltx-2-19b-ic-lora-detailer.safetensors",
-        0.3
-      ]
+        "ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors",
+        1.0
+      ],
+      "title": "Refine Details IC-LoRA"
     },
     {
       "id": 12,
       "type": "CLIPLoader",
       "pos": [
-        1360,
-        370
+        64,
+        1950
       ],
       "size": [
-        300,
-        130
+        300.0,
+        130.0
       ],
       "flags": {},
-      "order": 12,
+      "order": 6,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -994,15 +992,15 @@
       "id": 13,
       "type": "VAELoader",
       "pos": [
-        1360,
-        540
+        64,
+        2150
       ],
       "size": [
-        300,
-        110
+        300.0,
+        110.0
       ],
       "flags": {},
-      "order": 13,
+      "order": 46,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1027,8 +1025,9 @@
             242,
             243,
             292,
-            293,
-            298
+            298,
+            318,
+            327
           ]
         }
       ],
@@ -1052,15 +1051,15 @@
       "id": 14,
       "type": "VAELoader",
       "pos": [
-        1360,
-        690
+        464,
+        368
       ],
       "size": [
-        300,
-        110
+        300.0,
+        110.0
       ],
       "flags": {},
-      "order": 14,
+      "order": 2,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1099,15 +1098,15 @@
       "id": 15,
       "type": "LatentUpscaleModelLoader",
       "pos": [
-        1360,
-        840
+        464,
+        798
       ],
       "size": [
-        320,
-        110
+        320.0,
+        110.0
       ],
       "flags": {},
-      "order": 15,
+      "order": 86,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1142,15 +1141,15 @@
       "id": 101,
       "type": "EmptyLTXVLatentVideo",
       "pos": [
-        40,
-        1140
+        1652,
+        118
       ],
       "size": [
-        280,
-        200
+        280.0,
+        200.0
       ],
       "flags": {},
-      "order": 16,
+      "order": 43,
       "mode": 0,
       "inputs": [
         {
@@ -1201,15 +1200,15 @@
       "id": 102,
       "type": "LTXVEmptyLatentAudio",
       "pos": [
-        40,
-        1380
+        1652,
+        388
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 17,
+      "order": 16,
       "mode": 0,
       "inputs": [
         {
@@ -1256,15 +1255,15 @@
       "id": 103,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        360,
-        1140
+        2012,
+        118
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 18,
+      "order": 57,
       "mode": 0,
       "inputs": [
         {
@@ -1296,15 +1295,15 @@
       "id": 104,
       "type": "ManualSigmas",
       "pos": [
-        360,
-        1300
+        2012,
+        538
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 19,
+      "order": 60,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1327,15 +1326,15 @@
       "id": 105,
       "type": "KSamplerSelect",
       "pos": [
-        360,
-        1450
+        2012,
+        718
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 20,
+      "order": 61,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1358,15 +1357,15 @@
       "id": 106,
       "type": "RandomNoise",
       "pos": [
-        360,
-        1600
+        2012,
+        898
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 21,
+      "order": 19,
       "mode": 0,
       "inputs": [
         {
@@ -1399,21 +1398,21 @@
       "id": 107,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        680,
-        1260
+        2012,
+        308
       ],
       "size": [
-        280,
-        160
+        280.0,
+        160.0
       ],
       "flags": {},
-      "order": 22,
+      "order": 58,
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 19
+          "link": 308
         },
         {
           "name": "positive",
@@ -1447,15 +1446,15 @@
       "id": 108,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        1000,
-        1380
+        2372,
+        118
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 23,
+      "order": 73,
       "mode": 0,
       "inputs": [
         {
@@ -1507,15 +1506,15 @@
       "id": 109,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        1320,
-        1380
+        2732,
+        118
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 24,
+      "order": 85,
       "mode": 0,
       "inputs": [
         {
@@ -1549,15 +1548,15 @@
       "id": 110,
       "type": "LTXVLatentUpsampler",
       "pos": [
-        1280,
-        1140
+        3092,
+        118
       ],
       "size": [
-        320,
-        120
+        320.0,
+        120.0
       ],
       "flags": {},
-      "order": 25,
+      "order": 97,
       "mode": 0,
       "inputs": [
         {
@@ -1594,15 +1593,15 @@
       "id": 111,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        1640,
-        1140
+        3492,
+        118
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 26,
+      "order": 103,
       "mode": 0,
       "inputs": [
         {
@@ -1634,15 +1633,15 @@
       "id": 112,
       "type": "ManualSigmas",
       "pos": [
-        1640,
-        1300
+        3492,
+        538
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 27,
+      "order": 104,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1665,15 +1664,15 @@
       "id": 113,
       "type": "KSamplerSelect",
       "pos": [
-        1640,
-        1450
+        3492,
+        718
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 28,
+      "order": 105,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1696,15 +1695,15 @@
       "id": 114,
       "type": "RandomNoise",
       "pos": [
-        1640,
-        1600
+        3492,
+        898
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 29,
+      "order": 20,
       "mode": 0,
       "inputs": [
         {
@@ -1737,21 +1736,21 @@
       "id": 115,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        1960,
-        1260
+        3492,
+        308
       ],
       "size": [
-        280,
-        160
+        280.0,
+        160.0
       ],
       "flags": {},
-      "order": 30,
+      "order": 59,
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 34
+          "link": 309
         },
         {
           "name": "positive",
@@ -1785,15 +1784,15 @@
       "id": 116,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        2280,
-        1380
+        3852,
+        118
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 31,
+      "order": 110,
       "mode": 0,
       "inputs": [
         {
@@ -1845,15 +1844,15 @@
       "id": 117,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        2600,
-        1380
+        4212,
+        118
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 32,
+      "order": 114,
       "mode": 0,
       "inputs": [
         {
@@ -1887,15 +1886,15 @@
       "id": 118,
       "type": "VAEDecodeTiled",
       "pos": [
-        2600,
-        1140
+        4572,
+        118
       ],
       "size": [
-        280,
-        200
+        280.0,
+        200.0
       ],
       "flags": {},
-      "order": 33,
+      "order": 122,
       "mode": 0,
       "inputs": [
         {
@@ -1932,15 +1931,15 @@
       "id": 119,
       "type": "LTXVAudioVAEDecode",
       "pos": [
-        2600,
-        1580
+        4572,
+        388
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 34,
+      "order": 123,
       "mode": 0,
       "inputs": [
         {
@@ -1972,15 +1971,15 @@
       "id": 201,
       "type": "ResizeImageMaskNode",
       "pos": [
-        40,
-        2100
+        1652,
+        1158
       ],
       "size": [
-        300,
-        120
+        300.0,
+        120.0
       ],
       "flags": {},
-      "order": 35,
+      "order": 22,
       "mode": 0,
       "inputs": [
         {
@@ -2011,15 +2010,15 @@
       "id": 202,
       "type": "LTXVPreprocess",
       "pos": [
-        380,
-        2100
+        2032,
+        1158
       ],
       "size": [
-        290,
-        110
+        290.0,
+        110.0
       ],
       "flags": {},
-      "order": 36,
+      "order": 44,
       "mode": 0,
       "inputs": [
         {
@@ -2049,15 +2048,15 @@
       "id": 203,
       "type": "EmptyLTXVLatentVideo",
       "pos": [
-        40,
-        2280
+        2032,
+        1338
       ],
       "size": [
-        280,
-        200
+        280.0,
+        200.0
       ],
       "flags": {},
-      "order": 37,
+      "order": 45,
       "mode": 0,
       "inputs": [
         {
@@ -2108,15 +2107,15 @@
       "id": 204,
       "type": "LTXVImgToVideoInplace",
       "pos": [
-        380,
-        2280
+        2402,
+        1158
       ],
       "size": [
-        300,
-        180
+        300.0,
+        180.0
       ],
       "flags": {},
-      "order": 38,
+      "order": 62,
       "mode": 0,
       "inputs": [
         {
@@ -2156,15 +2155,15 @@
       "id": 205,
       "type": "LTXVEmptyLatentAudio",
       "pos": [
-        40,
-        2520
+        2402,
+        1408
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 39,
+      "order": 23,
       "mode": 0,
       "inputs": [
         {
@@ -2211,15 +2210,15 @@
       "id": 206,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        720,
-        2280
+        2782,
+        1158
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 40,
+      "order": 74,
       "mode": 0,
       "inputs": [
         {
@@ -2251,15 +2250,15 @@
       "id": 207,
       "type": "ManualSigmas",
       "pos": [
-        380,
-        2520
+        2782,
+        1578
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 41,
+      "order": 75,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -2282,15 +2281,15 @@
       "id": 208,
       "type": "KSamplerSelect",
       "pos": [
-        380,
-        2670
+        2782,
+        1758
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 42,
+      "order": 76,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -2313,15 +2312,15 @@
       "id": 209,
       "type": "RandomNoise",
       "pos": [
-        380,
-        2820
+        2782,
+        1938
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 43,
+      "order": 24,
       "mode": 0,
       "inputs": [
         {
@@ -2354,21 +2353,21 @@
       "id": 210,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        720,
-        2480
+        2782,
+        1348
       ],
       "size": [
-        280,
-        160
+        280.0,
+        160.0
       ],
       "flags": {},
-      "order": 44,
+      "order": 63,
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 61
+          "link": 310
         },
         {
           "name": "positive",
@@ -2402,15 +2401,15 @@
       "id": 211,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        1040,
-        2600
+        3142,
+        1158
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 45,
+      "order": 87,
       "mode": 0,
       "inputs": [
         {
@@ -2462,15 +2461,15 @@
       "id": 212,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        1360,
-        2600
+        3502,
+        1158
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 46,
+      "order": 98,
       "mode": 0,
       "inputs": [
         {
@@ -2504,15 +2503,15 @@
       "id": 213,
       "type": "LTXVLatentUpsampler",
       "pos": [
-        1360,
-        2100
+        3862,
+        1158
       ],
       "size": [
-        320,
-        120
+        320.0,
+        120.0
       ],
       "flags": {},
-      "order": 47,
+      "order": 106,
       "mode": 0,
       "inputs": [
         {
@@ -2549,15 +2548,15 @@
       "id": 214,
       "type": "LTXVImgToVideoInplace",
       "pos": [
-        1360,
-        2280
+        4262,
+        1158
       ],
       "size": [
-        300,
-        180
+        300.0,
+        180.0
       ],
       "flags": {},
-      "order": 48,
+      "order": 111,
       "mode": 0,
       "inputs": [
         {
@@ -2597,15 +2596,15 @@
       "id": 215,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        1700,
-        2280
+        4642,
+        1158
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 49,
+      "order": 115,
       "mode": 0,
       "inputs": [
         {
@@ -2637,15 +2636,15 @@
       "id": 216,
       "type": "ManualSigmas",
       "pos": [
-        1700,
-        2480
+        4642,
+        1578
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 50,
+      "order": 116,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -2668,15 +2667,15 @@
       "id": 217,
       "type": "KSamplerSelect",
       "pos": [
-        1700,
-        2630
+        4642,
+        1758
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 51,
+      "order": 117,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -2699,15 +2698,15 @@
       "id": 218,
       "type": "RandomNoise",
       "pos": [
-        1700,
-        2780
+        4642,
+        1938
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 52,
+      "order": 25,
       "mode": 0,
       "inputs": [
         {
@@ -2740,21 +2739,21 @@
       "id": 219,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        2040,
-        2440
+        4642,
+        1348
       ],
       "size": [
-        280,
-        160
+        280.0,
+        160.0
       ],
       "flags": {},
-      "order": 53,
+      "order": 64,
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 79
+          "link": 311
         },
         {
           "name": "positive",
@@ -2788,15 +2787,15 @@
       "id": 220,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        2360,
-        2560
+        5002,
+        1158
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 54,
+      "order": 124,
       "mode": 0,
       "inputs": [
         {
@@ -2848,15 +2847,15 @@
       "id": 221,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        2680,
-        2560
+        5362,
+        1158
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 55,
+      "order": 127,
       "mode": 0,
       "inputs": [
         {
@@ -2890,15 +2889,15 @@
       "id": 222,
       "type": "VAEDecodeTiled",
       "pos": [
-        2680,
-        2100
+        5722,
+        1158
       ],
       "size": [
-        280,
-        200
+        280.0,
+        200.0
       ],
       "flags": {},
-      "order": 56,
+      "order": 130,
       "mode": 0,
       "inputs": [
         {
@@ -2935,15 +2934,15 @@
       "id": 223,
       "type": "LTXVAudioVAEDecode",
       "pos": [
-        2680,
-        2760
+        5722,
+        1428
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 57,
+      "order": 131,
       "mode": 0,
       "inputs": [
         {
@@ -2975,15 +2974,15 @@
       "id": 301,
       "type": "ResizeImageMaskNode",
       "pos": [
-        40,
-        3300
+        1652,
+        2198
       ],
       "size": [
-        300,
-        120
+        300.0,
+        120.0
       ],
       "flags": {},
-      "order": 58,
+      "order": 26,
       "mode": 0,
       "inputs": [
         {
@@ -3014,15 +3013,15 @@
       "id": 302,
       "type": "LTXVPreprocess",
       "pos": [
-        380,
-        3300
+        2032,
+        2198
       ],
       "size": [
-        290,
-        110
+        290.0,
+        110.0
       ],
       "flags": {},
-      "order": 59,
+      "order": 47,
       "mode": 0,
       "inputs": [
         {
@@ -3052,15 +3051,15 @@
       "id": 303,
       "type": "ResizeImageMaskNode",
       "pos": [
-        40,
-        3480
+        1652,
+        2388
       ],
       "size": [
-        300,
-        120
+        300.0,
+        120.0
       ],
       "flags": {},
-      "order": 60,
+      "order": 27,
       "mode": 0,
       "inputs": [
         {
@@ -3091,15 +3090,15 @@
       "id": 304,
       "type": "LTXVPreprocess",
       "pos": [
-        380,
-        3480
+        2032,
+        2378
       ],
       "size": [
-        290,
-        110
+        290.0,
+        110.0
       ],
       "flags": {},
-      "order": 61,
+      "order": 48,
       "mode": 0,
       "inputs": [
         {
@@ -3129,15 +3128,15 @@
       "id": 305,
       "type": "EmptyLTXVLatentVideo",
       "pos": [
-        40,
-        3660
+        2032,
+        2558
       ],
       "size": [
-        280,
-        200
+        280.0,
+        200.0
       ],
       "flags": {},
-      "order": 62,
+      "order": 49,
       "mode": 0,
       "inputs": [
         {
@@ -3188,15 +3187,15 @@
       "id": 306,
       "type": "LTXVEmptyLatentAudio",
       "pos": [
-        40,
-        3900
+        2782,
+        2488
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 63,
+      "order": 28,
       "mode": 0,
       "inputs": [
         {
@@ -3243,15 +3242,15 @@
       "id": 307,
       "type": "LTXVAddGuide",
       "pos": [
-        380,
-        3660
+        2402,
+        2198
       ],
       "size": [
-        300,
-        220
+        300.0,
+        220.0
       ],
       "flags": {},
-      "order": 64,
+      "order": 65,
       "mode": 0,
       "inputs": [
         {
@@ -3315,15 +3314,15 @@
       "id": 308,
       "type": "LTXVAddGuide",
       "pos": [
-        720,
-        3660
+        2782,
+        2198
       ],
       "size": [
-        300,
-        220
+        300.0,
+        220.0
       ],
       "flags": {},
-      "order": 65,
+      "order": 77,
       "mode": 0,
       "inputs": [
         {
@@ -3389,15 +3388,15 @@
       "id": 309,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        1060,
-        3660
+        3162,
+        2428
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 66,
+      "order": 89,
       "mode": 0,
       "inputs": [
         {
@@ -3429,15 +3428,15 @@
       "id": 310,
       "type": "ManualSigmas",
       "pos": [
-        720,
-        3940
+        3162,
+        2618
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 67,
+      "order": 90,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -3460,15 +3459,15 @@
       "id": 311,
       "type": "KSamplerSelect",
       "pos": [
-        720,
-        4090
+        3162,
+        2798
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 68,
+      "order": 91,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -3491,15 +3490,15 @@
       "id": 312,
       "type": "RandomNoise",
       "pos": [
-        720,
-        4240
+        3162,
+        2978
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 69,
+      "order": 29,
       "mode": 0,
       "inputs": [
         {
@@ -3532,21 +3531,21 @@
       "id": 313,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        1060,
-        3860
+        3162,
+        2198
       ],
       "size": [
-        280,
-        160
+        280.0,
+        160.0
       ],
       "flags": {},
-      "order": 70,
+      "order": 88,
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 115
+          "link": 312
         },
         {
           "name": "positive",
@@ -3580,15 +3579,15 @@
       "id": 314,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        1380,
-        3980
+        3522,
+        2198
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 71,
+      "order": 99,
       "mode": 0,
       "inputs": [
         {
@@ -3640,15 +3639,15 @@
       "id": 315,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        1700,
-        3980
+        3882,
+        2198
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 72,
+      "order": 107,
       "mode": 0,
       "inputs": [
         {
@@ -3682,15 +3681,15 @@
       "id": 316,
       "type": "LTXVCropGuides",
       "pos": [
-        1700,
-        3660
+        4242,
+        2198
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 73,
+      "order": 112,
       "mode": 0,
       "inputs": [
         {
@@ -3737,15 +3736,15 @@
       "id": 317,
       "type": "LTXVLatentUpsampler",
       "pos": [
-        2040,
-        3660
+        4602,
+        2198
       ],
       "size": [
-        320,
-        120
+        320.0,
+        120.0
       ],
       "flags": {},
-      "order": 74,
+      "order": 118,
       "mode": 0,
       "inputs": [
         {
@@ -3782,15 +3781,15 @@
       "id": 318,
       "type": "LTXVAddGuide",
       "pos": [
-        2040,
-        3860
+        5002,
+        2198
       ],
       "size": [
-        300,
-        220
+        300.0,
+        220.0
       ],
       "flags": {},
-      "order": 75,
+      "order": 125,
       "mode": 0,
       "inputs": [
         {
@@ -3854,15 +3853,15 @@
       "id": 319,
       "type": "LTXVAddGuide",
       "pos": [
-        2380,
-        3860
+        5382,
+        2198
       ],
       "size": [
-        300,
-        220
+        300.0,
+        220.0
       ],
       "flags": {},
-      "order": 76,
+      "order": 128,
       "mode": 0,
       "inputs": [
         {
@@ -3928,15 +3927,15 @@
       "id": 320,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        2720,
-        3860
+        5762,
+        2198
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 77,
+      "order": 132,
       "mode": 0,
       "inputs": [
         {
@@ -3968,15 +3967,15 @@
       "id": 321,
       "type": "ManualSigmas",
       "pos": [
-        2380,
-        4140
+        5762,
+        2618
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 78,
+      "order": 134,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -3999,15 +3998,15 @@
       "id": 322,
       "type": "KSamplerSelect",
       "pos": [
-        2380,
-        4290
+        5762,
+        2798
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 79,
+      "order": 135,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -4030,15 +4029,15 @@
       "id": 323,
       "type": "RandomNoise",
       "pos": [
-        2380,
-        4440
+        5762,
+        2978
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 80,
+      "order": 30,
       "mode": 0,
       "inputs": [
         {
@@ -4071,21 +4070,21 @@
       "id": 324,
       "type": "LTXVDualCFGGuider",
       "pos": [
-        2720,
-        4060
+        5762,
+        2388
       ],
       "size": [
-        280,
-        160
+        280.0,
+        160.0
       ],
       "flags": {},
-      "order": 81,
+      "order": 133,
       "mode": 0,
       "inputs": [
         {
           "name": "model",
           "type": "MODEL",
-          "link": 143
+          "link": 313
         },
         {
           "name": "positive",
@@ -4119,15 +4118,15 @@
       "id": 325,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        3040,
-        4180
+        6122,
+        2198
       ],
       "size": [
-        280,
-        170
+        280.0,
+        170.0
       ],
       "flags": {},
-      "order": 82,
+      "order": 137,
       "mode": 0,
       "inputs": [
         {
@@ -4179,15 +4178,15 @@
       "id": 326,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        3360,
-        4180
+        6482,
+        2198
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 83,
+      "order": 139,
       "mode": 0,
       "inputs": [
         {
@@ -4221,15 +4220,15 @@
       "id": 327,
       "type": "LTXVCropGuides",
       "pos": [
-        3360,
-        3860
+        6842,
+        2378
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 84,
+      "order": 144,
       "mode": 0,
       "inputs": [
         {
@@ -4276,15 +4275,15 @@
       "id": 328,
       "type": "VAEDecodeTiled",
       "pos": [
-        3360,
-        4380
+        7202,
+        2198
       ],
       "size": [
-        280,
-        200
+        280.0,
+        200.0
       ],
       "flags": {},
-      "order": 85,
+      "order": 147,
       "mode": 0,
       "inputs": [
         {
@@ -4321,15 +4320,15 @@
       "id": 329,
       "type": "LTXVAudioVAEDecode",
       "pos": [
-        3360,
-        4620
+        6842,
+        2198
       ],
       "size": [
-        280,
-        110
+        280.0,
+        110.0
       ],
       "flags": {},
-      "order": 86,
+      "order": 143,
       "mode": 0,
       "inputs": [
         {
@@ -4361,15 +4360,15 @@
       "id": 401,
       "type": "ComfySwitchNode",
       "pos": [
-        1800,
-        60
+        10077,
+        118
       ],
       "size": [
-        300,
-        160
+        300.0,
+        160.0
       ],
       "flags": {},
-      "order": 87,
+      "order": 153,
       "mode": 0,
       "inputs": [
         {
@@ -4411,15 +4410,15 @@
       "id": 402,
       "type": "ComfySwitchNode",
       "pos": [
-        1800,
-        260
+        9697,
+        118
       ],
       "size": [
-        300,
-        160
+        300.0,
+        160.0
       ],
       "flags": {},
-      "order": 88,
+      "order": 149,
       "mode": 0,
       "inputs": [
         {
@@ -4461,15 +4460,15 @@
       "id": 403,
       "type": "ComfySwitchNode",
       "pos": [
-        1800,
-        480
+        10077,
+        348
       ],
       "size": [
-        300,
-        160
+        300.0,
+        160.0
       ],
       "flags": {},
-      "order": 89,
+      "order": 150,
       "mode": 0,
       "inputs": [
         {
@@ -4511,15 +4510,15 @@
       "id": 404,
       "type": "ComfySwitchNode",
       "pos": [
-        1800,
-        680
+        9697,
+        348
       ],
       "size": [
-        300,
-        160
+        300.0,
+        160.0
       ],
       "flags": {},
-      "order": 90,
+      "order": 146,
       "mode": 0,
       "inputs": [
         {
@@ -4561,15 +4560,15 @@
       "id": 450,
       "type": "UPAIOutput",
       "pos": [
-        2180,
-        220
+        10457,
+        118
       ],
       "size": [
-        320,
-        320
+        320.0,
+        320.0
       ],
       "flags": {},
-      "order": 91,
+      "order": 157,
       "mode": 0,
       "inputs": [
         {
@@ -4648,15 +4647,15 @@
       "id": 451,
       "type": "UPAIModel",
       "pos": [
-        40,
-        4850
+        2052,
+        3238
       ],
       "size": [
-        320,
-        260
+        320.0,
+        362
       ],
       "flags": {},
-      "order": 92,
+      "order": 31,
       "mode": 0,
       "inputs": [
         {
@@ -4777,15 +4776,15 @@
       "id": 452,
       "type": "UPAILimits",
       "pos": [
-        480,
-        4850
+        1652,
+        3238
       ],
       "size": [
-        260,
-        240
+        260.0,
+        314
       ],
       "flags": {},
-      "order": 93,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -4910,15 +4909,15 @@
       "id": 453,
       "type": "UPAIVideoRef",
       "pos": [
-        840,
-        4850
+        1652,
+        3622
       ],
       "size": [
-        240,
-        240
+        240.0,
+        240.0
       ],
       "flags": {},
-      "order": 94,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -4991,15 +4990,15 @@
       "id": 454,
       "type": "UPAIAudioRef",
       "pos": [
-        1280,
-        4850
+        2052,
+        4570
       ],
       "size": [
-        240,
-        220
+        240.0,
+        220.0
       ],
       "flags": {},
-      "order": 95,
+      "order": 36,
       "mode": 0,
       "inputs": [
         {
@@ -5064,15 +5063,15 @@
       "id": 455,
       "type": "UPAISettings",
       "pos": [
-        1640,
-        4850
+        1652,
+        3932
       ],
       "size": [
-        320,
-        840
+        320.0,
+        840.0
       ],
       "flags": {},
-      "order": 96,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -5296,7 +5295,7 @@
         "source",
         "1080p",
         "source",
-        32,
+        8,
         "720p source = 1280x720\n1080p source = 1920x1080",
         1.0,
         10.0,
@@ -5318,15 +5317,15 @@
       "id": 456,
       "type": "UPAIPrompt",
       "pos": [
-        2080,
-        4850
+        1652,
+        4842
       ],
       "size": [
-        320,
-        240
+        320.0,
+        240.0
       ],
       "flags": {},
-      "order": 97,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -5393,15 +5392,15 @@
       "id": 457,
       "type": "UPAIOutput",
       "pos": [
-        1280,
-        5110
+        9249,
+        3238
       ],
       "size": [
-        320,
-        320
+        320.0,
+        320.0
       ],
       "flags": {},
-      "order": 98,
+      "order": 160,
       "mode": 0,
       "inputs": [
         {
@@ -5480,15 +5479,15 @@
       "id": 1000,
       "type": "GetVideoComponents",
       "pos": [
-        480,
-        5130
+        2052,
+        3670
       ],
       "size": [
-        320,
-        160
+        320.0,
+        160.0
       ],
       "flags": {},
-      "order": 99,
+      "order": 32,
       "mode": 0,
       "inputs": [
         {
@@ -5542,15 +5541,15 @@
       "id": 1001,
       "type": "ComfySwitchNode",
       "pos": [
-        840,
-        5130
+        2532,
+        3826
       ],
       "size": [
-        300,
-        160
+        300.0,
+        160.0
       ],
       "flags": {},
-      "order": 100,
+      "order": 53,
       "mode": 0,
       "inputs": [
         {
@@ -5595,15 +5594,15 @@
       "id": 1002,
       "type": "CLIPTextEncode",
       "pos": [
-        2080,
-        5130
+        2052,
+        4320
       ],
       "size": [
-        280,
-        180
+        280.0,
+        180.0
       ],
       "flags": {},
-      "order": 101,
+      "order": 35,
       "mode": 0,
       "inputs": [
         {
@@ -5642,15 +5641,15 @@
       "id": 1003,
       "type": "KSamplerSelect",
       "pos": [
-        40,
-        5150
+        5305,
+        3356
       ],
       "size": [
-        300,
-        60
+        300.0,
+        60.0
       ],
       "flags": {},
-      "order": 102,
+      "order": 120,
       "mode": 0,
       "inputs": [
         {
@@ -5685,15 +5684,15 @@
       "id": 1004,
       "type": "RandomNoise",
       "pos": [
-        40,
-        5250
+        2052,
+        3900
       ],
       "size": [
-        300,
-        80
+        300.0,
+        80.0
       ],
       "flags": {},
-      "order": 103,
+      "order": 33,
       "mode": 0,
       "inputs": [
         {
@@ -5728,15 +5727,15 @@
       "id": 1051,
       "type": "SimpleCalculatorKJ",
       "pos": [
-        480,
-        5330
+        3478,
+        3238
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 104,
+      "order": 78,
       "mode": 0,
       "inputs": [
         {
@@ -5787,15 +5786,15 @@
       "id": 1052,
       "type": "INTConstant",
       "pos": [
-        840,
-        5330
+        1652,
+        5152
       ],
       "size": [
-        210,
-        58
+        210.0,
+        58.0
       ],
       "flags": {},
-      "order": 105,
+      "order": 11,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -5820,15 +5819,15 @@
       "id": 1005,
       "type": "GetImageRangeFromBatch",
       "pos": [
-        2080,
-        5350
+        3012,
+        3552
       ],
       "size": [
         386.3000541003246,
-        102
+        102.0
       ],
       "flags": {},
-      "order": 106,
+      "order": 68,
       "mode": 0,
       "inputs": [
         {
@@ -5894,15 +5893,15 @@
       "id": 1006,
       "type": "AudioConcat",
       "pos": [
-        40,
-        5370
+        8879,
+        3410
       ],
       "size": [
-        210,
-        78
+        210.0,
+        78.0
       ],
       "flags": {},
-      "order": 107,
+      "order": 159,
       "mode": 0,
       "inputs": [
         {
@@ -5946,15 +5945,15 @@
       "id": 1007,
       "type": "ImageBatchMulti",
       "pos": [
-        840,
-        5428
+        8879,
+        3238
       ],
       "size": [
         289.6139870117104,
-        102
+        102.0
       ],
       "flags": {},
-      "order": 108,
+      "order": 158,
       "mode": 0,
       "inputs": [
         {
@@ -5999,15 +5998,15 @@
       "id": 1008,
       "type": "GetImageRangeFromBatch",
       "pos": [
-        1280,
-        5470
+        3838,
+        3735
       ],
       "size": [
         289.7056640625,
-        102
+        102.0
       ],
       "flags": {},
-      "order": 109,
+      "order": 95,
       "mode": 0,
       "inputs": [
         {
@@ -6071,15 +6070,15 @@
       "id": 1009,
       "type": "ImageResizeKJv2",
       "pos": [
-        40,
-        5488
+        8510,
+        3238
       ],
       "size": [
         247.96746369949483,
-        348
+        348.0
       ],
       "flags": {},
-      "order": 110,
+      "order": 155,
       "mode": 0,
       "inputs": [
         {
@@ -6170,15 +6169,15 @@
       "id": 1010,
       "type": "VAEDecodeTiled",
       "pos": [
-        480,
-        5490
+        8169,
+        3238
       ],
       "size": [
         261.31581182306854,
         172.79106255768602
       ],
       "flags": {},
-      "order": 111,
+      "order": 151,
       "mode": 0,
       "inputs": [
         {
@@ -6232,15 +6231,15 @@
       "id": 1011,
       "type": "TrimAudioDuration",
       "pos": [
-        2080,
-        5492
+        8510,
+        3656
       ],
       "size": [
         289.2000394630045,
-        82
+        82.0
       ],
       "flags": {},
-      "order": 112,
+      "order": 156,
       "mode": 0,
       "inputs": [
         {
@@ -6300,15 +6299,15 @@
       "id": 1012,
       "type": "LTXVAudioVAEDecode",
       "pos": [
-        840,
-        5570
+        8169,
+        3481
       ],
       "size": [
         255.44796007191363,
         76.78948709384076
       ],
       "flags": {},
-      "order": 113,
+      "order": 152,
       "mode": 0,
       "inputs": [
         {
@@ -6351,15 +6350,15 @@
       "id": 1013,
       "type": "SimpleCalculatorKJ",
       "pos": [
-        1280,
-        5612
+        3478,
+        3776
       ],
       "size": [
-        210,
-        148
+        210.0,
+        148.0
       ],
       "flags": {},
-      "order": 114,
+      "order": 81,
       "mode": 0,
       "inputs": [
         {
@@ -6427,15 +6426,15 @@
       "id": 1014,
       "type": "GetImageSizeAndCount",
       "pos": [
-        2080,
-        5614
+        3012,
+        3238
       ],
       "size": [
-        196.2994140625,
-        86
+        200,
+        88
       ],
       "flags": {},
-      "order": 115,
+      "order": 66,
       "mode": 0,
       "inputs": [
         {
@@ -6493,15 +6492,15 @@
       "id": 1015,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        840,
-        5686.789487093841
+        7815,
+        3238
       ],
       "size": [
         273.748791075407,
         52.597074063571654
       ],
       "flags": {},
-      "order": 116,
+      "order": 148,
       "mode": 0,
       "inputs": [
         {
@@ -6552,15 +6551,15 @@
       "id": 1016,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        480,
-        5702.791062557686
+        7461,
+        3238
       ],
       "size": [
         273.748791075407,
         263.2996483663791
       ],
       "flags": {},
-      "order": 117,
+      "order": 145,
       "mode": 0,
       "inputs": [
         {
@@ -6633,22 +6632,22 @@
       "id": 1018,
       "type": "CFGGuider",
       "pos": [
-        1640,
-        5730
+        3012,
+        3942
       ],
       "size": [
-        270,
-        98
+        270.0,
+        98.0
       ],
       "flags": {},
-      "order": 118,
+      "order": 70,
       "mode": 0,
       "inputs": [
         {
           "localized_name": "model",
           "name": "model",
           "type": "MODEL",
-          "link": 249
+          "link": 314
         },
         {
           "localized_name": "positive",
@@ -6698,15 +6697,15 @@
       "id": 1019,
       "type": "ManualSigmas",
       "pos": [
-        2080,
-        5740
+        7111,
+        3356
       ],
       "size": [
-        270,
-        58
+        270.0,
+        58.0
       ],
       "flags": {},
-      "order": 119,
+      "order": 141,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -6737,15 +6736,15 @@
       "id": 1020,
       "type": "LTXVImgToVideoInplace",
       "pos": [
-        840,
-        5779.386561157413
+        6761,
+        3238
       ],
       "size": [
-        270,
-        122
+        270.0,
+        122.0
       ],
       "flags": {},
-      "order": 120,
+      "order": 138,
       "mode": 0,
       "inputs": [
         {
@@ -6796,15 +6795,15 @@
       "id": 1021,
       "type": "LTXVLatentUpsampler",
       "pos": [
-        1280,
-        5800
+        6397,
+        3238
       ],
       "size": [
         283.69497285852265,
         69.51734589582702
       ],
       "flags": {},
-      "order": 121,
+      "order": 136,
       "mode": 0,
       "inputs": [
         {
@@ -6852,15 +6851,15 @@
       "id": 1022,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        2080,
-        5838
+        7111,
+        3238
       ],
       "size": [
-        270,
-        46
+        270.0,
+        48
       ],
       "flags": {},
-      "order": 122,
+      "order": 140,
       "mode": 0,
       "inputs": [
         {
@@ -6909,15 +6908,15 @@
       "id": 1023,
       "type": "LTXVSeparateAVLatent",
       "pos": [
-        1640,
-        5868
+        6047,
+        3238
       ],
       "size": [
-        270,
-        46
+        270.0,
+        48
       ],
       "flags": {},
-      "order": 123,
+      "order": 129,
       "mode": 0,
       "inputs": [
         {
@@ -6968,15 +6967,15 @@
       "id": 1025,
       "type": "SamplerCustomAdvanced",
       "pos": [
-        40,
-        5876
+        5685,
+        3238
       ],
       "size": [
         282.3666532315581,
         267.8947193988581
       ],
       "flags": {},
-      "order": 124,
+      "order": 126,
       "mode": 0,
       "inputs": [
         {
@@ -7049,22 +7048,22 @@
       "id": 1026,
       "type": "CFGGuider",
       "pos": [
-        1280,
-        5909.517345895827
+        3012,
+        4110
       ],
       "size": [
         271.30208333333337,
         106.66666666666667
       ],
       "flags": {},
-      "order": 125,
+      "order": 71,
       "mode": 0,
       "inputs": [
         {
           "localized_name": "model",
           "name": "model",
           "type": "MODEL",
-          "link": 250
+          "link": 315
         },
         {
           "localized_name": "positive",
@@ -7114,15 +7113,15 @@
       "id": 1027,
       "type": "ManualSigmas",
       "pos": [
-        2080,
-        5924
+        5305,
+        3486
       ],
       "size": [
         271.30208333333337,
-        90
+        90.0
       ],
       "flags": {},
-      "order": 126,
+      "order": 121,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -7153,15 +7152,15 @@
       "id": 1028,
       "type": "LTXVConcatAVLatent",
       "pos": [
-        840,
-        5941.386561157413
+        5305,
+        3238
       ],
       "size": [
         271.30208333333337,
-        46
+        48
       ],
       "flags": {},
-      "order": 127,
+      "order": 119,
       "mode": 0,
       "inputs": [
         {
@@ -7210,15 +7209,15 @@
       "id": 1029,
       "type": "LTXVConditioning",
       "pos": [
-        1640,
-        5954
+        2532,
+        4056
       ],
       "size": [
-        270,
+        270.0,
         86.66666666666667
       ],
       "flags": {},
-      "order": 128,
+      "order": 54,
       "mode": 0,
       "inputs": [
         {
@@ -7290,15 +7289,15 @@
       "id": 1030,
       "type": "LTXVAudioVideoMask",
       "pos": [
-        480,
-        6006.090710924065
+        4952,
+        3238
       ],
       "size": [
         273.0356153571779,
-        229.8739612503682
+        230
       ],
       "flags": {},
-      "order": 129,
+      "order": 113,
       "mode": 0,
       "inputs": [
         {
@@ -7409,15 +7408,15 @@
       "id": 1031,
       "type": "VAEEncodeTiled",
       "pos": [
-        840,
-        6027.386561157413
+        4318,
+        3238
       ],
       "size": [
         234.8619958948931,
-        151.71534874781446
+        152
       ],
       "flags": {},
-      "order": 130,
+      "order": 100,
       "mode": 0,
       "inputs": [
         {
@@ -7464,15 +7463,15 @@
       "id": 1032,
       "type": "LTXVPreprocess",
       "pos": [
-        2080,
-        6054
+        3838,
+        3456
       ],
       "size": [
         238.50878434614924,
         73.96491923384383
       ],
       "flags": {},
-      "order": 131,
+      "order": 93,
       "mode": 0,
       "inputs": [
         {
@@ -7510,15 +7509,15 @@
       "id": 1033,
       "type": "ResizeImageMaskNode",
       "pos": [
-        1280,
-        6056.184012562494
+        3478,
+        3428
       ],
       "size": [
         246.1562894559479,
-        106
+        106.0
       ],
       "flags": {},
-      "order": 132,
+      "order": 79,
       "mode": 0,
       "inputs": [
         {
@@ -7558,15 +7557,15 @@
       "id": 1034,
       "type": "TrimAudioDuration",
       "pos": [
-        1640,
-        6080.666666666667
+        4318,
+        3460
       ],
       "size": [
         238.85088975830377,
-        82
+        82.0
       ],
       "flags": {},
-      "order": 133,
+      "order": 101,
       "mode": 0,
       "inputs": [
         {
@@ -7627,15 +7626,15 @@
       "id": 1035,
       "type": "LTXVAudioVAEEncode",
       "pos": [
-        2080,
-        6167.964919233844
+        4637,
+        3238
       ],
       "size": [
         234.8619958948931,
-        46
+        48
       ],
       "flags": {},
-      "order": 134,
+      "order": 108,
       "mode": 0,
       "inputs": [
         {
@@ -7678,15 +7677,15 @@
       "id": 1036,
       "type": "CLIPTextEncode",
       "pos": [
-        40,
-        6183.894719398858
+        2052,
+        4860
       ],
       "size": [
-        400,
-        200
+        400.0,
+        200.0
       ],
       "flags": {},
-      "order": 135,
+      "order": 37,
       "mode": 0,
       "inputs": [
         {
@@ -7733,15 +7732,15 @@
       "id": 1037,
       "type": "SimpleCalculatorKJ",
       "pos": [
-        1280,
-        6202.184012562494
+        3012,
+        3724
       ],
       "size": [
-        210,
-        148
+        210.0,
+        148.0
       ],
       "flags": {},
-      "order": 136,
+      "order": 69,
       "mode": 0,
       "inputs": [
         {
@@ -7811,15 +7810,15 @@
       "id": 1039,
       "type": "SimpleCalculatorKJ",
       "pos": [
-        840,
-        6219.101909905227
+        3838,
+        3238
       ],
       "size": [
-        400,
-        148
+        400.0,
+        148.0
       ],
       "flags": {},
-      "order": 138,
+      "order": 92,
       "mode": 0,
       "inputs": [
         {
@@ -7888,15 +7887,15 @@
       "id": 1040,
       "type": "SimpleCalculatorKJ",
       "pos": [
-        2080,
-        6253.964919233844
+        2532,
+        3238
       ],
       "size": [
-        400,
-        148
+        400.0,
+        148.0
       ],
       "flags": {},
-      "order": 139,
+      "order": 50,
       "mode": 0,
       "inputs": [
         {
@@ -7967,15 +7966,15 @@
       "id": 1041,
       "type": "GetImageRangeFromBatch",
       "pos": [
-        480,
-        6275.964672174434
+        3478,
+        3604
       ],
       "size": [
         214.9546875,
-        102
+        102.0
       ],
       "flags": {},
-      "order": 140,
+      "order": 80,
       "mode": 0,
       "inputs": [
         {
@@ -8029,15 +8028,15 @@
       "id": 1042,
       "type": "ResizeImagesByLongerEdge",
       "pos": [
-        1640,
-        6302.947369414359
+        3838,
+        3600
       ],
       "size": [
         348.624609375,
         64.84210824307502
       ],
       "flags": {},
-      "order": 141,
+      "order": 94,
       "mode": 0,
       "inputs": [
         {
@@ -8075,15 +8074,15 @@
       "id": 1043,
       "type": "GetImageSize",
       "pos": [
-        1280,
-        6390.184012562494
+        3012,
+        3396
       ],
       "size": [
-        150.901953125,
-        86
+        200,
+        86.0
       ],
       "flags": {},
-      "order": 142,
+      "order": 67,
       "mode": 0,
       "inputs": [
         {
@@ -8122,15 +8121,15 @@
       "id": 1046,
       "type": "SimpleCalculatorKJ",
       "pos": [
-        1640,
-        6407.789477657434
+        2052,
+        4050
       ],
       "size": [
-        400,
-        200
+        400.0,
+        200.0
       ],
       "flags": {},
-      "order": 144,
+      "order": 34,
       "mode": 0,
       "inputs": [
         {
@@ -8202,15 +8201,15 @@
       "id": 1047,
       "type": "RandomNoise",
       "pos": [
-        480,
-        6417.964672174434
+        7111,
+        3484
       ],
       "size": [
-        270,
-        82
+        270.0,
+        82.0
       ],
       "flags": {},
-      "order": 145,
+      "order": 142,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -8249,15 +8248,15 @@
       "id": 1048,
       "type": "SimpleCalculatorKJ",
       "pos": [
-        40,
-        6423.894719398858
+        2532,
+        3608
       ],
       "size": [
-        210,
-        148
+        210.0,
+        148.0
       ],
       "flags": {},
-      "order": 146,
+      "order": 52,
       "mode": 0,
       "inputs": [
         {
@@ -8328,15 +8327,15 @@
       "id": 458,
       "type": "UPAIModel",
       "pos": [
-        40,
-        6909.964919233844
+        1992,
+        5360
       ],
       "size": [
-        320,
-        260
+        320.0,
+        288
       ],
       "flags": {},
-      "order": 148,
+      "order": 38,
       "mode": 0,
       "inputs": [
         {
@@ -8457,15 +8456,15 @@
       "id": 459,
       "type": "UPAILimits",
       "pos": [
-        508.52660035032477,
-        6909.964919233844
+        1652,
+        5360
       ],
       "size": [
-        260,
-        240
+        260.0,
+        314
       ],
       "flags": {},
-      "order": 149,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -8590,15 +8589,15 @@
       "id": 460,
       "type": "UPAIVideoRef",
       "pos": [
-        868.5266003503248,
-        6909.964919233844
+        1652,
+        5744
       ],
       "size": [
-        240,
-        240
+        240.0,
+        240.0
       ],
       "flags": {},
-      "order": 150,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -8671,15 +8670,15 @@
       "id": 461,
       "type": "UPAISettings",
       "pos": [
-        1287.5578503503248,
-        6909.964919233844
+        1992,
+        5948
       ],
       "size": [
-        320,
-        840
+        320.0,
+        840.0
       ],
       "flags": {},
-      "order": 151,
+      "order": 40,
       "mode": 0,
       "inputs": [
         {
@@ -8880,7 +8879,7 @@
           "name": "seed",
           "type": "INT",
           "links": [
-            307
+            329
           ]
         }
       ],
@@ -8891,12 +8890,12 @@
         "ver": "0.1.0"
       },
       "widgets_values": [
-        "720p,1080p",
+        "720p,1080p,4K",
         "source",
         "1080p",
         "source",
-        32,
-        "720p source = 1280x720\n1080p source = 1920x1080",
+        8,
+        "720p source = 1280x720\n1080p source = 1920x1080\n4K source = 3840x2160",
         0.0,
         0.0,
         0.0,
@@ -8917,15 +8916,15 @@
       "id": 462,
       "type": "UPAIOutput",
       "pos": [
-        508.52660035032477,
-        7189.964919233844
+        4479,
+        5360
       ],
       "size": [
-        320,
-        320
+        320.0,
+        320.0
       ],
       "flags": {},
-      "order": 152,
+      "order": 109,
       "mode": 0,
       "inputs": [
         {
@@ -9004,15 +9003,15 @@
       "id": 1100,
       "type": "GetVideoComponents",
       "pos": [
-        868.5266003503248,
-        7189.964919233844
+        1992,
+        5718
       ],
       "size": [
-        320,
-        160
+        320.0,
+        160.0
       ],
       "flags": {},
-      "order": 153,
+      "order": 39,
       "mode": 0,
       "inputs": [
         {
@@ -9065,15 +9064,15 @@
       "id": 1110,
       "type": "KSamplerSelect",
       "pos": [
-        40,
-        7209.964919233844
+        3076,
+        5772
       ],
       "size": [
-        300,
-        60
+        300.0,
+        60.0
       ],
       "flags": {},
-      "order": 154,
+      "order": 83,
       "mode": 0,
       "inputs": [
         {
@@ -9090,7 +9089,7 @@
           "name": "SAMPLER",
           "type": "SAMPLER",
           "links": [
-            294
+            325
           ]
         }
       ],
@@ -9107,15 +9106,15 @@
       "id": 1102,
       "type": "LTXVConditioning",
       "pos": [
-        40,
-        7309.964919233844
+        2392,
+        5512
       ],
       "size": [
-        210,
-        78
+        210.0,
+        78.0
       ],
       "flags": {},
-      "order": 155,
+      "order": 56,
       "mode": 0,
       "inputs": [
         {
@@ -9147,7 +9146,7 @@
           "type": "CONDITIONING",
           "slot_index": 0,
           "links": [
-            280
+            316
           ]
         },
         {
@@ -9156,7 +9155,7 @@
           "type": "CONDITIONING",
           "slot_index": 1,
           "links": [
-            281
+            317
           ]
         }
       ],
@@ -9180,15 +9179,15 @@
       "id": 1103,
       "type": "ImageScaleToMaxDimension",
       "pos": [
-        868.5266003503248,
-        7389.964919233844
+        2392,
+        5360
       ],
       "size": [
         254.04175942165136,
-        82
+        82.0
       ],
       "flags": {},
-      "order": 156,
+      "order": 55,
       "mode": 0,
       "inputs": [
         {
@@ -9213,7 +9212,8 @@
           "name": "IMAGE",
           "type": "IMAGE",
           "links": [
-            282
+            282,
+            320
           ]
         }
       ],
@@ -9233,135 +9233,18 @@
       ]
     },
     {
-      "id": 1105,
-      "type": "RandomNoise",
-      "pos": [
-        40,
-        7427.964919233844
-      ],
-      "size": [
-        270,
-        82
-      ],
-      "flags": {},
-      "order": 157,
-      "mode": 0,
-      "inputs": [
-        {
-          "label": "noise_seed",
-          "localized_name": "noise_seed",
-          "name": "noise_seed",
-          "type": "INT",
-          "widget": {
-            "name": "noise_seed"
-          },
-          "link": 307
-        }
-      ],
-      "outputs": [
-        {
-          "label": "NOISE",
-          "localized_name": "NOISE",
-          "name": "NOISE",
-          "type": "NOISE",
-          "links": [
-            283
-          ]
-        }
-      ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.3.75",
-        "Node name for S&R": "RandomNoise",
-        "ue_properties": {
-          "version": "7.5.2",
-          "widget_ue_connectable": {},
-          "input_ue_unconnectable": {}
-        },
-        "hasSecondTab": false,
-        "secondTabText": "Send Back",
-        "enableTabs": false,
-        "secondTabOffset": 80,
-        "tabWidth": 65,
-        "secondTabWidth": 65,
-        "tabXOffset": 10
-      },
-      "widgets_values": [
-        0,
-        "fixed"
-      ]
-    },
-    {
-      "id": 1106,
-      "type": "CFGGuider",
-      "pos": [
-        868.5266003503248,
-        7511.964919233844
-      ],
-      "size": [
-        270,
-        98
-      ],
-      "flags": {},
-      "order": 158,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "model",
-          "name": "model",
-          "type": "MODEL",
-          "link": 290
-        },
-        {
-          "localized_name": "positive",
-          "name": "positive",
-          "type": "CONDITIONING",
-          "link": 280
-        },
-        {
-          "localized_name": "negative",
-          "name": "negative",
-          "type": "CONDITIONING",
-          "link": 281
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "GUIDER",
-          "name": "GUIDER",
-          "type": "GUIDER",
-          "links": [
-            285
-          ]
-        }
-      ],
-      "properties": {
-        "cnr_id": "comfy-core",
-        "ver": "0.3.75",
-        "Node name for S&R": "CFGGuider",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "version": "7.5.2",
-          "input_ue_unconnectable": {}
-        }
-      },
-      "widgets_values": [
-        1
-      ]
-    },
-    {
       "id": 1107,
       "type": "ManualSigmas",
       "pos": [
-        40,
-        7549.964919233844
+        3076,
+        5902
       ],
       "size": [
         428.52660035032477,
         74.86453490874555
       ],
       "flags": {},
-      "order": 159,
+      "order": 84,
       "mode": 0,
       "inputs": [
         {
@@ -9382,7 +9265,7 @@
           "name": "SIGMAS",
           "type": "SIGMAS",
           "links": [
-            284
+            324
           ]
         }
       ],
@@ -9411,15 +9294,15 @@
       "id": 1108,
       "type": "VAEEncodeTiled",
       "pos": [
-        508.52660035032477,
-        7549.964919233844
+        2726,
+        5360
       ],
       "size": [
-        270,
-        150
+        270.0,
+        152
       ],
       "flags": {},
-      "order": 160,
+      "order": 72,
       "mode": 0,
       "inputs": [
         {
@@ -9441,8 +9324,7 @@
           "name": "LATENT",
           "type": "LATENT",
           "links": [
-            286,
-            287
+            319
           ]
         }
       ],
@@ -9464,146 +9346,18 @@
       ]
     },
     {
-      "id": 1109,
-      "type": "LTXVLoopingSampler",
-      "pos": [
-        868.5266003503248,
-        7649.964919233844
-      ],
-      "size": [
-        379.03125,
-        542
-      ],
-      "flags": {},
-      "order": 161,
-      "mode": 0,
-      "inputs": [
-        {
-          "localized_name": "model",
-          "name": "model",
-          "type": "MODEL",
-          "link": 291
-        },
-        {
-          "localized_name": "vae",
-          "name": "vae",
-          "type": "VAE",
-          "link": 293
-        },
-        {
-          "localized_name": "noise",
-          "name": "noise",
-          "type": "NOISE",
-          "link": 283
-        },
-        {
-          "localized_name": "sampler",
-          "name": "sampler",
-          "type": "SAMPLER",
-          "link": 294
-        },
-        {
-          "localized_name": "sigmas",
-          "name": "sigmas",
-          "type": "SIGMAS",
-          "link": 284
-        },
-        {
-          "localized_name": "guider",
-          "name": "guider",
-          "type": "GUIDER",
-          "link": 285
-        },
-        {
-          "localized_name": "latents",
-          "name": "latents",
-          "type": "LATENT",
-          "link": 286
-        },
-        {
-          "localized_name": "optional_cond_images",
-          "name": "optional_cond_images",
-          "shape": 7,
-          "type": "IMAGE",
-          "link": null
-        },
-        {
-          "localized_name": "optional_guiding_latents",
-          "name": "optional_guiding_latents",
-          "shape": 7,
-          "type": "LATENT",
-          "link": 287
-        },
-        {
-          "localized_name": "optional_positive_conditionings",
-          "name": "optional_positive_conditionings",
-          "shape": 7,
-          "type": "CONDITIONING",
-          "link": null
-        },
-        {
-          "localized_name": "optional_negative_index_latents",
-          "name": "optional_negative_index_latents",
-          "shape": 7,
-          "type": "LATENT",
-          "link": null
-        },
-        {
-          "localized_name": "optional_normalizing_latents",
-          "name": "optional_normalizing_latents",
-          "shape": 7,
-          "type": "LATENT",
-          "link": null
-        }
-      ],
-      "outputs": [
-        {
-          "localized_name": "denoised_output",
-          "name": "denoised_output",
-          "type": "LATENT",
-          "links": [
-            297
-          ]
-        }
-      ],
-      "properties": {
-        "cnr_id": "ComfyUI-LTXVideo",
-        "ver": "6790484426305443104ea47d7a2aab13badd8c49",
-        "Node name for S&R": "LTXVLoopingSampler",
-        "ue_properties": {
-          "widget_ue_connectable": {},
-          "version": "7.5.2",
-          "input_ue_unconnectable": {}
-        }
-      },
-      "widgets_values": [
-        56,
-        24,
-        1,
-        0.5,
-        1,
-        1,
-        1,
-        1,
-        0,
-        0,
-        1000,
-        "0"
-      ]
-    },
-    {
       "id": 1111,
       "type": "LTXVSpatioTemporalTiledVAEDecode",
       "pos": [
-        40,
-        7664.829454142589
+        3985,
+        5360
       ],
       "size": [
         414.8384765625,
-        222
+        230
       ],
       "flags": {},
-      "order": 162,
+      "order": 102,
       "mode": 0,
       "inputs": [
         {
@@ -9616,7 +9370,7 @@
           "localized_name": "latents",
           "name": "latents",
           "type": "LATENT",
-          "link": 297
+          "link": 328
         }
       ],
       "outputs": [
@@ -9653,15 +9407,15 @@
       "id": 1101,
       "type": "CLIPTextEncode",
       "pos": [
-        508.52660035032477,
-        7739.964919233844
+        1992,
+        6858
       ],
       "size": [
         274.3658203125,
-        88
+        88.0
       ],
       "flags": {},
-      "order": 163,
+      "order": 41,
       "mode": 0,
       "inputs": [
         {
@@ -9711,15 +9465,15 @@
       "id": 1053,
       "type": "ImageScaleToMaxDimension",
       "pos": [
-        840,
-        6407.101909905227
+        2532,
+        3456
       ],
       "size": [
         254.04175942165136,
-        82
+        82.0
       ],
       "flags": {},
-      "order": 143,
+      "order": 51,
       "mode": 0,
       "inputs": [
         {
@@ -9765,6 +9519,308 @@
         "lanczos",
         1920
       ]
+    },
+    {
+      "id": 1112,
+      "type": "LTXAddVideoICLoRAGuide",
+      "pos": [
+        3076,
+        5360
+      ],
+      "size": [
+        320.0,
+        342
+      ],
+      "flags": {},
+      "order": 82,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 316
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 317
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 318
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "link": 319
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 320
+        },
+        {
+          "name": "frame_idx",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "frame_idx"
+          }
+        },
+        {
+          "name": "strength",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "strength"
+          }
+        },
+        {
+          "name": "latent_downscale_factor",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "latent_downscale_factor"
+          }
+        },
+        {
+          "name": "crop",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "crop"
+          }
+        },
+        {
+          "name": "use_tiled_encode",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "use_tiled_encode"
+          }
+        },
+        {
+          "name": "tile_size",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "tile_size"
+          }
+        },
+        {
+          "name": "tile_overlap",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "tile_overlap"
+          }
+        },
+        {
+          "name": "use_streaming",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "use_streaming"
+          }
+        },
+        {
+          "name": "tile_frames",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "tile_frames"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            321
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            322
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            323
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXAddVideoICLoRAGuide"
+      },
+      "widgets_values": [
+        0,
+        1.0,
+        1.0,
+        "disabled",
+        false,
+        256,
+        64,
+        true,
+        97
+      ],
+      "title": "Refine Details Guide"
+    },
+    {
+      "id": 1113,
+      "type": "LTXVTiledFusionSampler",
+      "pos": [
+        3585,
+        5360
+      ],
+      "size": [
+        320.0,
+        408
+      ],
+      "flags": {},
+      "order": 96,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 326
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 321
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 322
+        },
+        {
+          "name": "latents",
+          "type": "LATENT",
+          "link": 323
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 324
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 325
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": 329,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "cfg",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "cfg"
+          }
+        },
+        {
+          "name": "tile_width",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "tile_width"
+          }
+        },
+        {
+          "name": "tile_height",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "tile_height"
+          }
+        },
+        {
+          "name": "overlap_frac",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "overlap_frac"
+          }
+        },
+        {
+          "name": "blend_var",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "blend_var"
+          }
+        },
+        {
+          "name": "grid_cycle",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "grid_cycle"
+          }
+        },
+        {
+          "name": "tile_frames",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "tile_frames"
+          }
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 327,
+          "shape": 7
+        },
+        {
+          "name": "canvas_device",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "canvas_device"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            328
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LTXVTiledFusionSampler"
+      },
+      "widgets_values": [
+        0,
+        "fixed",
+        1,
+        1024,
+        576,
+        0.5,
+        0.05,
+        1,
+        97,
+        "auto"
+      ],
+      "title": "Refine Details Tiled Fusion"
     }
   ],
   "links": [
@@ -9913,14 +9969,6 @@
       "INT"
     ],
     [
-      19,
-      11,
-      0,
-      107,
-      0,
-      "MODEL"
-    ],
-    [
       20,
       22,
       0,
@@ -10031,14 +10079,6 @@
       114,
       0,
       "INT"
-    ],
-    [
-      34,
-      11,
-      0,
-      115,
-      0,
-      "MODEL"
     ],
     [
       35,
@@ -10249,14 +10289,6 @@
       "INT"
     ],
     [
-      61,
-      11,
-      0,
-      210,
-      0,
-      "MODEL"
-    ],
-    [
       62,
       22,
       0,
@@ -10391,14 +10423,6 @@
       218,
       0,
       "INT"
-    ],
-    [
-      79,
-      11,
-      0,
-      219,
-      0,
-      "MODEL"
     ],
     [
       80,
@@ -10681,14 +10705,6 @@
       "INT"
     ],
     [
-      115,
-      11,
-      0,
-      313,
-      0,
-      "MODEL"
-    ],
-    [
       116,
       308,
       0,
@@ -10903,14 +10919,6 @@
       323,
       0,
       "INT"
-    ],
-    [
-      143,
-      11,
-      0,
-      324,
-      0,
-      "MODEL"
     ],
     [
       144,
@@ -11745,22 +11753,6 @@
       "FLOAT"
     ],
     [
-      249,
-      11,
-      0,
-      1018,
-      0,
-      "MODEL"
-    ],
-    [
-      250,
-      11,
-      0,
-      1026,
-      0,
-      "MODEL"
-    ],
-    [
       251,
       15,
       0,
@@ -11945,68 +11937,12 @@
       "FLOAT"
     ],
     [
-      280,
-      1102,
-      0,
-      1106,
-      1,
-      "CONDITIONING"
-    ],
-    [
-      281,
-      1102,
-      1,
-      1106,
-      2,
-      "CONDITIONING"
-    ],
-    [
       282,
       1103,
       0,
       1108,
       0,
       "IMAGE"
-    ],
-    [
-      283,
-      1105,
-      0,
-      1109,
-      2,
-      "NOISE"
-    ],
-    [
-      284,
-      1107,
-      0,
-      1109,
-      4,
-      "SIGMAS"
-    ],
-    [
-      285,
-      1106,
-      0,
-      1109,
-      5,
-      "GUIDER"
-    ],
-    [
-      286,
-      1108,
-      0,
-      1109,
-      6,
-      "LATENT"
-    ],
-    [
-      287,
-      1108,
-      0,
-      1109,
-      8,
-      "LATENT"
     ],
     [
       288,
@@ -12025,44 +11961,12 @@
       "INT"
     ],
     [
-      290,
-      11,
-      0,
-      1106,
-      0,
-      "MODEL"
-    ],
-    [
-      291,
-      11,
-      0,
-      1109,
-      0,
-      "MODEL"
-    ],
-    [
       292,
       13,
       0,
       1108,
       1,
       "VAE"
-    ],
-    [
-      293,
-      13,
-      0,
-      1109,
-      1,
-      "VAE"
-    ],
-    [
-      294,
-      1110,
-      0,
-      1109,
-      3,
-      "SAMPLER"
     ],
     [
       295,
@@ -12079,14 +11983,6 @@
       462,
       4,
       "FLOAT"
-    ],
-    [
-      297,
-      1109,
-      0,
-      1111,
-      1,
-      "LATENT"
     ],
     [
       298,
@@ -12161,11 +12057,179 @@
       "INT"
     ],
     [
-      307,
+      308,
+      10,
+      0,
+      107,
+      0,
+      "MODEL"
+    ],
+    [
+      309,
+      10,
+      0,
+      115,
+      0,
+      "MODEL"
+    ],
+    [
+      310,
+      10,
+      0,
+      210,
+      0,
+      "MODEL"
+    ],
+    [
+      311,
+      10,
+      0,
+      219,
+      0,
+      "MODEL"
+    ],
+    [
+      312,
+      10,
+      0,
+      313,
+      0,
+      "MODEL"
+    ],
+    [
+      313,
+      10,
+      0,
+      324,
+      0,
+      "MODEL"
+    ],
+    [
+      314,
+      10,
+      0,
+      1018,
+      0,
+      "MODEL"
+    ],
+    [
+      315,
+      10,
+      0,
+      1026,
+      0,
+      "MODEL"
+    ],
+    [
+      316,
+      1102,
+      0,
+      1112,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      317,
+      1102,
+      1,
+      1112,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      318,
+      13,
+      0,
+      1112,
+      2,
+      "VAE"
+    ],
+    [
+      319,
+      1108,
+      0,
+      1112,
+      3,
+      "LATENT"
+    ],
+    [
+      320,
+      1103,
+      0,
+      1112,
+      4,
+      "IMAGE"
+    ],
+    [
+      321,
+      1112,
+      0,
+      1113,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      322,
+      1112,
+      1,
+      1113,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      323,
+      1112,
+      2,
+      1113,
+      3,
+      "LATENT"
+    ],
+    [
+      324,
+      1107,
+      0,
+      1113,
+      4,
+      "SIGMAS"
+    ],
+    [
+      325,
+      1110,
+      0,
+      1113,
+      5,
+      "SAMPLER"
+    ],
+    [
+      326,
+      11,
+      0,
+      1113,
+      0,
+      "MODEL"
+    ],
+    [
+      327,
+      13,
+      0,
+      1113,
+      14,
+      "VAE"
+    ],
+    [
+      328,
+      1113,
+      0,
+      1111,
+      1,
+      "LATENT"
+    ],
+    [
+      329,
       461,
       6,
-      1105,
-      0,
+      1113,
+      6,
       "INT"
     ]
   ],
@@ -12174,10 +12238,10 @@
       "id": 1,
       "title": "SHARED",
       "bounding": [
-        16,
-        -8,
-        1688,
-        1052
+        40.0,
+        40.0,
+        1508.0,
+        2244.0
       ],
       "color": "#666666",
       "flags": {}
@@ -12186,10 +12250,10 @@
       "id": 2,
       "title": "T2V",
       "bounding": [
-        16,
-        1092,
-        2888,
-        642
+        1628.0,
+        40.0,
+        3248.0,
+        992.0
       ],
       "color": "#4caf50",
       "flags": {}
@@ -12198,10 +12262,10 @@
       "id": 3,
       "title": "I2V",
       "bounding": [
-        16,
-        2052,
-        2968,
-        902
+        1628.0,
+        1080.0,
+        4398.0,
+        992.0
       ],
       "color": "#4caf50",
       "flags": {}
@@ -12210,10 +12274,10 @@
       "id": 4,
       "title": "FLF2V",
       "bounding": [
-        16,
-        3252,
-        3648,
-        1502
+        1628.0,
+        2120.0,
+        5878.0,
+        992.0
       ],
       "color": "#4caf50",
       "flags": {}
@@ -12222,10 +12286,10 @@
       "id": 5,
       "title": "PATH SELECT",
       "bounding": [
-        1776,
-        12,
-        748,
-        852
+        9673.0,
+        40.0,
+        1128.0,
+        492.0
       ],
       "color": "#8aab45",
       "flags": {}
@@ -12234,25 +12298,26 @@
       "id": 6,
       "title": "EXTEND",
       "bounding": [
-        16,
-        4802,
-        2488,
-        2012
+        1628.0,
+        3160.0,
+        7965.0,
+        2074.0
       ],
       "color": "#4caf50",
       "flags": {}
     },
     {
-      "id": 7,
       "title": "UPSCALE",
       "bounding": [
-        16,
-        6862,
-        1616,
-        1354
+        1628.0,
+        5282.0,
+        3195.0,
+        1688.0
       ],
-      "color": "#4caf50",
-      "flags": {}
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {},
+      "id": 7
     }
   ],
   "definitions": {

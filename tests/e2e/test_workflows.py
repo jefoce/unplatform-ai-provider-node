@@ -14,6 +14,7 @@ from upai_provider.constants import (
     NODE_UPAI_END_FRAME,
     NODE_UPAI_IMAGE_REF,
     NODE_UPAI_LIMITS,
+    NODE_UPAI_MASK,
     NODE_UPAI_MODEL,
     NODE_UPAI_OUTPUT,
     NODE_UPAI_PROMPT,
@@ -37,9 +38,18 @@ UPAI_TYPES = {
     NODE_UPAI_START_FRAME,
     NODE_UPAI_END_FRAME,
     NODE_UPAI_SETTINGS,
+    NODE_UPAI_MASK,
     NODE_UPAI_OUTPUT,
 }
-CORE_TYPES = {"EmptyImage", "ImageInvert", "ImageBatch", "StringLength", "CreateVideo", "sg-invert"}
+CORE_TYPES = {
+    "EmptyImage",
+    "ImageInvert",
+    "ImageBatch",
+    "StringLength",
+    "CreateVideo",
+    "PreviewImage",
+    "sg-invert",
+}
 ALLOWED_TYPES = UPAI_TYPES | CORE_TYPES
 MODEL_LOADERS = {
     "CheckpointLoaderSimple",
@@ -151,6 +161,10 @@ def test_api_prompt_shape(case: str) -> None:
 
     outputs = _outputs(prompt)
     models = _models(prompt)
+    if not outputs and not models:
+        assert _nodes(prompt, NODE_UPAI_MASK), f"{case} has no model output"
+        return
+
     assert outputs and models
     assert len({prompt[model]["inputs"]["id"] for model in models}) == len(models)
     referenced = {_link_source(prompt[output], "model") for output in outputs}
@@ -158,6 +172,15 @@ def test_api_prompt_shape(case: str) -> None:
     for output_id in outputs:
         assert _model_kind(prompt, output_id) in {"image", "video"}
         assert _link_source(prompt[output_id], "images") or _link_source(prompt[output_id], "video")
+
+
+def test_mask_empty_workflow_feeds_preview_image() -> None:
+    prompt = _api("mask-empty")
+    masks = _nodes(prompt, NODE_UPAI_MASK)
+    previews = _nodes(prompt, "PreviewImage")
+    assert len(masks) == 1 and len(previews) == 1
+    assert prompt[masks[0]]["inputs"]["mask"] == ""
+    assert prompt[previews[0]]["inputs"]["images"] == [masks[0], 1]
 
 
 @pytest.mark.parametrize("case", CASES)

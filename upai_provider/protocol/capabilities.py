@@ -134,6 +134,34 @@ class CountCapability:
 
 
 @dataclass(frozen=True)
+class MasksCapability:
+    max: int
+    required: bool
+    prompts: bool = False
+    areas: bool = False
+    max_prompt_chars: int | None = None
+    tools: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class RestoreCapability:
+    label: str
+    description: str | None = None
+
+
+@dataclass(frozen=True)
+class ToolOption:
+    name: str
+    kind: str
+    label: str
+    default: str
+    min: float | None = None
+    max: float | None = None
+    step: float | None = None
+    choices: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True)
 class Capabilities:
     prompt: PromptCapability
     negative_prompt: bool
@@ -151,3 +179,6 @@ class Capabilities:
     frame_rule: FrameRule | None = None
     audio_output: bool | None = None
     count: CountCapability | None = None
+    masks: MasksCapability | None = None
+    restore: RestoreCapability | None = None
+    tool_options: tuple[ToolOption, ...] = ()

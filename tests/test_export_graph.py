@@ -2,10 +2,15 @@
 
 from typing import Any
 
+from conftest import load_fixture
 from test_export_support import (
+    blur_background_prompt,
+    clean_up_prompt,
     copy_prompt,
     image_prompt,
+    interpolate_prompt,
     node,
+    restore_prompt,
     two_model_prompt,
     video_prompt,
     workflow_fixture,
@@ -22,6 +27,17 @@ def derive(prompt: dict[str, Any], *, source: str = "workflows/demo.json"):
         exported_at="2026-11-06T00:00:00Z",
         comfy_version="0.43.0",
     )
+
+
+def masked_prompt(*indexes: int) -> dict[str, Any]:
+    prompt = copy_prompt(image_prompt())
+    for offset, index in enumerate(indexes, start=20):
+        node_id = str(offset)
+        prompt[node_id] = node(
+            "UPAIMask", index=index, image_index=1, mode="single", required=False
+        )
+        prompt["6"]["inputs"][f"mask{offset}"] = [node_id, 0]
+    return prompt
 
 
 def test_video_capabilities_and_bindings() -> None:
@@ -457,3 +473,418 @@ def test_no_model_is_a_workflow_error() -> None:
     build = derive({"1": node("UPAIOutput")})
     assert build.export.models == ()
     assert "no UPAI Model node found" in build.workflow_errors
+
+
+def test_unknown_role_is_reported_with_its_name() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["1"]["inputs"]["role"] = "rotate"
+
+    build = derive(prompt)
+
+    assert "unknown role" in build.invalid_reasons["wan"]
+    assert "rotate" in build.invalid_reasons["wan"]
+
+
+def test_clean_up_role_is_valid_and_image_kind() -> None:
+    build = derive(clean_up_prompt())
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "clean_up"
+    assert model.input_kind == "image"
+    assert model.output_kind == "image"
+
+
+def test_restore_role_defaults_label_to_model_name() -> None:
+    build = derive(restore_prompt())
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "restore"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+    assert model.capabilities.restore is not None
+    assert model.capabilities.restore.label == "SDXL"
+    assert model.capabilities.restore.description is None
+
+
+def test_restore_role_uses_label_and_description_inputs() -> None:
+    build = derive(restore_prompt(label="Heal", description="Fix scratches"))
+
+    restore = build.export.models[0].capabilities.restore
+    assert restore is not None
+    assert restore.label == "Heal"
+    assert restore.description == "Fix scratches"
+
+
+def test_restore_needs_a_required_image_ref() -> None:
+    prompt = restore_prompt()
+    prompt["4"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    assert "restore needs one Image Ref at slot 1 with required on" in build.invalid_reasons["sdxl"]
+
+
+def test_blur_background_role_is_valid_and_image_kind() -> None:
+    build = derive(blur_background_prompt())
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "blur_background"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+    assert model.capabilities.restore is None
+
+
+def test_blur_background_needs_a_required_image_ref() -> None:
+    prompt = blur_background_prompt()
+    prompt["4"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    assert (
+        "blur_background needs one Image Ref at slot 1 with required on"
+        in build.invalid_reasons["sdxl"]
+    )
+
+
+def test_interpolate_role_is_valid_and_video_kind() -> None:
+    build = derive(interpolate_prompt())
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "interpolate"
+    assert (model.input_kind, model.output_kind) == ("video", "video")
+    assert model.capabilities.restore is None
+
+
+def test_interpolate_needs_a_required_video_ref() -> None:
+    prompt = interpolate_prompt()
+    prompt["12"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    assert (
+        "interpolate needs one Video Ref at slot 1 with required on" in build.invalid_reasons["wan"]
+    )
+
+
+def test_clean_up_needs_a_required_image_ref() -> None:
+    prompt = clean_up_prompt()
+    prompt["4"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    reason = build.invalid_reasons["sdxl"]
+    assert "clean_up needs one Image Ref at slot 1 with required on" in reason
+
+
+def test_clean_up_needs_one_mask() -> None:
+    prompt = clean_up_prompt()
+    del prompt["7"]
+    del prompt["6"]["inputs"]["mask"]
+
+    build = derive(prompt)
+
+    assert "clean_up needs one UPAI Mask in single mode" in build.invalid_reasons["sdxl"]
+
+
+def test_clean_up_mask_needs_single_mode() -> None:
+    prompt = clean_up_prompt()
+    prompt["7"]["inputs"]["mode"] = "areas"
+
+    build = derive(prompt)
+
+    assert "clean_up needs one UPAI Mask in single mode" in build.invalid_reasons["sdxl"]
+
+
+def test_clean_up_mask_needs_required_on() -> None:
+    prompt = clean_up_prompt()
+    prompt["7"]["inputs"]["required"] = False
+
+    build = derive(prompt)
+
+    assert "clean_up needs the UPAI Mask with required on" in build.invalid_reasons["sdxl"]
+
+
+def test_clean_up_mask_needs_image_one() -> None:
+    prompt = clean_up_prompt()
+    prompt["7"]["inputs"]["image_index"] = 2
+
+    build = derive(prompt)
+
+    assert "clean_up needs the UPAI Mask bound to image 1" in build.invalid_reasons["sdxl"]
+
+
+def test_mask_index_two_alone_is_invalid() -> None:
+    build = derive(masked_prompt(2))
+
+    assert build.invalid_reasons["sdxl"] == "mask indexes must be unique and contiguous from 1"
+
+
+def test_mask_indexes_one_and_three_are_invalid() -> None:
+    build = derive(masked_prompt(1, 3))
+
+    assert "mask indexes must be unique and contiguous from 1" in build.invalid_reasons["sdxl"]
+
+
+def test_mask_indexes_one_and_two_are_valid() -> None:
+    build = derive(masked_prompt(1, 2))
+
+    assert "sdxl" not in build.invalid_reasons
+    assert build.export.models[0].capabilities.masks is not None
+    assert build.export.models[0].capabilities.masks.max == 2
+
+
+def _tool_option(name: str, **changes: Any) -> dict[str, Any]:
+    inputs: dict[str, Any] = {
+        "name": name,
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "choices": "",
+        "default": "",
+        "label": "",
+        "value": "",
+    }
+    inputs.update(changes)
+    return node("UPAIToolOption", **inputs)
+
+
+def test_tool_options_are_collected_sorted_by_name() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option("blur_background.strength", default="40", label="Strength")
+    prompt["8"] = _tool_option(
+        "interpolate.mode", kind="choice", choices="x2,x4,slow", default="slow", label="Mode"
+    )
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+    prompt["5"]["inputs"]["option_b"] = ["8", 0]
+
+    build = derive(prompt)
+
+    assert "sdxl" not in build.invalid_reasons
+    strength, mode = build.export.models[0].capabilities.tool_options
+    assert strength.name == "blur_background.strength"
+    assert (strength.min, strength.max, strength.step, strength.default) == (
+        0.0,
+        100.0,
+        1.0,
+        "40",
+    )
+    assert mode.name == "interpolate.mode"
+    assert mode.choices == ("x2", "x4", "slow")
+    assert mode.default == "slow"
+    assert strength.label == "Strength"
+
+
+def test_tool_option_blank_defaults_fall_back() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option("blur_background.strength", min=5)
+    prompt["8"] = _tool_option("interpolate.mode", kind="choice", choices="x2,x4")
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+    prompt["5"]["inputs"]["option_b"] = ["8", 0]
+
+    build = derive(prompt)
+
+    strength, mode = build.export.models[0].capabilities.tool_options
+    assert strength.default == "5"
+    assert mode.default == "x2"
+
+
+def test_generate_model_rejects_tool_options() -> None:
+    prompt = image_prompt()
+    prompt["7"] = _tool_option("blur_background.strength")
+    prompt["5"]["inputs"]["option"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert "tool options are only allowed on tool roles" in build.invalid_reasons["sdxl"]
+
+
+def test_generate_fixture_tool_option_is_rejected_by_export() -> None:
+    model = load_fixture("models-tool-options-on-generate.json")["data"][0]
+    option = model["capabilities"]["tool_options"][0]
+    prompt = image_prompt()
+    prompt["7"] = _tool_option(
+        option["name"],
+        kind=option["kind"],
+        min=option["min"],
+        max=option["max"],
+        step=option["step"],
+        default=option["default"],
+        label=option["label"],
+    )
+    prompt["5"]["inputs"]["option"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert model["role"] == "generate"
+    assert "tool options are only allowed on tool roles" in build.invalid_reasons["sdxl"]
+
+
+def test_duplicate_tool_option_names_are_rejected() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option("blur_background.strength")
+    prompt["8"] = _tool_option("blur_background.strength")
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+    prompt["5"]["inputs"]["option_b"] = ["8", 0]
+
+    build = derive(prompt)
+
+    assert "tool option names must be unique" in build.invalid_reasons["sdxl"]
+
+
+def test_size_override_unknown_labels_warn() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "2K 4:5 = 1024x1024"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 2K x 4:5 is not a known resolution and aspect" in (
+        build.warnings
+    )
+
+
+def test_size_override_malformed_line_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "480p 16:9"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 480p 16:9 is malformed" in build.warnings
+
+
+def test_size_override_unknown_resolution_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "9000p 16:9 = 480x480"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 9000p x 16:9 is not a known resolution" in build.warnings
+
+
+def test_size_override_unknown_aspect_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "480p 4:5 = 480x480"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 480p x 4:5 is not a known aspect" in build.warnings
+
+
+def test_size_override_misaligned_size_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "480p 16:9 = 480x481"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 1: 480p x 16:9 = 480x481 is not a multiple of 16" in build.warnings
+
+
+def test_size_override_duplicate_key_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = "480p 16:9 = 832x480\n480p 16:9 = 848x480"
+
+    build = derive(prompt)
+
+    assert "size_overrides line 2: 480p x 16:9 repeats an earlier size" in build.warnings
+
+
+def test_valid_size_overrides_produce_no_warnings() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["size_overrides"] = (
+        "480p 16:9 = 832x480\n480p 9:16 = 480x832\n720p 16:9 = 1280x736\n720p 9:16 = 736x1280"
+    )
+
+    build = derive(prompt)
+
+    assert not [warning for warning in build.warnings if "size_overrides" in warning]
+
+
+def test_resolutions_empty_entry_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["resolutions"] = "480p,,720p"
+
+    build = derive(prompt)
+
+    assert "resolutions has an empty entry" in build.warnings
+
+
+def test_aspect_ratios_empty_entry_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["aspect_ratios"] = "16:9,,9:16"
+
+    build = derive(prompt)
+
+    assert "aspect_ratios has an empty entry" in build.warnings
+
+
+def test_aspect_ratios_malformed_entry_warns() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["aspect_ratios"] = "16:9,banana"
+
+    build = derive(prompt)
+
+    assert "aspect_ratios entry banana is not a width:height ratio" in build.warnings
+
+
+def test_aspect_ratio_special_label_is_not_warned() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["7"]["inputs"]["aspect_ratios"] = "source"
+    prompt["7"]["inputs"]["size_overrides"] = "480p source = 832x480"
+
+    build = derive(prompt)
+
+    assert not [warning for warning in build.warnings if "width:height ratio" in warning]
+
+
+def test_tool_option_malformed_choice_warns() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option(
+        "blur_background.mode", kind="choice", choices="x2,Bad", default="x2"
+    )
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert (
+        "tool option blur_background.mode choices entry 'Bad' must match [a-z0-9_]{1,16}"
+        in build.warnings
+    )
+
+
+def test_tool_option_empty_choice_entry_warns() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option(
+        "blur_background.mode", kind="choice", choices="x2,,x4", default="x2"
+    )
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert "tool option blur_background.mode choices has an empty entry" in build.warnings
+
+
+def test_tool_option_empty_choices_warns() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option("blur_background.mode", kind="choice", choices="")
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert "tool option blur_background.mode choices is empty" in build.warnings
+
+
+def test_tool_option_too_many_choices_warns() -> None:
+    prompt = blur_background_prompt()
+    prompt["7"] = _tool_option(
+        "blur_background.mode",
+        kind="choice",
+        choices="a,b,c,d,e,f,g,h,i",
+        default="a",
+    )
+    prompt["5"]["inputs"]["option_a"] = ["7", 0]
+
+    build = derive(prompt)
+
+    assert "tool option blur_background.mode choices has more than 8 entries" in (build.warnings)

@@ -7,17 +7,25 @@ from .capabilities import (
     DurationCapability,
     FrameRule,
     FramesCapability,
+    MasksCapability,
     PromptCapability,
     ReferenceCapability,
     ReferenceLimit,
     ReferenceLimits,
     ReferencesCapability,
+    RestoreCapability,
+    ToolOption,
     split_reference_labels,
     validate_reference_label,
 )
-from .constants import REFERENCE_LABEL_MAX_CHARS
+from .constants import (
+    FEATURES,
+    REFERENCE_LABEL_MAX_CHARS,
+    RESTORE_DESCRIPTION_MAX_CHARS,
+    RESTORE_LABEL_MAX_CHARS,
+)
 from .errors import ERROR_CODES, ErrorCode, ProtocolError, is_error_code
-from .export import Export, ExportModel, ModelBinding, RefBinding
+from .export import Export, ExportModel, MaskBinding, ModelBinding, RefBinding
 from .ids import (
     JOB_ID_PATTERN,
     MODEL_ID_PATTERN,
@@ -29,15 +37,21 @@ from .ids import (
 from .parse_files import parse_config_file, parse_job
 from .parse_requests import parse_image_job_request, parse_video_job_request
 from .shapes import (
+    MODEL_ROLES,
+    OUTPUT_ROLES,
     CreateJobResponse,
     FrameImage,
     Health,
     ImageJobRequest,
     InputReference,
     Job,
+    JobOutput,
     JobProgress,
+    MaskRequest,
     Model,
     ModelList,
+    ModelRole,
+    OutputRole,
     Pricing,
     RawConfig,
     SyncImageItem,
@@ -45,6 +59,7 @@ from .shapes import (
     Upload,
     VideoJobRequest,
     WorkflowRef,
+    build_outputs,
 )
 from .status import FINAL_JOB_STATUSES, JOB_STATUSES, JobStatus, is_job_status
 from .wire import (
@@ -60,12 +75,17 @@ from .wire import (
 
 __all__ = [
     "ERROR_CODES",
+    "FEATURES",
     "FINAL_JOB_STATUSES",
     "JOB_ID_PATTERN",
     "JOB_STATUSES",
     "MODEL_ID_PATTERN",
+    "MODEL_ROLES",
+    "OUTPUT_ROLES",
     "REFERENCE_LABEL_KINDS",
     "REFERENCE_LABEL_MAX_CHARS",
+    "RESTORE_DESCRIPTION_MAX_CHARS",
+    "RESTORE_LABEL_MAX_CHARS",
     "RUN_ID_SEPARATOR",
     "SHA256_PATTERN",
     "Capabilities",
@@ -82,11 +102,17 @@ __all__ = [
     "ImageJobRequest",
     "InputReference",
     "Job",
+    "JobOutput",
     "JobProgress",
     "JobStatus",
     "Model",
+    "MaskBinding",
+    "MaskRequest",
+    "MasksCapability",
     "ModelBinding",
     "ModelList",
+    "ModelRole",
+    "OutputRole",
     "Pricing",
     "PromptCapability",
     "ProtocolError",
@@ -96,11 +122,14 @@ __all__ = [
     "ReferenceLimit",
     "ReferenceLimits",
     "ReferencesCapability",
+    "RestoreCapability",
     "SyncImageItem",
     "SyncImageResponse",
+    "ToolOption",
     "Upload",
     "VideoJobRequest",
     "WorkflowRef",
+    "build_outputs",
     "capabilities_to_wire",
     "create_job_to_wire",
     "error_to_wire",

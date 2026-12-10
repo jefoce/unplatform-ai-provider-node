@@ -39,8 +39,10 @@ from upai_provider.protocol import (
     FrameImage,
     InputReference,
     Job,
+    JobOutput,
     JobStatus,
     RefBinding,
+    ToolOption,
     format_run_id,
 )
 from upai_provider.scheduler import Scheduler
@@ -95,6 +97,7 @@ class RaisingFinalizeStore(FakeStore):
         *,
         error: str | None = None,
         urls: tuple[str, ...] | None = None,
+        outputs: tuple[JobOutput, ...] | None = None,
     ) -> Job | None:
         raise RuntimeError("finalize down")
 
@@ -1141,3 +1144,42 @@ async def test_execute_job_cancels_child_when_job_turns_final_after_submit(
     assert JOB_ID not in tracker.untracked
     assert tracker.cancelling == [JOB_ID]
     assert cancelled == [(JOB_ID, False)]
+
+
+def test_build_prompt_sets_tool_option_value(tmp_path: Path) -> None:
+    base = make_model()
+    option = ToolOption(
+        name="blur_background.strength",
+        kind="number",
+        label="Strength",
+        default="40",
+        min=0.0,
+        max=100.0,
+        step=1.0,
+    )
+    model = replace(base, capabilities=replace(base.capabilities, tool_options=(option,)))
+    prompt = make_prompt()
+    prompt["7"] = {"class_type": "UPAIToolOption", "inputs": {"name": option.name, "value": ""}}
+    media = _media(tmp_path)
+
+    explicit = build_prompt(
+        prompt,
+        model,
+        replace(make_request(), tool_options={option.name: 30}),
+        media,
+        job_id=JOB_ID,
+        seed=7,
+        count=1,
+    )
+    defaulted = build_prompt(
+        prompt,
+        model,
+        make_request(),
+        media,
+        job_id=JOB_ID,
+        seed=7,
+        count=1,
+    )
+
+    assert _inputs(explicit, "7")["value"] == "30"
+    assert _inputs(defaulted, "7")["value"] == "40"

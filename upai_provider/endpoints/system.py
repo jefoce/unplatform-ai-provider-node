@@ -6,7 +6,7 @@ from aiohttp import web
 
 from ..constants import IMPLEMENTATION_NAME, PROTOCOL_VERSION
 from ..job_service import Kind
-from ..protocol import Health, ModelList, health_to_wire, models_to_wire
+from ..protocol import FEATURES, Health, ModelList, health_to_wire, models_to_wire
 from ..routes import Handler
 from ..runtime import Runtime
 from ..version import __version__
@@ -31,6 +31,7 @@ def health(runtime: Runtime) -> Handler:
             max_inline_bytes=effective_inline_cap(request, runtime),
             disk_free_bytes=runtime.disk_free_bytes,
             result_delete=True,
+            features=FEATURES,
         )
         return web.json_response(health_to_wire(health))
 
@@ -40,6 +41,14 @@ def health(runtime: Runtime) -> Handler:
 def models(runtime: Runtime, kind: Kind) -> Handler:
     async def handler(request: web.Request) -> web.StreamResponse:
         model_list = ModelList(await asyncio.to_thread(runtime.catalog, kind))
+        return web.json_response(models_to_wire(model_list.data))
+
+    return handler
+
+
+def tools(runtime: Runtime) -> Handler:
+    async def handler(request: web.Request) -> web.StreamResponse:
+        model_list = ModelList(await asyncio.to_thread(runtime.tools))
         return web.json_response(models_to_wire(model_list.data))
 
     return handler

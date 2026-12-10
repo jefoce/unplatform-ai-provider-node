@@ -12,6 +12,8 @@ Changes within `upai/1` are additive only. A client must ignore unknown response
 
 The JSON Schema files in `schema/` and the fixtures in `fixtures/` describe this version.
 
+A client must pass an unknown model `status` or an unknown job `waiting_on` string through unchanged. The server rejects an unknown `kind` on a create request with `400` and `invalid_request`. Clients must ignore unknown feature names, unknown response fields and unknown nested fields.
+
 ## 2. Transport
 
 - Requests and responses use JSON encoded as UTF-8.
@@ -107,6 +109,7 @@ All paths are relative to the base path.
 | GET | `/api/v1/health` | Protocol version, server versions, auth flag, upload cap. |
 | GET | `/api/v1/videos/models` | List video models. |
 | GET | `/api/v1/images/models` | List image models. |
+| GET | `/api/v1/tools/models` | List every enabled model whose role is not `generate`. |
 | POST | `/api/v1/uploads` | Store one file, return an upload ref. |
 | HEAD | `/api/v1/uploads/{sha256}` | Check whether an upload exists. |
 | POST | `/api/v1/videos` | Create an asynchronous video job. |
@@ -162,6 +165,9 @@ All paths are relative to the base path.
 | `max_inline_bytes` | integer | Informational upper bound for a JSON body that carries one data URL. Per-reference caps still apply. |
 | `disk_free_bytes` | integer | Minimum free bytes across the upload, result and data volumes. `0` when unknown. |
 | `result_delete` | boolean | True when a client may delete a final job with `DELETE`. |
+| `features` | array of strings | Optional. Wire feature names this server implements. This pack reports `tools.v1`, `masks.v1`, `outputs.v1`, `range.v1`, `masks.v2`, `tools.v2` and `mask_tools.v1`. Omitted when empty. Clients read the new roles and `tool_options` only when `tools.v2` is present. Clients read `capabilities.masks.tools` only when `mask_tools.v1` is present. |
+
+Clients ignore feature names they do not know, so new names stay compatible within `upai/1`.
 
 ## 9. Models
 
@@ -175,6 +181,7 @@ All paths are relative to the base path.
       "name": "Wan 2.2 I2V (local)",
       "description": "",
       "kind": "video",
+      "role": "generate",
       "status": "ready",
       "status_reason": null,
       "updated_at": "2026-11-05T12:00:00Z",
@@ -194,6 +201,9 @@ Model fields:
 | `name` | string | Display name. |
 | `description` | string | May be empty. |
 | `kind` | `video` or `image` | Model kind. |
+| `role` | `generate`, `upscale`, `remove_background`, `segment`, `clean_up`, `restore`, `blur_background` or `interpolate` | Optional. Defaults to `generate`. |
+| `input_kind` | `video` or `image` | Optional. Kind of the primary input. Defaults to the model `kind` when absent. |
+| `output_kind` | `video` or `image` | Optional. Kind of the produced media. Defaults to the model `kind` when absent. |
 | `status` | `ready`, `stale` or `invalid` | Usability. |
 | `status_reason` | string or null | One user-facing line for `stale` and `invalid`. |
 | `updated_at` | string | ISO 8601 timestamp of the last export. |
@@ -206,6 +216,88 @@ Model fields:
 - `ready`: the model runs the current exported workflow.
 - `stale`: the source workflow is newer than the export. The model still runs the exported snapshot.
 - `invalid`: the model cannot run. The reason is in `status_reason`.
+
+### Tools list
+
+`GET /api/v1/tools/models` returns the same envelope with every enabled model whose role is not `generate`. The closed role list is `generate`, `upscale`, `remove_background`, `segment`, `clean_up`, `restore`, `blur_background` and `interpolate`. The video and image model lists include only role `generate`.
+
+### Clean up role
+
+A `clean_up` model removes content inside one mask from one image. It appears in the tools list with `kind: image`, `input_kind: image` and `output_kind: image`.
+
+The export needs exactly one required Image Ref at slot 1 and exactly one UPAI Mask in single mode with `required` true and `image_index` 1. Any other graph fails the export with one reason per missing item.
+
+A clean_up job is an image job with one mask. The prompt, negative prompt and mask area fields are optional and ignored, never an error.
+
+### Restore, blur background and interpolate roles
+
+A `restore` model repairs one image. A `blur_background` model blurs the background of one image. Both appear in the tools list with `kind: image`, `input_kind: image` and `output_kind: image`. An `interpolate` model produces frames between two videos and appears with `kind: video`, `input_kind: video` and `output_kind: video`.
+
+The export needs exactly one required Image Ref at slot 1 for `restore` and `blur_background`, and exactly one required Video Ref at slot 1 for `interpolate`. Any other graph fails the export with one reason per missing item.
+
+A `restore` or `blur_background` job is an image job with one required Image Ref at slot 1. An `interpolate` job is a video job with one required Video Ref at slot 1.
+
+`clean_up`, `restore` and `blur_background` jobs return every output, including the mask companion when present, at the bound input size. An output already at that size is left unchanged.
+
+### Tool options
+
+A `UPAI Tool Option` node exposes one value a client may set for a tool model. The job route writes the resolved value into the node `value` input as a string. Tool options are only allowed on roles other than `generate`: an export fails with `tool options are only allowed on tool roles` when a generate model reaches an option node. Option names must be unique per model graph, or the export fails with `tool option names must be unique`.
+
+Inputs:
+
+| Input | Type | Default | Meaning |
+|---|---|---|---|
+| `name` | string | empty | Option name, `[a-z_.]{1,32}`, unique per graph. |
+| `kind` | `number` or `choice` | `number` | Value kind. |
+| `min` | number | `0` | Lowest number value. |
+| `max` | number | `100` | Highest number value. |
+| `step` | number | `1` | Number step. |
+| `choices` | string | empty | Comma list, at most 8, each `[a-z0-9_]{1,16}`. |
+| `default` | string | empty | Value used when the request omits the name. Blank falls back to `min` or the first choice. |
+| `label` | string | empty | Display label, at most 24 characters. |
+| `value` | string | empty | Value written by the job route. Never typed by users. |
+
+The node returns `number` as a float, `integer` as an int and `text` as a string.
+
+Capability entry:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `name` | string | Option name. |
+| `kind` | `number` or `choice` | Value kind. |
+| `label` | string | Display label. |
+| `min` | number or absent | Number kind only. |
+| `max` | number or absent | Number kind only. |
+| `step` | number or absent | Number kind only. |
+| `default` | string | Effective default value. |
+| `choices` | array or absent | Choice kind only. |
+
+`capabilities.tool_options` is absent when the graph has no option node. Entries are sorted by name. Optional and additive in `upai/1`.
+
+Request field:
+
+```json
+"tool_options": {"blur_background.strength": 30, "interpolate.mode": "x2"}
+```
+
+An object of name to number or string. No name is required, so a request may omit any name and the model default applies. A `tool_options` field sent to a model whose capability has no options is ignored, never an error.
+
+A request that breaks a rule returns `400` with `invalid_request` and `details.field` set to `tool_options.<name>`:
+
+| Case | Message |
+|---|---|
+| Unknown name | `unknown tool option <name>` |
+| Number below `min` or above `max` | `<name> must be between <min> and <max>` |
+| Number not on `step` | `<name> must be a multiple of <step>` |
+| Choice not in `choices` | `<name> must be one of <choice>, ...` |
+
+Names known to this app:
+
+| Name | Kind | Values |
+|---|---|---|
+| `blur_background.strength` | number | 0 to 100. |
+| `interpolate.mode` | choice | `x2`, `x4` or `slow`. |
+| `upscale.scale` | choice | `x2` or `x4`. Optional. |
 
 Capabilities common to every model:
 
@@ -227,6 +319,9 @@ Capabilities common to every model:
 | `seed` | boolean | Whether the model accepts a seed. |
 | `reference_limits.image.max_bytes` | integer | Maximum bytes for one image reference. |
 | `reference_limits.image.formats` | array of string | Accepted image file extensions without the dot. |
+| `masks` | object or absent | Optional `{max, required, prompts, areas, max_prompt_chars, tools}` mask limits. Absent when the graph has no UPAI Mask node. |
+| `masks.tools` | array of string or absent | Optional enabled mask editor tools from the closed list. Absent means every tool. |
+| `restore` | object or absent | Optional `{label, description}` display block. Present only for role `restore`. |
 
 `prompt.reference_label` is an optional template a client may use to build reference labels. Placeholders are `{kind}` for the lowercase kind, `{Kind}` for the capitalized kind, `{n}` for the 1-based slot and `{i}` for the 0-based slot. The template is at most 64 characters and must contain `{n}` or `{i}`. When absent, the client decides the label format. Optional and additive in `upai/1`.
 
@@ -258,6 +353,65 @@ Capabilities present for image models:
 | `count.max` | integer | Maximum number of images in one request. |
 
 `count.max` bounds the `n` field of an image request.
+
+`masks.max` is the highest `index` of a single-mode UPAI Mask node in the graph, capped at 8. In areas mode it is `8`. `masks.required` is true when any UPAI Mask node sets `required`. A request that omits a required mask returns `400` with `invalid_request` and the message `This model needs a mask`. `masks.prompts` and `masks.areas` are booleans that are always present. `masks.max_prompt_chars` is an integer present only when `prompts` is true.
+
+`restore.label` is the 1 to 40 character label shown for a restore tool. It defaults to the model display name when the export label is empty. `restore.description` is optional, at most 80 characters, and present only when non-empty. The block is absent for every role other than `restore`. Optional and additive in `upai/1`.
+
+### UPAI Mask node
+
+`UPAI Mask` binds one uploaded 8-bit grayscale PNG to a job. A 1-bit or `LA` PNG is also accepted, and the `L` channel is used. It has two modes, `single` and `areas`. Single mode returns one mask aligned to the image reference at `image_index`. Areas mode returns the union of the area masks and one masked region per area prompt.
+
+Inputs:
+
+| Input | Type | Default | Meaning |
+|---|---|---|---|
+| `mode` | `single` or `areas` | `single` | Mask mode. |
+| `index` | integer | `1` | Single mode only. Mask slot from 1 to 8. |
+| `image_index` | integer | `1` | Single mode only. Image reference slot from 1 to 4. |
+| `required` | boolean | `false` | A request must carry a mask. |
+| `invert` | boolean | `false` | Invert the mask. |
+| `grow` | integer | `0` | Grow or erode from -64 to 64 pixels. |
+| `blur` | integer | `0` | Blur from 0 to 64 pixels. |
+| `mask` | file | empty | The uploaded PNG in single mode. |
+| `ref_size` | integer | `1024` | Area ref frame size from 256 to 2048. |
+| `clip` | CLIP | unconnected | Encodes the area prompts. |
+| `conditioning` | CONDITIONING | unconnected | Base conditioning for the area prompts. |
+| `area_strength` | number | `1.0` | Area mask strength from 0 to 2. |
+| `area_bounds` | `default` or `mask bounds` | `default` | Restrict sampling to the mask bounds. |
+| `upai_areas` | string | empty | Area JSON written by the job route. Never typed by users. |
+| `tool_brush` | boolean | `true` | Show the brush tool in the mask editor. |
+| `tool_segment` | boolean | `true` | Show the segment tool in the mask editor. |
+| `tool_ellipse` | boolean | `true` | Show the ellipse tool in the mask editor. |
+| `tool_rect` | boolean | `true` | Show the rectangle tool in the mask editor. |
+| `tool_eraser` | boolean | `true` | Show the eraser tool in the mask editor. |
+| `tool_invert` | boolean | `true` | Show the invert tool in the mask editor. |
+| `tool_refine` | boolean | `true` | Show the refine tool in the mask editor. |
+
+Clearing the mask is not a tool and cannot be disabled.
+
+Outputs:
+
+| Output | Type | Meaning |
+|---|---|---|
+| `mask` | MASK | Single mask or the union of the area masks as floats from 0 to 1. |
+| `image` | IMAGE | Gray preview of the mask. |
+| `present` | boolean | False when no mask file is bound. |
+| `area_masks` | MASK | One mask per area, ordered by area index. |
+| `area_count` | integer | Number of areas. |
+| `area_prompt` | string | `Area k: <prompt>` lines for areas with a prompt, ordered by area index. |
+| `area_refs` | IMAGE | One cover-fit ref frame of `ref_size` square pixels per area, a black frame when the area has no ref. |
+| `area_ref_present` | string | `1` or `0` per area, ordered by area index. |
+| `area_ref_slots` | string | Image ref slot per area, `0` when the area has no ref, ordered by area index. |
+| `conditioning` | CONDITIONING | Input conditioning plus one masked conditioning per area prompt. The input passes through when `clip` or `conditioning` is unconnected. |
+| `bbox_mask` | MASK | Filled rectangle over the mask extent. Single mode returns one `[1, H, W]` frame, all zeros when the mask is empty. Areas mode returns one rectangle per area as `[N, H, W]`, ordered by area index. Use `bbox_union` when a graph needs one frame for all areas. |
+| `bbox_union` | MASK | One `[1, H, W]` frame. Single mode equals the `bbox_mask` frame. Areas mode is the element-wise maximum of the per-area rectangles, so every rectangle is drawn and the union is not re-bounded around all of them. |
+
+With no bound file the single mask is all zeros and `present` is false. The file width and height must match the image reference at `image_index`. In areas mode the mask files keep their own size and the sampler resizes each area mask to the latent. The single mask file, the area mask files and the area ref files resolve only inside the pack input directory. An empty mask input gives an empty mask, and any other unreadable or out-of-root path fails the job with an error that names the mask file.
+
+The `bbox_mask` rectangle covers the mask extent at image size. Its rows and columns are the ones that hold any nonzero mask pixel, and the rectangle is filled between them. The `bbox_union` output exists because a MASK batch cannot be collapsed to one frame with core nodes, and a graph that marks two rectangles at once needs one frame.
+
+An export with two areas-mode UPAI Mask nodes is invalid with the message `Use one UPAI Mask in areas mode per workflow.` An export that mixes areas mode with single mode is invalid with the message `Use one mask mode per workflow.` Mask `index` values must start at 1 and have no gaps, and a gap fails the export with the message `mask indexes must be unique and contiguous from 1`.
 
 ### Resolution labels
 
@@ -312,6 +466,7 @@ with no labels left is `invalid`.
 | `seed` | integer | no | `0` to `2147483647`. The server picks a random seed when omitted and returns it in the job. |
 | `frame_images` | array | no | First and last frame inputs. |
 | `input_references` | array | no | Reference media inputs. |
+| `masks` | array | no | Mask inputs for UPAI Mask nodes. |
 
 A `frame_images` item has:
 
@@ -333,6 +488,64 @@ An `input_references` item has:
 | `audio_url.url` | string | for `audio_url` | Audio URL or upload ref. |
 
 Reference slots are positional within each kind. The first `image_url` item is image slot 1, the second is image slot 2, and likewise for video and audio. The server validates each kind against `capabilities.references`.
+
+A `masks` item has:
+
+| Field | Type | Required | Meaning |
+|---|---|---|---|
+| `index` | integer | yes | Mask slot, from 1 to `capabilities.masks.max`. |
+| `image_index` | integer | no | Image reference slot this mask belongs to, from 1 to 4. Default `1`. |
+| `url` | string | yes | `upai-upload:<sha256>` only. |
+| `prompt` | string | no | Area prompt, 1 to `capabilities.masks.max_prompt_chars` characters. Accepted when `capabilities.masks.prompts` is true. |
+| `ref_index` | integer | no | Image reference slot for the area, from 2 to the image reference count. Accepted when `capabilities.masks.areas` is true. |
+
+Each mask must be an 8-bit grayscale (`L`) PNG at most 20 MiB and 16 megapixels. A 1-bit (`1`) or `LA` PNG is also accepted, and the `L` channel is used. Its width and height must equal the bound image reference at its display size after EXIF orientation. A file over 20 MiB or over 16 megapixels returns `413` with `too_large` and `details.field` set to `masks[i].url`. A format failure or a size mismatch returns `400` with `invalid_request` and `details.field` set to `masks[i].url`. A mask whose `image_index` names an image reference slot the request does not carry returns `400` with `invalid_request`, message `mask needs image reference <n>`, and `details.field` set to `masks[i].image_index`.
+
+### Mask editor tools
+
+`capabilities.masks.tools` is an optional array of the enabled editor tools. The closed list, in order, is `brush`, `segment`, `ellipse`, `rect`, `eraser`, `invert` and `refine`. Absent means every tool is enabled. When several UPAI Mask nodes set tools, the exported value is their intersection, so a tool appears only when every mask node enables it. An export with no drawing tool enabled on any UPAI Mask node is invalid with the message `Enable at least one drawing tool on UPAI Mask`. The eraser, invert and refine tools do not count as drawing tools. The field is a hint for the client editor, not a server rule.
+
+The job route does not validate which editor tool produced a mask. The server receives only mask PNGs, so `capabilities.masks.tools` and the export error are a client hint and a packaging rule, not a runtime check.
+
+### Mask areas
+
+An area is one mask item that masks image 1 and pairs it with a second image reference and its own prompt. Every area applies to image 1. The masked region comes from image 1, the content to place there comes from the image at `ref_index`, and `prompt` describes the edit. This is the UPAI Mask node in areas mode. The area mask and ref files resolve only inside the pack input directory, and a path outside it is treated as absent.
+
+- `image_index` is optional and must be absent or 1. Any other value returns `400` with `invalid_request`, message `areas bind to image 1`, and `details.field` set to `masks[i].image_index`. Areas do not take refs by image slot.
+- `prompt` is optional and holds 1 to `capabilities.masks.max_prompt_chars` characters. An empty string is treated as no prompt. A longer prompt returns `400` with `invalid_request` and `details.field` set to `masks[i].prompt`.
+- `ref_index` is optional and names an image reference slot. It must be at least 2 and within the image references sent, so the first image reference can never be the area's own ref. A value outside those rules returns `400` with `invalid_request` and `details.field` set to `masks[i].ref_index`.
+- Several areas may share one `ref_index` with different prompts.
+
+`capabilities.masks.prompts` is true when the model accepts a prompt per area. `capabilities.masks.areas` is true when the model accepts `ref_index` areas. `capabilities.masks.max_prompt_chars` is the prompt length limit and is present only when `prompts` is true. A `prompt` or `ref_index` sent while `areas` is false is ignored and never returns an error.
+
+Two areas that share one `ref_index`:
+
+```json
+{
+  "model": "sdxl",
+  "prompt": "a red car on a road",
+  "input_references": [
+    { "type": "image_url", "image_url": { "url": "upai-upload:1111..." } },
+    { "type": "image_url", "image_url": { "url": "upai-upload:2222..." } }
+  ],
+  "masks": [
+    {
+      "index": 1,
+      "image_index": 1,
+      "ref_index": 2,
+      "prompt": "replace the sky with sunset clouds",
+      "url": "upai-upload:aaaa..."
+    },
+    {
+      "index": 2,
+      "image_index": 1,
+      "ref_index": 2,
+      "prompt": "replace the road with a river",
+      "url": "upai-upload:bbbb..."
+    }
+  ]
+}
+```
 
 Accepted URL values:
 
@@ -365,13 +578,16 @@ A successful creation returns `202`:
 | Field | Type | Required | Meaning |
 |---|---|---|---|
 | `model` | string | yes | Image model id. |
-| `prompt` | string | yes | Positive prompt. |
+| `prompt` | string | no | Positive prompt. Required when `capabilities.prompt.required` is true. |
 | `negative_prompt` | string | no | Negative prompt. Accepted when `capabilities.negative_prompt` is true. |
 | `n` | integer | no | Number of images, from `1` to `capabilities.count.max`. Default `1`. |
 | `resolution` | string | no | One value from `capabilities.resolutions`. |
 | `aspect_ratio` | string | no | One value from `capabilities.aspect_ratios`. |
 | `seed` | integer | no | `0` to `2147483647`. The server picks a random seed when omitted and returns it in the job. |
 | `input_references` | array | no | Image references only. |
+| `masks` | array | no | Mask inputs for UPAI Mask nodes. |
+
+Image requests accept the same `masks` items as video requests, with the same `index`, `image_index` and `url` rules.
 
 Image references use `type: "image_url"` and `image_url.url`, with the same URL rules and slot ordering as video references.
 
@@ -425,6 +641,7 @@ A successful creation returns `202`:
 | `progress` | object or null | Progress estimate. |
 | `seed` | integer or null | Seed used for the job. |
 | `urls` | array of string or null | Absolute result URLs. |
+| `outputs` | array of object or absent | Result entries with index, URL, media type, role and optional video frame rate. Omitted when there are no results. |
 | `error` | string or null | One-line failure reason. |
 | `usage.cost` | number | Cost in US dollars. Local models use `0`. |
 | `created_at` | string | ISO 8601 creation time. |
@@ -454,7 +671,9 @@ Status values:
 | `queue_position` | integer or null | Zero-based queue position while pending. |
 | `waiting_on` | string or null | Why the job waits: `pack_queue`, `comfyui_busy` or null. |
 
-`urls` is null until the server registers result files. `completed` jobs carry an array of absolute URLs. An `expired` job keeps URLs it had at expiry, but the content may no longer be available. `error` is one line, capped by the server, and null unless the job failed.
+`urls` is null until the server registers result files. `completed` jobs carry an array of absolute URLs. An `expired` job keeps URLs it had at expiry, but the content may no longer be available. `error` is one line, capped by the server, and null unless the job failed. A prompt that finishes with no registered output files is reported as `failed` with `error` set to `no output files were registered`.
+
+`outputs` mirrors `urls` in order, so `urls[i]` equals `outputs[i].url`. `index` is zero-based and equals the `index` the content route accepts for that entry. Each entry carries the result `url`, its `media_type` and its `role`. `media_type` is one of `image/png`, `image/jpeg`, `image/webp`, `image/gif`, `video/mp4`, `video/webm`, `audio/wav`, `audio/mpeg`, `audio/flac`, `audio/mp4` or `audio/ogg`. `role` is `primary` for the main result and `mask` for a companion mask. A video entry may also carry an optional `fps` number, the playback frame rate rounded to three decimals. `fps` is present only when the file carries a rate and is absent for images and audio. A job with no results omits `outputs`. A job stored before `outputs` existed reports outputs derived from `urls`. A result produced with a connected mask is RGBA PNG and the requested `format` is ignored.
 
 ### Queue and limits
 
@@ -481,8 +700,8 @@ Rules:
 - A job that is not `completed` returns `400` with `invalid_request`.
 - A successful response carries the result bytes.
 - `Content-Type` is the real result media type: `video/mp4` for video results and `image/png`, `image/jpeg` or `image/webp` for image results. The protocol does not restrict the result image format. Clients must use the response header rather than assume a type.
-- `Content-Length` is set to the result size.
-- `Range` requests are not part of `upai/1` phase 1. Clients must not rely on partial content.
+- `Content-Length` is the size of the response body: the result size for `200` and the slice size for `206`.
+- A successful response carries `Accept-Ranges: bytes`, so a client may request one byte range. Ranges are byte based. A single satisfiable range returns `206` with `Content-Range: bytes <start>-<end>/<size>` and the result bytes for that range. Suffix ranges (`bytes=-500`) and open ranges (`bytes=500-`) follow RFC 9110. A range whose start is at or beyond the result size returns `416` with `Content-Range: bytes */<size>` and no body. A malformed `Range` header, or one that asks for more than one range, is ignored and the full result returns with `200`.
 
 Cancel routes:
 

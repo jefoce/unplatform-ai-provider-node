@@ -46,6 +46,30 @@
             "image"
           ]
         },
+        "role": {
+          "enum": [
+            "generate",
+            "upscale",
+            "remove_background",
+            "segment",
+            "clean_up",
+            "restore",
+            "blur_background",
+            "interpolate"
+          ]
+        },
+        "input_kind": {
+          "enum": [
+            "video",
+            "image"
+          ]
+        },
+        "output_kind": {
+          "enum": [
+            "video",
+            "image"
+          ]
+        },
         "status": {
           "enum": [
             "ready",
@@ -203,6 +227,18 @@
         },
         "count": {
           "$ref": "#/$defs/count"
+        },
+        "masks": {
+          "$ref": "#/$defs/masks"
+        },
+        "restore": {
+          "$ref": "#/$defs/restore"
+        },
+        "tool_options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/toolOption"
+          }
         }
       },
       "additionalProperties": true
@@ -375,6 +411,109 @@
         "max": {
           "type": "integer",
           "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "masks": {
+      "type": "object",
+      "required": [
+        "max",
+        "required"
+      ],
+      "properties": {
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "prompts": {
+          "type": "boolean"
+        },
+        "areas": {
+          "type": "boolean"
+        },
+        "max_prompt_chars": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "brush",
+              "segment",
+              "ellipse",
+              "rect",
+              "eraser",
+              "invert",
+              "refine"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "restore": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "additionalProperties": true
+    },
+    "toolOption": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z_.]{1,32}$"
+        },
+        "kind": {
+          "enum": [
+            "number",
+            "choice"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "default": {
+          "type": "string"
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,16}$"
+          },
+          "maxItems": 8
         }
       },
       "additionalProperties": true

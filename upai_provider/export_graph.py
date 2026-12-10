@@ -8,9 +8,9 @@ from typing import cast
 from .constants import NODE_UPAI_MODEL, NODE_UPAI_OUTPUT
 from .export_capabilities import derive_capabilities
 from .export_types import ExportBuild, NodeMap
-from .protocol import Export, ExportModel, ModelBinding
+from .protocol import MODEL_ROLES, Export, ExportModel, ModelBinding
 from .protocol.ids import MODEL_ID_PATTERN
-from .protocol.shapes import ModelKind
+from .protocol.shapes import ModelKind, ModelRole
 
 
 def slugify(text: str) -> str:
@@ -134,6 +134,18 @@ def _kind(value: str) -> ModelKind | None:
     return cast(ModelKind, value) if value in ("video", "image") else None
 
 
+def _role(value: str) -> ModelRole | None:
+    return cast(ModelRole, value) if value in MODEL_ROLES else None
+
+
+_ROLE_KINDS: dict[str, tuple[ModelKind, ModelKind]] = {
+    "clean_up": ("image", "image"),
+    "restore": ("image", "image"),
+    "blur_background": ("image", "image"),
+    "interpolate": ("video", "video"),
+}
+
+
 def derive_export(
     *,
     source: str,
@@ -184,6 +196,8 @@ def derive_export(
         description = _text(inputs, "description")
         raw_kind = _text(inputs, "kind")
         kind = _kind(raw_kind) or "video"
+        raw_role = _text(inputs, "role") or "generate"
+        role = _role(raw_role) or "generate"
         price = _float(inputs, "price_per_run_usd")
 
         if raw_id:
@@ -200,6 +214,9 @@ def derive_export(
         if _kind(raw_kind) is None:
             issues.append(f"model {model_id} has an unknown kind")
 
+        if _role(raw_role) is None:
+            issues.append(f"model {model_id} has an unknown role {raw_role!r}")
+
         outputs = sorted(outputs_by_model.get(model_node, ()))
         if not outputs:
             issues.append("model has no UPAI Output node")
@@ -212,12 +229,14 @@ def derive_export(
             model_node=model_node,
             kind=kind,
             output_node=output_node,
+            role=role,
         )
         issues.extend(graph_issues)
-        result = derive_capabilities(graph)
+        result = derive_capabilities(graph, role=role, name=name or model_id)
         if result.invalid_reason:
             issues.append(result.invalid_reason)
         warnings.extend(result.warnings)
+        kinds = _ROLE_KINDS.get(role)
 
         bindings = ModelBinding(
             workflow=model_node,
@@ -227,6 +246,7 @@ def derive_export(
             start=graph.start_node,
             end=graph.end_node,
             refs=graph.refs,
+            masks=graph.masks,
         )
         model = ExportModel(
             model_id=model_id,
@@ -238,6 +258,9 @@ def derive_export(
             bindings=bindings,
             capabilities=result.capabilities,
             price_per_run_usd=price,
+            role=role,
+            input_kind=kinds[0] if kinds else None,
+            output_kind=kinds[1] if kinds else None,
         )
 
         if model_id in seen_models:

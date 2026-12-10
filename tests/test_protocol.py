@@ -6,10 +6,15 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
 
+import aiohttp.web as web
 import pytest
-from conftest import FakeClock, load_fixture
+from conftest import FakeClock, load_fixture, make_runtime
+from test_export_support import copy_prompt, image_prompt, node
 
+from upai_provider.endpoints.create import create_from_request
 from upai_provider.export_capabilities_io import capabilities_from_data, capabilities_to_data
+from upai_provider.export_graph import derive_export
+from upai_provider.job_service import Kind
 from upai_provider.jobs import JobStore
 from upai_provider.mock import video_models
 from upai_provider.protocol import (
@@ -19,11 +24,14 @@ from upai_provider.protocol import (
     Export,
     ExportModel,
     Job,
+    MasksCapability,
     Model,
     ModelBinding,
     ProtocolError,
     RefBinding,
+    ToolOption,
     WorkflowRef,
+    build_outputs,
     format_run_id,
     job_to_wire,
     models_to_wire,
@@ -36,6 +44,7 @@ from upai_provider.protocol import (
 from upai_provider.protocol.parse_files import parse_jobs_records
 from upai_provider.protocol.shapes import Health
 from upai_provider.protocol.wire import capabilities_to_wire, health_to_wire
+from upai_provider.routes import wrap_handler
 
 _REQUIRED_JOB_KEYS = {
     "id",
@@ -257,6 +266,54 @@ async def test_job_request_is_not_persisted(tmp_path: Path, clock: FakeClock) ->
     assert "request" not in records["jobs"][0]
 
 
+def test_parse_job_outputs_fixture() -> None:
+    job = parse_job(load_fixture("job-image-outputs-mask.json"))
+
+    assert [(output.index, output.media_type, output.role) for output in job.outputs] == [
+        (0, "image/png", "primary"),
+        (1, "image/png", "mask"),
+    ]
+    outputs = cast(list[dict[str, object]], job_to_wire(job)["outputs"])
+    assert outputs[1]["role"] == "mask"
+
+
+def test_parse_job_output_fps_fixture() -> None:
+    job = parse_job(load_fixture("job-interpolate-output-fps.json"))
+
+    assert job.outputs[0].fps == 48.0
+    outputs = cast(list[dict[str, object]], job_to_wire(job)["outputs"])
+    assert outputs[0]["fps"] == 48.0
+
+
+def test_parse_job_rejects_negative_output_fps() -> None:
+    record = load_fixture("job-interpolate-output-fps.json")
+    outputs = cast(list[dict[str, object]], record["outputs"])
+    outputs[0]["fps"] = -1
+
+    with pytest.raises(ProtocolError):
+        parse_job(record)
+
+
+def test_completed_job_wire_outputs_primary() -> None:
+    job = parse_job(load_fixture("job-completed.json"))
+    urls = ("http://example.test/out.mp4",)
+    job = replace(
+        job,
+        urls=urls,
+        outputs=build_outputs(urls, kind=job.kind, files=("out.mp4",)),
+    )
+
+    assert job_to_wire(job)["outputs"] == [
+        {"index": 0, "url": urls[0], "media_type": "video/mp4", "role": "primary"}
+    ]
+
+
+def test_job_wire_omits_empty_outputs() -> None:
+    job = parse_job(load_fixture("job-pending.json"))
+
+    assert "outputs" not in job_to_wire(job)
+
+
 def test_format_and_parse_run_id() -> None:
     job_id = "11111111-1111-4111-8111-111111111111"
     run_id = format_run_id(job_id, 3)
@@ -318,6 +375,47 @@ def test_parse_job_progress_waiting_on() -> None:
 
     progress = cast(dict[str, object], job_to_wire(job)["progress"])
     assert progress["waiting_on"] == "comfyui_busy"
+
+
+def test_forward_job_keeps_unknown_waiting_on() -> None:
+    job = parse_job(load_fixture("forward-job-unknown-waiting-on.json"))
+
+    assert job.progress is not None
+    assert job.progress.waiting_on == "remote_gpu"
+
+
+def test_forward_job_rejects_unknown_kind() -> None:
+    with pytest.raises(ProtocolError) as caught:
+        parse_job(load_fixture("forward-job-unknown-kind.json"))
+
+    assert "audio" in caught.value.message
+
+
+def test_forward_model_keeps_unknown_status() -> None:
+    document = load_fixture("forward-model-unknown-status.json")
+    models = cast(list[dict[str, object]], document["data"])
+
+    assert models[0]["status"] == "provisioning"
+
+
+async def test_create_request_with_unknown_kind_is_invalid(
+    aiohttp_client: Any, tmp_path: Path
+) -> None:
+    runtime = make_runtime(tmp_path)
+
+    async def handler(request: web.Request) -> web.StreamResponse:
+        await create_from_request(runtime, request, cast(Kind, "audio"))
+        return web.json_response({})
+
+    app = web.Application()
+    app.router.add_post("/create", wrap_handler(handler, runtime.config))
+    client = await aiohttp_client(app)
+
+    response = await client.post("/create", json={"model": "sdxl-image", "prompt": "x"})
+    body = cast(dict[str, Any], await response.json())
+
+    assert response.status == 400
+    assert body["error"]["code"] == "invalid_request"
 
 
 def test_parse_jobs_records() -> None:
@@ -529,6 +627,64 @@ def test_capabilities_data_reference_label_only_when_set() -> None:
         assert cast(dict[str, object], data["prompt"])["reference_label"] == "<{kind}_{n}>"
 
 
+def test_mask_capability_single_mode_defaults() -> None:
+    prompt = copy_prompt(image_prompt())
+    prompt["7"] = node(
+        "UPAIMask",
+        index=1,
+        image_index=1,
+        required=False,
+        invert=False,
+        grow=0,
+        blur=0,
+        mask="",
+    )
+    prompt["5"]["inputs"]["mask"] = ["7", 0]
+    exported = derive_export(
+        source="workflows/demo.json",
+        prompt=prompt,
+        source_mtime=100.0,
+        exported_at="2026-11-06T00:00:00Z",
+        comfy_version="0.43.0",
+    )
+    masks = exported.export.models[0].capabilities.masks
+
+    assert masks is not None
+    assert masks.prompts is False
+    assert masks.areas is False
+    assert masks.max_prompt_chars is None
+
+
+def test_mask_capability_round_trips_area_fields() -> None:
+    base = video_models()[1].capabilities
+    masks = MasksCapability(max=3, required=True, prompts=True, areas=True, max_prompt_chars=500)
+    capabilities = replace(base, masks=masks)
+    data = capabilities_to_data(capabilities)
+
+    assert cast(dict[str, object], data["masks"]) == {
+        "max": 3,
+        "required": True,
+        "prompts": True,
+        "areas": True,
+        "max_prompt_chars": 500,
+    }
+    assert capabilities_from_data(data).masks == masks
+
+
+def test_mask_capability_old_data_loads_area_defaults() -> None:
+    base = video_models()[1].capabilities
+    capabilities = replace(
+        base, masks=MasksCapability(max=2, required=False, prompts=True, areas=True)
+    )
+    data = capabilities_to_data(capabilities)
+    masks_data = cast(dict[str, object], data["masks"])
+    masks_data.pop("prompts")
+    masks_data.pop("areas")
+    masks_data.pop("max_prompt_chars", None)
+
+    assert capabilities_from_data(data).masks == MasksCapability(max=2, required=False)
+
+
 def test_health_wire_instance_fields() -> None:
     health = Health(
         protocol=1,
@@ -582,3 +738,63 @@ def test_export_dataclasses_construct() -> None:
     )
 
     assert export.models[0].bindings.refs["image"] == (ref,)
+
+
+def test_capabilities_tool_options_round_trip() -> None:
+    base = video_models()[1].capabilities
+    options = (
+        ToolOption(
+            name="blur_background.strength",
+            kind="number",
+            label="Strength",
+            default="40",
+            min=0.0,
+            max=100.0,
+            step=1.0,
+        ),
+        ToolOption(
+            name="interpolate.mode",
+            kind="choice",
+            label="Mode",
+            default="x2",
+            choices=("x2", "x4", "slow"),
+        ),
+    )
+    capabilities = replace(base, tool_options=options)
+
+    data = capabilities_to_data(capabilities)
+
+    assert data["tool_options"] == [
+        {
+            "name": "blur_background.strength",
+            "kind": "number",
+            "label": "Strength",
+            "min": 0.0,
+            "max": 100.0,
+            "step": 1.0,
+            "default": "40",
+        },
+        {
+            "name": "interpolate.mode",
+            "kind": "choice",
+            "label": "Mode",
+            "default": "x2",
+            "choices": ["x2", "x4", "slow"],
+        },
+    ]
+    assert capabilities_from_data(data).tool_options == options
+
+
+def test_capabilities_without_tool_options_decode_empty() -> None:
+    data = capabilities_to_data(video_models()[1].capabilities)
+    data.pop("tool_options", None)
+
+    assert capabilities_from_data(data).tool_options == ()
+
+
+def test_parse_request_reads_tool_options() -> None:
+    request = parse_image_job_request(
+        {"model": "sdxl", "prompt": "x", "tool_options": {"scale": 2, "mode": "x4"}}
+    )
+
+    assert request.tool_options == {"scale": 2.0, "mode": "x4"}

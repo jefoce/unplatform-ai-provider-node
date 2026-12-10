@@ -7,10 +7,11 @@ from typing import Any
 
 import pytest
 from aiohttp.test_utils import TestClient
-from conftest import assert_schema, make_client, make_runtime
+from conftest import assert_schema, load_schema, make_client, make_runtime
 from helpers import HEALTH, json_body
 
 import upai_provider.diskutil as diskutil_module
+import upai_provider.endpoints.system as system_module
 from upai_provider.config import Config
 from upai_provider.constants import INLINE_JSON_MARGIN
 from upai_provider.runtime import Runtime
@@ -32,6 +33,38 @@ async def test_health(client: TestClient, runtime: Runtime) -> None:
     assert body["max_inline_bytes"] == (body["max_upload_bytes"] - INLINE_JSON_MARGIN) * 3 // 4
     assert body["disk_free_bytes"] > 0
     assert body["result_delete"] is True
+    assert body["features"] == [
+        "tools.v1",
+        "masks.v1",
+        "outputs.v1",
+        "range.v1",
+        "masks.v2",
+        "tools.v2",
+        "mask_tools.v1",
+    ]
+
+
+async def test_health_advertises_mask_tools_once_and_last(client: TestClient) -> None:
+    body = await json_body(await client.get(HEALTH))
+    features = body["features"]
+
+    assert features.count("mask_tools.v1") == 1
+    assert features[-1] == "mask_tools.v1"
+
+    schema = load_schema("models")
+    assert schema["type"] == "object"
+    assert schema["properties"]["data"]["type"] == "array"
+
+
+async def test_health_reports_features(
+    aiohttp_client: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(system_module, "FEATURES", ("tools.v1",))
+    runtime = make_runtime(tmp_path)
+    client = await make_client(aiohttp_client, runtime)
+
+    body = await json_body(await client.get(HEALTH))
+    assert body["features"] == ["tools.v1"]
 
 
 async def test_health_reports_instance_and_max_running(aiohttp_client: Any, tmp_path: Path) -> None:
@@ -99,6 +132,20 @@ async def test_models(client: TestClient, path: str, expected: list[str]) -> Non
     body = await json_body(response)
     assert_schema(body, "models")
     assert [model["id"] for model in body["data"]] == expected
+
+
+async def test_tools_models(client: TestClient) -> None:
+    response = await client.get("/upai/api/v1/tools/models")
+    assert response.status == 200
+    body = await json_body(response)
+    assert_schema(body, "models")
+    roles = {model["role"] for model in body["data"]}
+    assert {"clean_up", "restore", "blur_background", "interpolate"} <= roles
+    kinds = {model["role"]: (model["input_kind"], model["output_kind"]) for model in body["data"]}
+    assert kinds["clean_up"] == ("image", "image")
+    assert kinds["restore"] == ("image", "image")
+    assert kinds["blur_background"] == ("image", "image")
+    assert kinds["interpolate"] == ("video", "video")
 
 
 async def test_catalog_runs_off_event_loop(

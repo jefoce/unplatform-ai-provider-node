@@ -15,9 +15,16 @@ from .content_urls import content_urls
 from .export_registry import ExportRegistry
 from .jobs import JobStore
 from .materialize_cleanup import cleanup_job_files, orphan_job_ids
-from .mock import MockTimings, image_models, mock_state, video_models
+from .mock import MockTimings, image_models, mock_state, tool_models, video_models
 from .mock_assets import MockAssets, ensure_mock_assets
-from .protocol import FINAL_JOB_STATUSES, Job, JobProgress, Model, ProtocolError
+from .protocol import (
+    FINAL_JOB_STATUSES,
+    Job,
+    JobProgress,
+    Model,
+    ProtocolError,
+    build_outputs,
+)
 from .protocol.shapes import ModelKind
 from .scheduler import Scheduler
 from .textutil import one_line
@@ -203,6 +210,17 @@ class Runtime:
 
         return ()
 
+    def tools(self) -> tuple[Model, ...]:
+        """Return the served models whose role is not generate."""
+        if self.is_mock:
+            models = video_models() + image_models()
+            return tuple(model for model in models if model.role != "generate") + tool_models()
+
+        if self.exports is not None:
+            return self.exports.tools()
+
+        return ()
+
     def _content_urls(self, job: Job, count: int) -> tuple[str, ...]:
         return content_urls(job.base_url, job_id=job.id, kind=job.kind, count=count)
 
@@ -239,10 +257,17 @@ class Runtime:
                             queue_position=None,
                         ),
                     )
+                    urls = self._content_urls(job, count)
                     await self.store.finalize(
                         job.id,
                         "completed",
-                        urls=self._content_urls(job, count),
+                        urls=urls,
+                        outputs=build_outputs(
+                            urls,
+                            kind=job.kind,
+                            files=job.files,
+                            fps=job.output_fps,
+                        ),
                     )
                     return
 

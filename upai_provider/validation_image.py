@@ -3,19 +3,24 @@
 from .protocol import ImageJobRequest, Model, ProtocolError
 from .validation import (
     check_references,
+    reference_count,
+    validate_mask_request,
     validate_negative_prompt,
     validate_prompt,
     validate_resolution_and_aspect,
     validate_seed,
+    validate_tool_options,
 )
 
 
 def validate_image(request: ImageJobRequest, model: Model) -> int:
     """Validate an image request and return the requested count."""
     capabilities = model.capabilities
-    validate_prompt(request.prompt, capabilities)
-    validate_negative_prompt(request.negative_prompt, capabilities)
+    if model.role != "clean_up":
+        validate_prompt(request.prompt, capabilities)
+        validate_negative_prompt(request.negative_prompt, capabilities)
     validate_seed(request.seed, capabilities)
+    validate_tool_options(request.tool_options, capabilities)
     validate_resolution_and_aspect(
         capabilities,
         resolution=request.resolution,
@@ -32,5 +37,10 @@ def validate_image(request: ImageJobRequest, model: Model) -> int:
         )
 
     check_references(request.input_references, capabilities)
+    validate_mask_request(
+        request.masks,
+        capabilities,
+        image_reference_count=reference_count(request.input_references, "image"),
+    )
 
     return count

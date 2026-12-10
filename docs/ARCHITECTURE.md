@@ -110,6 +110,10 @@ upai_provider/
     settings.py    UPAI Settings
     settings_math.py  size, frame and count math
     media.py       test media loading
+    mask.py        UPAI Mask in single and areas mode
+    mask_areas.py  area JSON parse and per-area mask and prompt build
+    mask_cond.py   regional conditioning for one masked prompt
+    mask_ops.py    grow and blur a 2D float mask
     output.py      UPAI Output, file writing, register_output
     io_types.py    custom UPAI_MODEL and UPAI_LIMITS types
   protocol/        frozen dataclasses, parsers, wire shapes (MIT)
@@ -370,7 +374,8 @@ output is the only export source.
    registered file list. The content route resolves the stored path to its real
    path and rejects anything outside `<temp>/upai`, so a symlink cannot redirect
    a read out of the pack directory. This works on Windows, which has no
-   `O_NOFOLLOW`.
+   `O_NOFOLLOW`. A `Range` header returns `206` with the requested byte span. An
+   unsatisfiable range returns `416`.
 10. Sweep and boot. Every 600 s, final jobs past `expires_at` become `expired`,
     their job input and result directories are removed, and old uploads are
     swept. Orphan directories whose job is missing or expired are removed
@@ -398,6 +403,13 @@ Access fields are `auth_required` and `lan_allowed`.
 | `max_inline_bytes` | Informational upper bound for a JSON body that carries one data URL. Per-reference caps still apply. |
 | `disk_free_bytes` | Minimum free bytes across the upload, result and data volumes, cached and refreshed every 5 s, `0` when unknown. |
 | `result_delete` | True when a client may delete a final job with `DELETE`. |
+| `features` | Protocol features the server reports: `tools.v1`, `masks.v1`, `outputs.v1`, `range.v1`, `masks.v2`, `tools.v2` and `mask_tools.v1`. |
+
+## Tools
+
+`GET /api/v1/tools/models` returns every enabled model whose role is not
+`generate`, in the same envelope as the model lists. The video and image lists
+include only role `generate`.
 
 ## Measured facts
 
@@ -452,6 +464,7 @@ Values live in `upai_provider/constants.py`.
 | Error text | 300 chars |
 | Missing poll | 3 |
 | Reference max | 20971520 bytes (20 MiB) |
+| Video and audio reference max | 1073741824 bytes (1 GiB) |
 | Mock complete | 6 s |
 | Mock fail | 3 s |
 | Mock slow | 60 s |

@@ -1,18 +1,46 @@
 """Frozen dataclasses for protocol requests, responses and stored data."""
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from typing import Literal
 
 from .capabilities import Capabilities
-from .constants import MAX_RUNNING_DEFAULT, MIN_FREE_DISK_BYTES, RESULTS_QUOTA_BYTES
+from .constants import (
+    MAX_RUNNING_DEFAULT,
+    MIN_FREE_DISK_BYTES,
+    RESULTS_QUOTA_BYTES,
+    media_type_for,
+)
 from .status import JobStatus
 
 MAX_PENDING_DEFAULT = 8
 RESULT_TTL_HOURS_DEFAULT = 24.0
 SYNC_TIMEOUT_SEC_DEFAULT = 600.0
 
+MODEL_ROLES = (
+    "generate",
+    "upscale",
+    "remove_background",
+    "segment",
+    "clean_up",
+    "restore",
+    "blur_background",
+    "interpolate",
+)
+OUTPUT_ROLES = ("primary", "mask")
 ModelKind = Literal["video", "image"]
+ModelRole = Literal[
+    "generate",
+    "upscale",
+    "remove_background",
+    "segment",
+    "clean_up",
+    "restore",
+    "blur_background",
+    "interpolate",
+]
 ModelStatus = Literal["ready", "stale", "invalid"]
+OutputRole = Literal["primary", "mask"]
 ReferenceKind = Literal["image", "video", "audio"]
 FrameType = Literal["first_frame", "last_frame"]
 
@@ -40,6 +68,9 @@ class Model:
     pricing: Pricing
     capabilities: Capabilities
     workflow: WorkflowRef | None = None
+    role: ModelRole = "generate"
+    input_kind: ModelKind | None = None
+    output_kind: ModelKind | None = None
 
 
 @dataclass(frozen=True)
@@ -50,6 +81,42 @@ class JobProgress:
     max: int | None
     queue_position: int | None
     waiting_on: str | None = None
+
+
+@dataclass(frozen=True)
+class JobOutput:
+    index: int
+    url: str
+    media_type: str
+    role: OutputRole = "primary"
+    fps: float | None = None
+
+
+def build_outputs(
+    urls: tuple[str, ...],
+    *,
+    kind: ModelKind,
+    files: tuple[str, ...] = (),
+    roles: tuple[OutputRole, ...] = (),
+    fps: tuple[float | None, ...] = (),
+) -> tuple[JobOutput, ...]:
+    """Build output entries from result URLs and the registered files."""
+    outputs: list[JobOutput] = []
+    for position, url in enumerate(urls):
+        name = files[position] if position < len(files) else ""
+        role = roles[position] if position < len(roles) else "primary"
+        rate = fps[position] if position < len(fps) else None
+        outputs.append(
+            JobOutput(
+                index=position,
+                url=url,
+                media_type=media_type_for(name, kind),
+                role=role,
+                fps=rate,
+            )
+        )
+
+    return tuple(outputs)
 
 
 @dataclass(frozen=True)
@@ -68,8 +135,13 @@ class Job:
     finished_at: str | None
     expires_at: int | None
     files: tuple[str, ...] = ()
+    outputs: tuple[JobOutput, ...] = ()
+    output_roles: tuple[OutputRole, ...] = ()
+    output_fps: tuple[float | None, ...] = ()
     base_url: str = ""
     sequence: int = 0
+    bound_width: int | None = None
+    bound_height: int | None = None
 
 
 @dataclass(frozen=True)
@@ -89,6 +161,7 @@ class Health:
     max_inline_bytes: int = 0
     disk_free_bytes: int = 0
     result_delete: bool = False
+    features: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -106,6 +179,15 @@ class FrameImage:
 
 
 @dataclass(frozen=True)
+class MaskRequest:
+    index: int
+    image_index: int
+    url: str
+    prompt: str | None = None
+    ref_index: int | None = None
+
+
+@dataclass(frozen=True)
 class VideoJobRequest:
     model: str
     prompt: str
@@ -116,6 +198,8 @@ class VideoJobRequest:
     seed: int | None = None
     frame_images: tuple[FrameImage, ...] = ()
     input_references: tuple[InputReference, ...] = ()
+    masks: tuple[MaskRequest, ...] = ()
+    tool_options: Mapping[str, float | str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -128,6 +212,8 @@ class ImageJobRequest:
     aspect_ratio: str | None = None
     seed: int | None = None
     input_references: tuple[InputReference, ...] = ()
+    masks: tuple[MaskRequest, ...] = ()
+    tool_options: Mapping[str, float | str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

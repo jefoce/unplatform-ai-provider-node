@@ -20,8 +20,86 @@ from .parse_common import (
     _required_timestamp,
     _string_tuple,
 )
-from .shapes import Job, ModelKind, RawConfig
+from .shapes import (
+    OUTPUT_ROLES,
+    Job,
+    JobOutput,
+    ModelKind,
+    OutputRole,
+    RawConfig,
+    build_outputs,
+)
 from .status import is_job_status
+
+
+def _parse_output(value: object, field: str) -> JobOutput:
+    """Parse one output entry. The index is zero-based and matches the content route."""
+    obj = _object(value, field)
+    index = _optional_int(obj, "index", minimum=0)
+    if index is None:
+        _raise(f"{field}.index", f"{field}.index is required")
+
+    role = obj.get("role")
+    if role not in OUTPUT_ROLES:
+        _raise(f"{field}.role", "role must be primary or mask")
+
+    fps = _optional_number(obj, "fps")
+    if fps is not None and fps < 0:
+        _raise(f"{field}.fps", "fps must be non-negative")
+
+    return JobOutput(
+        index=index,
+        url=_required_str(obj, "url"),
+        media_type=_required_str(obj, "media_type"),
+        role=cast(OutputRole, role),
+        fps=fps,
+    )
+
+
+def _parse_outputs(value: object) -> tuple[JobOutput, ...]:
+    if value is None:
+        return ()
+
+    if not isinstance(value, (list, tuple)):
+        _raise("outputs", "outputs must be a list")
+
+    return tuple(_parse_output(item, f"outputs[{index}]") for index, item in enumerate(value))
+
+
+def _parse_output_roles(value: object) -> tuple[OutputRole, ...]:
+    if value is None:
+        return ()
+
+    if not isinstance(value, (list, tuple)):
+        _raise("output_roles", "output_roles must be a list")
+
+    roles: list[OutputRole] = []
+    for index, item in enumerate(value):
+        if not isinstance(item, str) or item not in OUTPUT_ROLES:
+            _raise(f"output_roles[{index}]", "role must be primary or mask")
+
+        roles.append(cast(OutputRole, item))
+
+    return tuple(roles)
+
+
+def _parse_output_fps(value: object) -> tuple[float | None, ...]:
+    if value is None:
+        return ()
+
+    if not isinstance(value, (list, tuple)):
+        _raise("output_fps", "output_fps must be a list")
+
+    fps: list[float | None] = []
+    for index, item in enumerate(value):
+        field = f"output_fps[{index}]"
+        rate = _optional_number({"fps": item}, field)
+        if rate is not None and rate < 0:
+            _raise(field, "fps must be non-negative")
+
+        fps.append(rate)
+
+    return tuple(fps)
 
 
 def parse_job(raw: object) -> Job:
@@ -33,30 +111,47 @@ def parse_job(raw: object) -> Job:
 
     kind = obj.get("kind")
     if kind not in ("video", "image"):
-        _raise("kind", "kind must be video or image")
+        _raise("kind", f"kind must be video or image, got {kind!r}")
+    job_kind = cast(ModelKind, kind)
 
     status = obj.get("status")
     if not is_job_status(status):
         _raise("status", "status is not a known job status")
 
     usage_cost = _optional_number(obj, "usage_cost")
+    urls = _string_tuple(obj.get("urls"), "urls")
+    files = _string_tuple(obj.get("files"), "files") or ()
+    output_roles = _parse_output_roles(obj.get("output_roles"))
+    output_fps = _parse_output_fps(obj.get("output_fps"))
+    if "outputs" in obj:
+        outputs = _parse_outputs(obj["outputs"])
+    else:
+        outputs = build_outputs(
+            urls or (), kind=job_kind, files=files, roles=output_roles, fps=output_fps
+        )
+
     return Job(
         id=job_id,
-        kind=cast(ModelKind, kind),
+        kind=job_kind,
         model=_required_str(obj, "model"),
         status=status,
         progress=_parse_progress(obj.get("progress")),
         seed=_optional_int(obj, "seed", minimum=0, maximum=2**31 - 1),
-        urls=_string_tuple(obj.get("urls"), "urls"),
+        urls=urls,
         error=_optional_str(obj, "error"),
         usage_cost=0.0 if usage_cost is None else usage_cost,
         created_at=_required_timestamp(obj, "created_at"),
         started_at=_optional_timestamp(obj, "started_at"),
         finished_at=_optional_timestamp(obj, "finished_at"),
         expires_at=_optional_int(obj, "expires_at"),
-        files=_string_tuple(obj.get("files"), "files") or (),
+        files=files,
+        outputs=outputs,
+        output_roles=output_roles,
+        output_fps=output_fps,
         base_url=_optional_str(obj, "base_url") or "",
         sequence=_optional_int(obj, "sequence", minimum=0) or 0,
+        bound_width=_optional_int(obj, "bound_width", minimum=1),
+        bound_height=_optional_int(obj, "bound_height", minimum=1),
     )
 
 

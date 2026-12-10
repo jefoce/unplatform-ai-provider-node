@@ -1,7 +1,7 @@
 """Job store: one asyncio lock, atomic JSON persistence and boot repair."""
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -12,8 +12,10 @@ from .protocol import (
     FINAL_JOB_STATUSES,
     JOB_ID_PATTERN,
     Job,
+    JobOutput,
     JobProgress,
     JobStatus,
+    OutputRole,
     is_job_status,
 )
 from .timeutil import iso_now
@@ -30,8 +32,16 @@ _MUTABLE_FIELDS = frozenset(
         "finished_at",
         "expires_at",
         "files",
+        "output_roles",
+        "output_fps",
     }
 )
+
+
+def _output_sort_key(path: str) -> tuple[tuple[int, int, str], ...]:
+    """Sort run-batch names numerically, so run 2 follows run 10."""
+    parts = Path(path).stem.split("-")
+    return tuple((0, int(part), "") if part.isdigit() else (1, 0, part) for part in parts)
 
 
 class JobStore(JobStoreSweep):
@@ -188,6 +198,44 @@ class JobStore(JobStoreSweep):
         await self._persist(version, snapshot)
         return updated
 
+    async def append_output(
+        self,
+        job_id: str,
+        files: Sequence[str],
+        *,
+        role: OutputRole,
+        fps: Sequence[float | None] = (),
+    ) -> Job | None:
+        """Merge output files, roles and frame rates under the lock. Final jobs are unchanged."""
+        if not self._valid_id(job_id):
+            return None
+
+        async with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None or job.status in FINAL_JOB_STATUSES:
+                return job
+
+            roles = dict(zip(job.files, job.output_roles, strict=False))
+            rates = dict(zip(job.files, job.output_fps, strict=False))
+            for position, name in enumerate(files):
+                roles.setdefault(name, role)
+                rate = fps[position] if position < len(fps) else None
+                if rate is not None or name not in rates:
+                    rates[name] = rate
+
+            merged = tuple(sorted(dict.fromkeys((*job.files, *files)), key=_output_sort_key))
+            merged_roles = tuple(roles.get(name, "primary") for name in merged)
+            merged_fps = tuple(rates.get(name) for name in merged)
+            updated = replace(job, files=merged, output_roles=merged_roles, output_fps=merged_fps)
+            if updated == job:
+                return updated
+
+            self._jobs[job_id] = updated
+            version, snapshot = self._next_snapshot_locked()
+
+        await self._persist(version, snapshot)
+        return updated
+
     async def list(self) -> tuple[Job, ...]:
         """Return all stored jobs in insertion order."""
         async with self._lock:
@@ -200,6 +248,7 @@ class JobStore(JobStoreSweep):
         *,
         error: str | None,
         urls: tuple[str, ...] | None,
+        outputs: tuple[JobOutput, ...] | None = None,
     ) -> Job:
         now = self._clock()
         progress = job.progress
@@ -220,6 +269,7 @@ class JobStore(JobStoreSweep):
             progress=progress,
             error=error,
             urls=urls,
+            outputs=job.outputs if outputs is None else outputs,
             finished_at=iso_now(lambda: now),
             expires_at=int(now + self._ttl_seconds),
         )
@@ -231,6 +281,7 @@ class JobStore(JobStoreSweep):
         *,
         error: str | None = None,
         urls: tuple[str, ...] | None = None,
+        outputs: tuple[JobOutput, ...] | None = None,
     ) -> Job | None:
         """Move a job to a final state and set its expiry."""
         if not self._valid_id(job_id):
@@ -244,7 +295,7 @@ class JobStore(JobStoreSweep):
             if job.status in FINAL_JOB_STATUSES:
                 return job
 
-            updated = self._finalize(job, status, error=error, urls=urls)
+            updated = self._finalize(job, status, error=error, urls=urls, outputs=outputs)
             self._jobs[job_id] = updated
             version, snapshot = self._next_snapshot_locked()
 

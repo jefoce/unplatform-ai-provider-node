@@ -1,5 +1,6 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
+import { attachModelToggle, syncModel } from "./upai-toggle.js";
 
 const EXTENSION_NAME = "unplatform-ai-provider";
 const MODEL_NODE_CLASS = "UPAIModel";
@@ -293,6 +294,11 @@ app.registerExtension({
   ],
   nodeCreated(node) {
     addPublishButton(node);
+    attachModelToggle(node, app, showToast);
+  },
+  loadedGraphNode(node) {
+    attachModelToggle(node, app, showToast);
+    syncModel(node, app);
   },
   async setup() {
     installSaveHook();

@@ -1,0 +1,72 @@
+{
+  "data": [
+    {
+      "id": "restore-photo",
+      "name": "Restore Photo",
+      "description": "local",
+      "kind": "image",
+      "role": "restore",
+      "status": "ready",
+      "status_reason": null,
+      "updated_at": "2026-11-05T12:00:00Z",
+      "pricing": {
+        "per_run_usd": 0
+      },
+      "capabilities": {
+        "prompt": {
+          "required": false,
+          "max_chars": 500
+        },
+        "negative_prompt": false,
+        "references": {
+          "image": {
+            "max": 4,
+            "required": 0
+          },
+          "video": {
+            "max": 0,
+            "required": 0
+          },
+          "audio": {
+            "max": 0,
+            "required": 0
+          }
+        },
+        "resolutions": [],
+        "default_resolution": "",
+        "aspect_ratios": [],
+        "default_aspect_ratio": "",
+        "sizes": {},
+        "seed": false,
+        "reference_limits": {
+          "image": {
+            "max_bytes": 0,
+            "formats": []
+          }
+        },
+        "tool_options": [
+          {
+            "name": "blur_background.strength",
+            "kind": "number",
+            "label": "Strength",
+            "min": 0.0,
+            "max": 100.0,
+            "step": 1.0,
+            "default": "40"
+          },
+          {
+            "name": "interpolate.mode",
+            "kind": "choice",
+            "label": "Mode",
+            "default": "x2",
+            "choices": [
+              "x2",
+              "x4",
+              "slow"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

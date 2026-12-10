@@ -1,79 +1,14 @@
+Qwen-Image 2.1 weights are under the Qwen Research License, non-commercial use only.
+
 # Qwen 2.1 UPAI flow
 
 ![Qwen 2.1 workflow in ComfyUI](../docs/images/qwen-2-1-workflow.png)
 
-## What it does
+One UPAI image workflow for Qwen Image 2.1 with seven model ids. Every model id has its own group. `SHARED` holds the text encoder, VAE and reference gates used by several models. Each model keeps its own diffusion loader, LoRA wiring, UPAI Settings, UPAI Model and UPAI Output.
 
-One UPAI image workflow for Qwen Image 2.1. It ships four model ids, `qwen-2-1`, `qwen-2-1-head-swap`, `qwen-2-1-body-swap` and `qwen-2-1-outpaint`, all at 25 steps. The base model takes text or up to 10 reference images. The two swap models each take exactly 2 references. The outpaint model takes exactly 1 reference and no prompt.
+To turn a model off and skip its nodes, see [Turn models off](../docs/user/build-a-workflow.md#turn-models-off).
 
-## Modes
-
-| Model id | Mode | LoRA | Refs | Prompt |
-|---|---|---|---|---|
-| `qwen-2-1` | text or refs | fix LoRA with no refs, `REF LORAs` list with refs | 0 to 10 | dynamic |
-| `qwen-2-1-head-swap` | head swap | `bfs_head_v1.1_qwen_2.1` | exactly 2 | static |
-| `qwen-2-1-body-swap` | body swap | `bfs_body_swap_v1.0_qwen_2.1` | exactly 2 | static |
-| `qwen-2-1-outpaint` | outpaint | `qwen-image-2.1-outpaint-v2` | exactly 1 | baked |
-
-`qwen-2-1` watches the ten reference gates. Any reference present switches model and CLIP to the `REF LORAs` list, otherwise the fix LoRA. The swap models ignore the UPAI Prompt. Head swap uses image 1 as the base scene and image 2 for the head and face. Body swap uses image 1 as the base scene and image 2 for the body, clothing, shape and proportions.
-
-`qwen-2-1-head-swap` and `qwen-2-1-body-swap` use `Auto` aspect. The selected resolution sets the shorter edge, and the output aspect follows image 1.
-
-## Qwen 2.1 Outpaint
-
-`qwen-2-1-outpaint` extends one image to the selected resolution and aspect. It takes exactly 1 reference and no prompt. The prompt is baked in: "Outpaint the image: replace the solid gray areas with a seamless continuation of the scene, keeping the existing picture unchanged."
-
-- Resolution and aspect use the same lists as the base model: 512, 768, 1K, 1.5K, 2K and 4K across 1:1, 4:3, 3:4, 16:9, 9:16, 3:2 and 2:3.
-- The selected resolution is the output resolution. Qwen samples at that latent size.
-- The input image is centered on the target canvas.
-- Pick a resolution larger than the input to outpaint. A smaller resolution crops the input.
-- The new area is padded with gray `#808080`.
-- The outpaint LoRA is `qwen-image-2.1-outpaint-v2.safetensors`, 152 MiB.
-- The original picture is stitched back with an 8 px feathered mask.
-- Sampling is 25 steps, CFG 1, `euler`, `simple`.
-
-Memory estimate: the same files as `qwen-2-1` plus the outpaint LoRA. The peak is text encode at 9.21 GiB. Sampling is 8.76 GiB at 1K. Use a 12 GB card and 24 GB system RAM. 2K and 4K need more sampling memory.
-
-## Quick start
-
-1. Install ComfyUI 0.43.0 or newer and the `unplatform-ai-provider-node` pack.
-2. Open `qwen-2-1-upai.json` in ComfyUI.
-3. ComfyUI reads the download and install links from the workflow. Open the right-side Error tab and click Install for missing packs and Download for missing models. No copy-paste from this readme.
-4. This flow uses no GGUF. All model files are auto-downloaded from the workflow.
-5. Restart ComfyUI after installing a pack. Save the workflow once so UPAI exports it.
-6. Check `GET /upai/api/v1/health`.
-
-## Memory
-
-Full speed means the largest phase fits in VRAM. Smaller cards run with offload to system RAM, slower. System RAM must hold the model files.
-
-| Phase | Weights | Headroom | Total |
-|---|---:|---:|---:|
-| Text encode | 8.71 GiB | 0.50 GiB | 9.21 GiB |
-| Sampling, 1K | 6.76 GiB | 2.00 GiB | 8.76 GiB |
-| Decode | 0.63 GiB | 0.00 GiB | 0.63 GiB |
-
-Full-speed VRAM: 12 GB card. System RAM: 24 GB.
-
-| File | Size | Note |
-|---|---:|---|
-| `qwen_image_2.1_int8_convrot.safetensors` | 6.76 GiB | measured |
-| `qwen3vl_8b_int8_convrot.safetensors` | 8.71 GiB | measured |
-| `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors` | 0.63 GiB | measured |
-| `qwen-image-2.1-fix-1.0-comfy.safetensors` | 0.10 GiB | estimate, not resident |
-| `lenovo_qwen21.safetensors` | 0.07 GiB | estimate, not resident |
-| `bfs_head_v1.1_qwen_2.1.safetensors` | 0.24 GiB | estimate, not resident |
-| `bfs_body_swap_v1.0_qwen_2.1.safetensors` | 0.20 GiB | estimate, not resident |
-
-LoRAs patch the model and do not stay resident. The measured main model with LoRAs matched the main file size.
-
-Low VRAM:
-
-- In UPAI Settings, set `resolutions` to `1K` (main node id 21, swap nodes 63 and 67).
-- Set `count_max` to 1.
-- Start ComfyUI with `--cache-none`.
-
-## Models
+**Models and files.**
 
 | File | Folder | Note |
 |---|---|---|
@@ -85,46 +20,150 @@ Low VRAM:
 | `bfs_head_v1.1_qwen_2.1.safetensors` | `models/loras` | auto |
 | `bfs_body_swap_v1.0_qwen_2.1.safetensors` | `models/loras` | auto |
 | `qwen-image-2.1-outpaint-v2.safetensors` | `models/loras` | auto, 152 MiB |
+| `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` | `models/loras` | auto |
+| `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` | `models/loras` | auto |
 
 No GGUF file is used. There is no fp8 or lite variant.
 
-Licenses:
+**Settings.**
 
-- `qwen3vl_8b_int8_convrot.safetensors`: License: Apache-2.0. Source: https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct
-- `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`: License: Qwen Research License. Source: https://huggingface.co/madebyollin/texture-fix-vae-for-qwen-image-2.1
-- `qwen_image_2.1_int8_convrot.safetensors`: License: Qwen Research License. Source: https://huggingface.co/Qwen/Qwen-Image-2.1
-- `qwen-image-2.1-fix-1.0-comfy.safetensors`: License: not stated on the model card. Source: https://huggingface.co/e-n-v-y/Qwen-Image-2.1-Fix
-- `lenovo_qwen21.safetensors`: License: Apache-2.0. Source: https://huggingface.co/Danrisi/Lenovo_Qwen
-- `bfs_head_v1.1_qwen_2.1.safetensors`: License: MIT. Source: https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap
-- `bfs_body_swap_v1.0_qwen_2.1.safetensors`: License: MIT. Source: https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap
-- `qwen-image-2.1-outpaint-v2.safetensors`: Author: ausboss. License: Qwen Research License. Source: https://huggingface.co/ausboss/Qwen-Image-2.1-Outpaint-LoRA
+All models decode through `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`. The sampler is `euler` and the scheduler is `simple` for every model.
 
-The refs path uses the `Power Lora Loader (rgthree)` node titled `REF LORAs`, so install `rgthree-comfy`, Manager id `rgthree-comfy`. The fix, outpaint and both swap paths use the core `LoraLoader`.
+| Model id | Steps | CFG | Sampler | Scheduler | LoRA |
+|---|---:|---:|---|---|---|
+| `qwen-2-1` | 25 | 1 | `euler` | `simple` | `qwen-image-2.1-fix-1.0-comfy` with no refs, `lenovo_qwen21` with any ref |
+| `qwen-2-1-head-swap` | 25 | 1 | `euler` | `simple` | `bfs_head_v1.1_qwen_2.1` |
+| `qwen-2-1-body-swap` | 25 | 1 | `euler` | `simple` | `bfs_body_swap_v1.0_qwen_2.1` |
+| `qwen-2-1-outpaint` | 25 | 1 | `euler` | `simple` | `qwen-image-2.1-outpaint-v2` |
+| `qwen-2-1-mask-areas` | 25 | 1 | `euler` | `simple` | none |
+| `qwen-2-1-object-remover` | 8 | 1 | `euler` | `simple` | `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000` turbo LoRA |
+| `qwen-2-1-object-mover` | 8 | 1 | `euler` | `simple` | `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000` turbo LoRA |
 
-## Settings
+**Licenses.**
 
-| Control | Value |
-|---|---|
-| Steps | 25 |
-| Sampler | `euler` |
-| Scheduler | `simple` |
-| CFG | 1 |
-| Denoise | 1 |
-| Default size | 1K, 1:1 |
-| Prompt budget | UPAI Prompt caps at 2000 characters |
-| Negative prompt | none |
+- `qwen3vl_8b_int8_convrot.safetensors`: Apache-2.0. Source: https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct
+- `texture_fix_vae_for_qwen_image_2.1_bf16.safetensors`: Qwen Research License. Source: https://huggingface.co/madebyollin/texture-fix-vae-for-qwen-image-2.1
+- `qwen_image_2.1_int8_convrot.safetensors`: Qwen Research License. Source: https://huggingface.co/Qwen/Qwen-Image-2.1
+- `qwen-image-2.1-fix-1.0-comfy.safetensors`: not stated on the model card. Source: https://huggingface.co/e-n-v-y/Qwen-Image-2.1-Fix
+- `lenovo_qwen21.safetensors`: Apache-2.0. Source: https://huggingface.co/Danrisi/Lenovo_Qwen
+- `bfs_head_v1.1_qwen_2.1.safetensors` and `bfs_body_swap_v1.0_qwen_2.1.safetensors`: MIT. Source: https://huggingface.co/Alissonerdx/BFS-Best-Face-Swap
+- `qwen-image-2.1-outpaint-v2.safetensors`: Author ausboss, Qwen Research License. Source: https://huggingface.co/ausboss/Qwen-Image-2.1-Outpaint-LoRA
+- `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` ([card](https://huggingface.co/prithivMLmods/Qwen-Image-2.1-Object-Remover-Bbox-turbo)) and `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` ([card](https://huggingface.co/prithivMLmods/Qwen-Image-2.1-Object-Mover-Bbox-turbo)): both defer to the Qwen-Image 2.1 license, qwen-research, non-commercial use only. Neither card states a fill or outline rule or a width, so the pack scales the source image to a 1 MP edit canvas and draws a 6 px outline in pure `#FF0000` there.
+- `rgthree-comfy` pack: MIT. Source: https://github.com/rgthree/rgthree-comfy/blob/main/LICENSE
+- `ComfyUI-KJNodes` pack: GPL-3.0. Source: https://github.com/kijai/ComfyUI-KJNodes/blob/main/LICENSE
 
-Sizes run at 512 and 768 for low VRAM, then 1K, 1.5K and 2K. 1.5K is a generic area tier, not an official Qwen tier. The default is 1K 1:1. The official Qwen Image 2.1 tier is 2K across 7 aspect ratios (1:1, 4:3, 3:4, 3:2, 2:3, 16:9, 9:16), max side 2752.
+`qwen-2-1-background-remover` is not in this file. The pack ships BiRefNet HR for that role, and the Qwen path cannot return RGBA without a separate keying step that is unverified.
 
-4K is experimental at 2x the 2K dimensions. It is not official, heavier on VRAM and can reduce prompt adherence. Use 2K when 4K fails. Output size follows the selected resolution and aspect ratio. References and swap images condition the model but do not change the canvas size.
+**Quick start.**
 
-## Troubleshooting
+1. Install ComfyUI 0.43.0 or newer and the `unplatform-ai-provider-node` pack.
+2. Install `rgthree-comfy` for the `REF LORAs`, `OBJECT LORA` and `MOVE LORA` loaders.
+3. Install `ComfyUI-KJNodes`, Manager id `comfyui-kjnodes`, for `GrowMaskWithBlur` used by `qwen-2-1-mask-areas`.
+4. Open `qwen-2-1-upai.json` in ComfyUI.
+5. ComfyUI reads the download and install links from the workflow. Open the right-side Error tab and click Install for missing packs and Download for missing models.
+6. Restart ComfyUI after installing a pack. Save the workflow once so UPAI exports it.
+7. Check `GET /upai/api/v1/health`.
+
+**Memory.** Full speed means the largest phase fits in VRAM. Smaller cards run with offload to system RAM, slower. System RAM must hold the model files.
+
+| Phase | Weights | Headroom | Total |
+|---|---:|---:|---:|
+| Text encode | 8.71 GiB | 0.50 GiB | 9.21 GiB |
+| Sampling, 1K | 6.76 GiB | 2.00 GiB | 8.76 GiB |
+| Decode | 0.63 GiB | 0.00 GiB | 0.63 GiB |
+
+Full-speed VRAM: 12 GB card. System RAM: 24 GB. These are estimates. LoRAs patch the model and do not stay resident. The object and mask-areas models load the same base files and have the same estimate. 2K and 4K need more sampling memory.
+
+**Troubleshooting.**
 
 - UPAI nodes missing: install `unplatform-ai-provider-node` and restart ComfyUI.
-- `REF LORAs` node missing: install `rgthree-comfy` and restart.
+- `REF LORAs`, `OBJECT LORA` or `MOVE LORA` missing: install `rgthree-comfy` and restart.
+- `MASK FEATHER` red: install `ComfyUI-KJNodes` and hard reload the tab.
 - Loader red: the model file is in the wrong folder or missing.
-- Fix LoRA row red: `qwen-image-2.1-fix-1.0-comfy` is missing, it is used with no refs.
-- `REF LORAs` row red: `lenovo_qwen21` is missing, it is used with refs.
-- UPAI Prompt missing on a swap model: expected, it uses a static prompt.
 - 4K slow or fails: use 2K and close other GPU apps.
 - Health check: `curl http://127.0.0.1:8188/upai/api/v1/health`.
+
+## qwen-2-1
+
+Text-to-image with no references, image edit with one to ten references. Role `generate`.
+
+- Settings: 25 steps, CFG 1, `euler`, `simple`, denoise 1, default 1K at 1:1.
+- Sizes: 512, 768, 1K, 1.5K, 2K and 4K across 1:1, 4:3, 3:4, 16:9, 9:16, 3:2 and 2:3.
+- Prompt: UPAI Prompt, required, up to 2000 characters. No negative prompt.
+- References: 0 to 10 image refs.
+- LoRA switch: no refs loads `qwen-image-2.1-fix-1.0-comfy`, any ref loads the `REF LORAs` list with `lenovo_qwen21`. The ten reference gates drive the switch.
+- 4K is experimental at 2x the 2K dimensions. Use 2K when 4K fails.
+- License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only. The fix and ref LoRAs do not change that.
+
+## qwen-2-1-head-swap
+
+Head swap with exactly two references. Role `generate`.
+
+- References: image 1 is the base scene, image 2 is the head and face.
+- Settings: 25 steps, CFG 1, `euler`, `simple`, denoise 1.
+- Aspect: `Auto`. The selected resolution sets the shorter edge, and the output aspect follows image 1.
+- LoRA: `bfs_head_v1.1_qwen_2.1`.
+- Prompt: none. The UPAI Prompt is ignored and the prompt is static in the graph.
+- License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only. The MIT head LoRA does not change that.
+
+## qwen-2-1-body-swap
+
+Body swap with exactly two references. Role `generate`.
+
+- References: image 1 is the base scene, image 2 is the body, clothing, shape and proportions.
+- Settings: 25 steps, CFG 1, `euler`, `simple`, denoise 1.
+- Aspect: `Auto`. The selected resolution sets the shorter edge, and the output aspect follows image 1.
+- LoRA: `bfs_body_swap_v1.0_qwen_2.1`.
+- Prompt: none. The UPAI Prompt is ignored and the prompt is static in the graph.
+- License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only. The MIT body LoRA does not change that.
+
+## qwen-2-1-outpaint
+
+Extends one image to the selected resolution and aspect. Role `generate`.
+
+- References: exactly 1, no prompt. The prompt is baked in: "Outpaint the image: replace the solid gray areas with a seamless continuation of the scene, keeping the existing picture unchanged."
+- Resolution and aspect use the same lists as `qwen-2-1`. The selected resolution is the output resolution.
+- The input image is centered on the target canvas. Pick a resolution larger than the input, a smaller resolution crops.
+- The new area is padded with gray `#808080`. The original picture is stitched back with an 8 px feathered mask.
+- Settings: 25 steps, CFG 1, `euler`, `simple`, denoise 1.
+- LoRA: `qwen-image-2.1-outpaint-v2.safetensors`, 152 MiB. It reuses the base UNET and VAE.
+- License: Qwen Research License on the Qwen-Image 2.1 weights and the outpaint LoRA, non-commercial use only.
+
+## qwen-2-1-mask-areas
+
+Masked image edit with one mask per area. Role `generate`.
+
+- Prompt: UPAI Prompt, required, up to 2000 characters.
+- References: UPAI Image Ref 1 is required and supplies the picture.
+- Mask: UPAI Mask in `areas` mode, required, 1 to 8 areas, every mask bound to image 1. Area prompts are optional and add `Area k: <text>` after the global prompt through `StringConcatenate`.
+- Area refs: `area_refs` feeds the first three edit image slots. Areas past three still paint but supply no reference picture.
+- Settings: 25 steps, CFG 1, `euler`, `simple`, denoise 1, area strength 1.0, bounds `default`.
+- Mask feather: expand 0, blur radius 4.0, inpaint noise mask on. The decoded result is composited back so pixels outside the union stay untouched.
+- Packs: `ComfyUI-KJNodes` for `GrowMaskWithBlur`.
+- License: Qwen Research License on the Qwen-Image 2.1 weights, non-commercial use only.
+
+## qwen-2-1-object-remover
+
+Removes one masked object. Mode `I2I + mask`. Role `generate`.
+
+- References: exactly 1, required.
+- Mask: UPAI Mask named `Object Mask`, `single` mode, required, bound to image 1, grow 0, blur 0.
+- Operation: paint the mask over the object. The pack scales the source image to a 1 MP canvas with `lanczos`, scales the box mask to the same size, and draws a pure red `#FF0000` box around the mask with a 6 px outline there. The text encoder receives that boxed canvas as its image 1 and the plain VAE Encode receives it as its pixels.
+- Back-composite: the boxed canvas runs through a plain VAE Encode with no latent mask. After decode the result is scaled with `lanczos` back to the original size, then composited into the original image inside the mask grown 16 px, then 4 px more, both `Grow Mask` with tapered corners, so pixels outside the mask stay unchanged.
+- Prompt: none. The baked prompt removes the object and fills the area with the surrounding background.
+- Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
+- LoRA: `Qwen-Image-2.1-Object-Remover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
+- License: Qwen Research License on the Qwen-Image 2.1 weights and the remover LoRA, non-commercial use only.
+
+## qwen-2-1-object-mover
+
+Moves one masked object to another place in the same image. Role `generate`.
+
+- References: exactly 1, required.
+- Mask: UPAI Mask named `Move Mask`, `areas` mode, required, two areas. Area 1 is the object to move, area 2 is the target location.
+- Operation: mark the object and the target with the two area masks. The pack scales the source image to a 1 MP canvas with `lanczos`, scales the box mask to the same size, and draws a pure red `#FF0000` box around each area with a 6 px outline there. The text encoder receives that boxed canvas as its image 1 and the plain VAE Encode receives it as its pixels.
+- Back-composite: the boxed canvas runs through a plain VAE Encode with no latent mask. After decode the result is scaled with `lanczos` back to the original size, then composited into the original image inside the union of the two areas grown 16 px, then 4 px more, both `Grow Mask` with tapered corners, so pixels outside the areas stay unchanged.
+- Prompt: none. The baked prompt moves the object in the first red box to the second red box and keeps the rest of the image unchanged.
+- Settings: 8 steps, CFG 1, `euler`, `simple`, denoise 1.
+- LoRA: `Qwen-Image-2.1-Object-Mover-Bbox-turbo-4000.safetensors` through `Power Lora Loader (rgthree)`, strength 1.0 on model and clip. Its turbo step count is 8.
+- License: Qwen Research License on the Qwen-Image 2.1 weights and the mover LoRA, non-commercial use only.

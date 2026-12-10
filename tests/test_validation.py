@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from conftest import load_fixture
 from PIL import Image
 
 from upai_provider.media_sniff import detect_image_format, normalize_image_format
@@ -19,8 +20,10 @@ from upai_provider.protocol import (
     ReferenceCapability,
     ReferenceLimit,
     ReferencesCapability,
+    ToolOption,
     Upload,
     VideoJobRequest,
+    parse_image_job_request,
 )
 from upai_provider.uploads import UploadStore
 from upai_provider.validation import check_image_reference_limits, check_references
@@ -396,3 +399,110 @@ async def test_frame_image_reference_is_checked() -> None:
 
     assert caught.value.code == "invalid_request"
     assert caught.value.details["field"] == "frame_images"
+
+
+def _tool_model() -> Model:
+    model = _image_model()
+    options = (
+        ToolOption(
+            name="blur_background.strength",
+            kind="number",
+            label="Strength",
+            default="0",
+            min=0.0,
+            max=100.0,
+            step=10.0,
+        ),
+        ToolOption(
+            name="interpolate.mode",
+            kind="choice",
+            label="Mode",
+            default="x2",
+            choices=("x2", "x4", "slow"),
+        ),
+    )
+    return replace(model, capabilities=replace(model.capabilities, tool_options=options))
+
+
+def _tool_request(**options: float | str) -> ImageJobRequest:
+    return ImageJobRequest(model="sdxl-image", prompt="x", tool_options=options)
+
+
+def test_tool_options_accept_valid_values() -> None:
+    assert validate_image(_tool_request(**{"interpolate.mode": "x4"}), _tool_model()) == 1
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        ({"nope": 1}, "unknown tool option nope"),
+        ({"blur_background.strength": 150}, "must be between"),
+        ({"blur_background.strength": 15}, "must be a multiple of"),
+        ({"interpolate.mode": "x3"}, "must be one of"),
+    ],
+)
+def test_tool_options_reject_each_rule(options: dict[str, float | str], message: str) -> None:
+    with pytest.raises(ProtocolError) as caught:
+        validate_image(_tool_request(**options), _tool_model())
+
+    assert caught.value.code == "invalid_request"
+    assert caught.value.details["field"] == f"tool_options.{next(iter(options))}"
+    assert message in caught.value.message
+
+
+def test_tool_options_are_ignored_without_a_capability() -> None:
+    assert validate_image(_tool_request(nope=1), _image_model()) == 1
+
+
+def _new_roles_tool_model() -> Model:
+    model = _image_model()
+    options = (
+        ToolOption(
+            name="strength",
+            kind="number",
+            label="Strength",
+            default="40",
+            min=0.0,
+            max=100.0,
+            step=1.0,
+        ),
+        ToolOption(
+            name="mode",
+            kind="choice",
+            label="Mode",
+            default="x2",
+            choices=("x2", "x4", "slow"),
+        ),
+    )
+    return replace(model, capabilities=replace(model.capabilities, tool_options=options))
+
+
+@pytest.mark.parametrize(
+    ("fixture", "field"),
+    [
+        ("request-tool-options-unknown-name.json", "tool_options.missing"),
+        ("request-tool-options-out-of-range.json", "tool_options.strength"),
+        ("request-tool-options-bad-choice.json", "tool_options.mode"),
+    ],
+)
+def test_invalid_tool_option_fixture_is_rejected(fixture: str, field: str) -> None:
+    request = parse_image_job_request(load_fixture(fixture))
+
+    with pytest.raises(ProtocolError) as caught:
+        validate_image(request, _new_roles_tool_model())
+
+    assert caught.value.code == "invalid_request"
+    assert caught.value.status == 400
+    assert caught.value.details["field"] == field
+
+
+def test_valid_tool_fixtures_load() -> None:
+    models = load_fixture("tools-models-new-roles.json")
+    assert [model["role"] for model in models["data"]] == [
+        "restore",
+        "blur_background",
+        "interpolate",
+    ]
+
+    request = parse_image_job_request(load_fixture("request-tool-options.json"))
+    assert validate_image(request, _tool_model()) == 1

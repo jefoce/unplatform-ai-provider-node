@@ -70,6 +70,25 @@ def _class_reason(prompt: Mapping[str, object], known: set[str]) -> str | None:
     return None
 
 
+def _to_model(item: ResolvedModel, full_id: str) -> Model:
+    model = item.model
+    return Model(
+        id=full_id,
+        name=model.name,
+        description=model.description,
+        kind=model.kind,
+        status=item.status,
+        status_reason=item.status_reason,
+        updated_at=item.export.exported_at,
+        pricing=Pricing(model.price_per_run_usd),
+        capabilities=model.capabilities,
+        workflow=WorkflowRef(item.export.workflow_id, item.export.workflow_name),
+        role=model.role,
+        input_kind=model.input_kind,
+        output_kind=model.output_kind,
+    )
+
+
 class ExportRegistry:
     """Read one export directory. Parsed files are cached by file signature."""
 
@@ -182,12 +201,11 @@ class ExportRegistry:
 
         return tuple(resolved)
 
-    def catalog(self, kind: ModelKind) -> tuple[Model, ...]:
-        """Return the protocol model list for one kind."""
+    def _collect(self, include: Callable[[ResolvedModel], bool]) -> tuple[Model, ...]:
         models: list[Model] = []
         seen: set[str] = set()
         for item in self.resolved():
-            if item.model.kind != kind:
+            if not include(item):
                 continue
 
             full_id = f"{item.export.workflow_id}.{item.model.model_id}"
@@ -196,22 +214,17 @@ class ExportRegistry:
                 continue
 
             seen.add(full_id)
-            models.append(
-                Model(
-                    id=full_id,
-                    name=item.model.name,
-                    description=item.model.description,
-                    kind=item.model.kind,
-                    status=item.status,
-                    status_reason=item.status_reason,
-                    updated_at=item.export.exported_at,
-                    pricing=Pricing(item.model.price_per_run_usd),
-                    capabilities=item.model.capabilities,
-                    workflow=WorkflowRef(item.export.workflow_id, item.export.workflow_name),
-                )
-            )
+            models.append(_to_model(item, full_id))
 
         return tuple(models)
+
+    def catalog(self, kind: ModelKind) -> tuple[Model, ...]:
+        """Return the generation models for one kind."""
+        return self._collect(lambda item: item.model.kind == kind and item.model.role == "generate")
+
+    def tools(self) -> tuple[Model, ...]:
+        """Return the tool models, whose role is not generate."""
+        return self._collect(lambda item: item.model.role != "generate")
 
     def find(self, full_id: str) -> ResolvedModel | None:
         """Return one model by its wire id."""

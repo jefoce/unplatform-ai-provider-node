@@ -4,7 +4,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from .capabilities import Capabilities
-from .shapes import ModelKind
+from .constants import MASK_TOOLS
+from .shapes import ModelKind, ModelRole
 
 
 @dataclass(frozen=True)
@@ -12,6 +13,25 @@ class RefBinding:
     node: str
     index: int
     required: bool
+
+
+@dataclass(frozen=True)
+class MaskBinding:
+    node: str
+    index: int
+    image_index: int
+    required: bool
+    mode: str = "single"
+    tools: tuple[str, ...] = MASK_TOOLS
+
+
+def intersect_mask_tools(masks: tuple[MaskBinding, ...]) -> tuple[str, ...]:
+    """Return the tools enabled on every mask node, in MASK_TOOLS order."""
+    enabled = set(MASK_TOOLS)
+    for mask in masks:
+        enabled &= set(mask.tools)
+
+    return tuple(tool for tool in MASK_TOOLS if tool in enabled)
 
 
 @dataclass(frozen=True)
@@ -23,6 +43,7 @@ class ModelBinding:
     start: str | None
     end: str | None
     refs: Mapping[str, tuple[RefBinding, ...]]
+    masks: tuple[MaskBinding, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -36,6 +57,9 @@ class ExportModel:
     bindings: ModelBinding
     capabilities: Capabilities
     price_per_run_usd: float = 0.0
+    role: ModelRole = "generate"
+    input_kind: ModelKind | None = None
+    output_kind: ModelKind | None = None
 
 
 @dataclass(frozen=True)

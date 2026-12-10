@@ -20,21 +20,42 @@ from .export_capability_limits import (
     _reference,
     _text,
 )
-from .export_sizing import build_sizes, override_resolutions
+from .export_sizing import (
+    aspect_warnings,
+    build_sizes,
+    override_resolutions,
+    override_warnings,
+)
 from .export_types import ModelGraph
 from .protocol import (
     Capabilities,
     CountCapability,
     DurationCapability,
     FrameRule,
+    MasksCapability,
+    ModelRole,
     PromptCapability,
     ReferenceCapability,
     ReferenceLimit,
     ReferenceLimits,
     ReferencesCapability,
+    RestoreCapability,
+    ToolOption,
     split_reference_labels,
     validate_reference_label,
 )
+from .protocol.constants import (
+    MASK_AREAS_MAX,
+    MASK_MAX_PROMPT_CHARS,
+    MASK_TOOLS,
+    RESTORE_DESCRIPTION_MAX_CHARS,
+    RESTORE_LABEL_MAX_CHARS,
+    TOOL_OPTION_CHOICE_PATTERN,
+    TOOL_OPTION_CHOICES_MAX,
+    TOOL_OPTION_LABEL_MAX_CHARS,
+    TOOL_OPTION_NAME_PATTERN,
+)
+from .protocol.export import intersect_mask_tools
 
 _RESOLUTION_LABELS = {"video": VIDEO_RESOLUTIONS, "image": IMAGE_RESOLUTIONS}
 _REFERENCE_LABEL_PREFIX = "prompt_reference_label_"
@@ -75,6 +96,14 @@ def _labels(inputs: Mapping[str, object], name: str) -> tuple[str, ...]:
     return ()
 
 
+def _empty_entry_warnings(raw: object, field: str) -> tuple[str, ...]:
+    """Warn about an empty entry between commas. An empty value has no entries."""
+    if not isinstance(raw, str) or raw == "":
+        return ()
+
+    return tuple(f"{field} has an empty entry" for item in raw.split(",") if not item.strip())
+
+
 def _reference_limits() -> ReferenceLimits:
     return ReferenceLimits(ReferenceLimit(REFERENCE_MAX_BYTES, ALLOWED_IMAGE_FORMATS))
 
@@ -87,6 +116,95 @@ def _has_link(inputs: Mapping[str, object], name: str) -> bool:
         and isinstance(value[0], str)
         and isinstance(value[1], int)
     )
+
+
+def _choice_warnings(inputs: Mapping[str, object], name: str, warnings: list[str]) -> None:
+    """Warn about the choice entries a saved graph can hold without validation."""
+    raw = _text(inputs, "choices")
+    choices = _labels(inputs, "choices")
+    if raw == "":
+        warnings.append(f"tool option {name} choices is empty")
+    elif any(not item.strip() for item in raw.split(",")):
+        warnings.append(f"tool option {name} choices has an empty entry")
+
+    for choice in choices:
+        if TOOL_OPTION_CHOICE_PATTERN.fullmatch(choice) is None:
+            warnings.append(
+                f"tool option {name} choices entry {choice!r} must match [a-z0-9_]{{1,16}}"
+            )
+    if len(choices) > TOOL_OPTION_CHOICES_MAX:
+        warnings.append(
+            f"tool option {name} choices has more than {TOOL_OPTION_CHOICES_MAX} entries"
+        )
+
+
+def _tool_options(
+    graph: ModelGraph, invalid: list[str], warnings: list[str]
+) -> tuple[ToolOption, ...]:
+    options: list[ToolOption] = []
+    seen: set[str] = set()
+    for node_id in graph.tool_nodes:
+        inputs = _inputs(graph.nodes.get(node_id))
+        name = _text(inputs, "name").strip()
+        if TOOL_OPTION_NAME_PATTERN.fullmatch(name) is None:
+            invalid.append(f"tool option {node_id} needs a name matching [a-z_.]{{1,32}}")
+            continue
+        if name in seen:
+            continue
+        seen.add(name)
+
+        label = _text(inputs, "label").strip()
+        if len(label) > TOOL_OPTION_LABEL_MAX_CHARS:
+            invalid.append(
+                f"tool option {name} label must be at most {TOOL_OPTION_LABEL_MAX_CHARS} characters"
+            )
+            continue
+
+        kind = _text(inputs, "kind").strip() or "number"
+        if kind == "choice":
+            _choice_warnings(inputs, name, warnings)
+            choices = _labels(inputs, "choices")
+            default = _text(inputs, "default").strip()
+            options.append(
+                ToolOption(
+                    name=name,
+                    kind=kind,
+                    label=label,
+                    default=default if default in choices else (choices[0] if choices else ""),
+                    choices=choices,
+                )
+            )
+            continue
+
+        minimum = _number(inputs, "min")
+        maximum = _number(inputs, "max")
+        step = _number(inputs, "step")
+        low = minimum if minimum is not None else 0.0
+        high = maximum if maximum is not None else 100.0
+        size = step if step is not None else 1.0
+        default = _text(inputs, "default").strip()
+        options.append(
+            ToolOption(
+                name=name,
+                kind="number",
+                label=label,
+                default=_number_text(default, low),
+                min=low,
+                max=high,
+                step=size,
+            )
+        )
+
+    options.sort(key=lambda option: option.name)
+    return tuple(options)
+
+
+def _number_text(text: str, fallback: float) -> str:
+    try:
+        number = float(text)
+    except ValueError:
+        number = fallback
+    return str(int(number)) if number.is_integer() else repr(number)
 
 
 def _prompt(graph: ModelGraph, invalid: list[str], warnings: list[str]) -> PromptCapability:
@@ -123,12 +241,14 @@ def _prompt(graph: ModelGraph, invalid: list[str], warnings: list[str]) -> Promp
 
 
 def _settings(
-    graph: ModelGraph,
+    graph: ModelGraph, warnings: list[str]
 ) -> tuple[Mapping[str, object], tuple[str, ...], tuple[str, ...], int, str]:
     if graph.settings_node is None:
         return {}, (), (), 16, ""
 
     inputs = _inputs(graph.nodes.get(graph.settings_node))
+    warnings.extend(_empty_entry_warnings(inputs.get("resolutions"), "resolutions"))
+    warnings.extend(_empty_entry_warnings(inputs.get("aspect_ratios"), "aspect_ratios"))
     resolutions = _labels(inputs, "resolutions")
     aspect_ratios = _labels(inputs, "aspect_ratios")
     align = _int(inputs, "align", 16) or 16
@@ -136,13 +256,18 @@ def _settings(
     return inputs, resolutions, aspect_ratios, max(1, align), overrides
 
 
-def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
+def derive_capabilities(
+    graph: ModelGraph, *, role: ModelRole = "generate", name: str = ""
+) -> CapabilityResult:
     """Build capabilities for one model, applying UPAI Limits when wired."""
     invalid: list[str] = []
     warnings: list[str] = []
     limits = _inputs(graph.nodes.get(graph.limits_node)) if graph.limits_node else {}
 
-    settings, resolutions, aspect_ratios, align, overrides = _settings(graph)
+    settings, resolutions, aspect_ratios, align, overrides = _settings(graph, warnings)
+    raw_resolutions = resolutions
+    warnings.extend(override_warnings(overrides, raw_resolutions, aspect_ratios, align))
+    warnings.extend(aspect_warnings(aspect_ratios, overrides))
     if graph.settings_node is None:
         invalid.append("model has no UPAI Settings node")
 
@@ -199,6 +324,33 @@ def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
     frame_rule: FrameRule | None = None
     count: CountCapability | None = None
     audio_output: bool | None = None
+    masks: MasksCapability | None = None
+    if graph.masks:
+        tools = intersect_mask_tools(graph.masks)
+        tools = () if tools == MASK_TOOLS else tools
+        if any(binding.mode == "areas" for binding in graph.masks):
+            masks = MasksCapability(
+                MASK_AREAS_MAX,
+                any(binding.required for binding in graph.masks),
+                prompts=True,
+                areas=True,
+                max_prompt_chars=MASK_MAX_PROMPT_CHARS,
+                tools=tools,
+            )
+        else:
+            masks = MasksCapability(
+                max(binding.index for binding in graph.masks),
+                any(binding.required for binding in graph.masks),
+                tools=tools,
+            )
+
+    restore: RestoreCapability | None = None
+    if role == "restore":
+        raw_label = _text(settings, "restore_label").strip()
+        raw_description = _text(settings, "restore_description").strip()
+        label = (raw_label or name)[:RESTORE_LABEL_MAX_CHARS]
+        description = raw_description[:RESTORE_DESCRIPTION_MAX_CHARS] or None
+        restore = RestoreCapability(label=label, description=description)
 
     if graph.kind == "video":
         duration = _duration(
@@ -243,6 +395,9 @@ def derive_capabilities(graph: ModelGraph) -> CapabilityResult:
         frame_rule=frame_rule,
         audio_output=audio_output,
         count=count,
+        masks=masks,
+        restore=restore,
+        tool_options=_tool_options(graph, invalid, warnings),
     )
     reason = "; ".join(invalid) if invalid else None
     return CapabilityResult(capabilities, reason, tuple(warnings))
