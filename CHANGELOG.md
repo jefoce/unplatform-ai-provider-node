@@ -48,6 +48,7 @@
 
 ### Fixed
 
+- Upscale, background removal and segmentation models report their image input and output kinds.
 - A duplicate install logs the conflicting module and skips its nodes and routes instead of registering twice.
 - A workflow move no longer exports under the old path.
 - Workflow saves reach the export hook again, including saves that carry a query string.

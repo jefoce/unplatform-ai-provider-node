@@ -139,6 +139,9 @@ def _role(value: str) -> ModelRole | None:
 
 
 _ROLE_KINDS: dict[str, tuple[ModelKind, ModelKind]] = {
+    "upscale": ("image", "image"),
+    "remove_background": ("image", "image"),
+    "segment": ("image", "image"),
     "clean_up": ("image", "image"),
     "restore": ("image", "image"),
     "blur_background": ("image", "image"),
