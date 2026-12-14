@@ -45,6 +45,7 @@
 
 ### Fixed
 
+- A workflow move no longer exports under the old path.
 - Workflow saves reach the export hook again, including saves that carry a query string.
 - Header text centered on the icon.
 - Areas mode binds every area to image 1 and rejects an `image_index` other than 1 with `400 invalid_request`.

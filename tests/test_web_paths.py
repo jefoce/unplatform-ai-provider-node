@@ -28,6 +28,7 @@ const cases = [
   ["/userdata\\workflows\\x.json", "workflows/x.json"],
   ["/userdata/x.json", null],
   ["/userdata/workflows/a.json/move/b.json", null],
+  ["/userdata/workflows/a.json/move/workflows/b.json", null],
   ["/userdata/upai%2Fconfig.json", null],
 ];
 
@@ -37,7 +38,7 @@ for (const [input, expected] of cases) {
 
 assert.equal(exportedPathFor("workflows/group/x.json"), "workflows/group/x.json");
 assert.equal(exportedPathFor("/userdata/workflows/x.json"), "workflows/x.json");
-assert.equal(exportedPathFor("/userdata/workflows/a.json/move/b.json"), null);
+assert.equal(exportedPathFor("/userdata/workflows/a.json/move/workflows/b.json"), null);
 assert.equal(exportedPathFor("/userdata/upai/config.json"), null);
 """
 

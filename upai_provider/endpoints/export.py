@@ -37,6 +37,7 @@ def _source(value: object) -> str:
         or ":" in relative.parts[0]
         or relative.suffix != ".json"
         or "\\" in value
+        or "move" in relative.parts
     ):
         raise ProtocolError(
             "invalid_request", "source must be a relative JSON path", details={"field": "source"}
