@@ -239,9 +239,9 @@ decode, and per-reference caps still apply.
 
 ## Export flow
 
-1. Save. `web/upai.js` wraps `api.fetchApi`. A successful workflow save calls
-   `app.graphToPrompt()` and posts `{source, prompt, saved_at}` to
-   `/upai/internal/export`.
+1. Save. `web/upai.js` wraps `api.storeUserData` and, as a fallback,
+   `api.fetchApi`. A successful workflow save calls `app.graphToPrompt()` and
+   posts `{source, prompt, saved_at}` to `/upai/internal/export`.
 2. Guard. The internal route requires `Origin` with the same host:port as
    `Host`, `Content-Type: application/json`, and a peer that passes the normal
    peer policy: local always, LAN only with `allow_lan`, public never. An

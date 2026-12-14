@@ -1,13 +1,20 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
-import { attachModelToggle, syncModel } from "./upai-toggle.js";
+import { exportedPathFor, savedWorkflowPath } from "./upai-paths.js";
 
 const EXTENSION_NAME = "unplatform-ai-provider";
 const MODEL_NODE_CLASS = "UPAIModel";
 const EXPORT_ROUTE = "/upai/internal/export";
 const CONFIG_ROUTE = "/userdata/upai%2Fconfig.json";
 const HEALTH_ROUTE = "/upai/api/v1/health";
-const FETCH_WRAPPED = Symbol.for(`${EXTENSION_NAME}.fetchApi`);
+const WRAP_MARK = Symbol.for(`${EXTENSION_NAME}.wrapped`);
+
+let toggle = null;
+try {
+  toggle = await import("./upai-toggle.js");
+} catch (error) {
+  console.warn("[upai] model toggle unavailable", errorText(error));
+}
 
 const SETTING_TOKEN = "UnplatformAI.Token";
 const SETTING_ALLOW_LAN = "UnplatformAI.AllowLan";
@@ -16,6 +23,7 @@ const SETTING_CATEGORY = ["Unplatform AI", "Server"];
 
 let isSyncingSettings = false;
 let configWriteChain = Promise.resolve();
+let storeSaveDepth = 0;
 
 function errorText(error) {
   return error instanceof Error ? error.message : String(error);
@@ -35,19 +43,66 @@ function showToast(kind, title, options = {}) {
   }
 }
 
-/** Return `workflows/<name>.json` for a successful workflow save route. */
-function savedWorkflowPath(route) {
-  if (typeof route !== "string") return null;
+function observeSave(route) {
+  const source = savedWorkflowPath(route);
+  if (source) void exportCurrentWorkflow(source);
+}
 
-  let decoded;
-  try {
-    decoded = decodeURIComponent(route.split(/[?#]/, 1)[0]);
-  } catch {
-    return null;
+function installSaveHook() {
+  let installed = false;
+
+  if (typeof api?.fetchApi === "function" && !api.fetchApi[WRAP_MARK]) {
+    const original = api.fetchApi;
+    const wrapped = async function (route, options) {
+      const response = await original.call(this, route, options);
+      const method = String(options?.method ?? "GET").toUpperCase();
+
+      if (method === "POST" && response?.ok && storeSaveDepth === 0) observeSave(route);
+      return response;
+    };
+
+    Object.defineProperty(wrapped, WRAP_MARK, { value: true });
+    api.fetchApi = wrapped;
+    installed = true;
   }
 
-  const match = /^(?:\/api)?\/userdata\/(workflows\/.+\.json)$/.exec(decoded);
-  return match ? match[1] : null;
+  // The frontend saves through this leaf (comfyui_frontend_package 1.58.5,
+  // src/scripts/api.ts:1654-1680), so wrapping it catches every save path.
+  if (typeof api?.storeUserData === "function" && !api.storeUserData[WRAP_MARK]) {
+    const original = api.storeUserData;
+    const wrapped = async function (...args) {
+      storeSaveDepth += 1;
+      try {
+        const response = await original.apply(this, args);
+        const file = args[0];
+        if (response?.ok !== false && typeof file === "string") {
+          const route = file.startsWith("/userdata/") ? file : `/userdata/${file}`;
+          observeSave(route);
+        }
+        return response;
+      } finally {
+        storeSaveDepth -= 1;
+      }
+    };
+
+    Object.defineProperty(wrapped, WRAP_MARK, { value: true });
+    api.storeUserData = wrapped;
+    installed = true;
+  }
+
+  return installed || Boolean(api?.fetchApi?.[WRAP_MARK]) || Boolean(api?.storeUserData?.[WRAP_MARK]);
+}
+
+async function publishWorkflow() {
+  const workflow = app.extensionManager?.workflow?.activeWorkflow;
+  const source = exportedPathFor(typeof workflow?.path === "string" ? workflow.path : "");
+
+  if (!source) {
+    showToast("warning", "Unplatform AI: save the workflow first");
+    return;
+  }
+
+  await exportCurrentWorkflow(source);
 }
 
 async function currentPrompt() {
@@ -108,39 +163,6 @@ async function exportCurrentWorkflow(source) {
       description: errorText(error),
     });
   }
-}
-
-function observeSave(route) {
-  const source = savedWorkflowPath(route);
-  if (source) void exportCurrentWorkflow(source);
-}
-
-function installSaveHook() {
-  if (typeof api?.fetchApi !== "function" || api.fetchApi[FETCH_WRAPPED]) return;
-
-  const original = api.fetchApi;
-  const wrapped = async function (route, options) {
-    const response = await original.call(this, route, options);
-    const method = String(options?.method ?? "GET").toUpperCase();
-
-    if (method === "POST" && response?.ok) observeSave(route);
-    return response;
-  };
-
-  Object.defineProperty(wrapped, FETCH_WRAPPED, { value: true });
-  api.fetchApi = wrapped;
-}
-
-async function publishWorkflow() {
-  const workflow = app.extensionManager?.workflow?.activeWorkflow;
-  const source = typeof workflow?.path === "string" ? workflow.path : null;
-
-  if (!source || !source.startsWith("workflows/")) {
-    showToast("warning", "Unplatform AI: save the workflow first");
-    return;
-  }
-
-  await exportCurrentWorkflow(source);
 }
 
 function addPublishButton(node) {
@@ -294,11 +316,11 @@ app.registerExtension({
   ],
   nodeCreated(node) {
     addPublishButton(node);
-    attachModelToggle(node, app, showToast);
+    toggle?.attachModelToggle(node, app, showToast);
   },
   loadedGraphNode(node) {
-    attachModelToggle(node, app, showToast);
-    syncModel(node, app);
+    toggle?.attachModelToggle(node, app, showToast);
+    toggle?.syncModel(node, app);
   },
   async setup() {
     installSaveHook();

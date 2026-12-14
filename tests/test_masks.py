@@ -210,6 +210,7 @@ _EXTERNAL_TOOL_TESTS = frozenset(
     {
         "e2e/conftest.py",
         "test_release_version_script.py",
+        "test_web_paths.py",
         "test_web_toggle.py",
     }
 )
