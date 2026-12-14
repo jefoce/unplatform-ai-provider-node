@@ -16,7 +16,6 @@ class UPaiToolOption(io.ComfyNode):
             node_id=NODE_UPAI_TOOL_OPTION,
             display_name="UPAI Tool Option",
             category=CATEGORY,
-            version="1.0.0",
             inputs=[
                 io.String.Input(
                     "name",

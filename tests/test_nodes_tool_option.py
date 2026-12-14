@@ -28,7 +28,6 @@ def test_schema_exposes_the_tool_contract() -> None:
     assert schema.node_id == NODE_UPAI_TOOL_OPTION
     assert schema.display_name == "UPAI Tool Option"
     assert schema.category == CATEGORY
-    assert schema.kwargs["version"] == "1.0.0"
     assert [item.id for item in schema.inputs] == [
         "name",
         "kind",
