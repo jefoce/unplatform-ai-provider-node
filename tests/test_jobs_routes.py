@@ -3,6 +3,7 @@
 import asyncio
 import importlib.util
 import logging
+import os
 import shutil
 import sys
 import uuid
@@ -486,11 +487,17 @@ def test_import_has_no_runtime_or_route_side_effects(
     assert len(_FakePromptServer._Instance.routes) > 0
 
 
+def _logged_path(path: str | Path) -> str:
+    return os.path.normcase(os.path.realpath(path))
+
+
 def test_duplicate_node_install_is_reported_and_still_registers(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
+    root = Path(__file__).resolve().parents[1]
+    model_path = Path(root, "upai_provider", "nodes", "model.py")
     foreign = ModuleType("other_pack.nodes.model")
     foreign.__file__ = str(tmp_path / "other_pack" / "nodes" / "model.py")
     monkeypatch.setitem(sys.modules, "other_pack.nodes.model", foreign)
@@ -509,8 +516,8 @@ def test_duplicate_node_install_is_reported_and_still_registers(
 
     errors = [record for record in caplog.records if record.levelno == logging.ERROR]
     assert len(errors) == 1
-    assert foreign.__file__ in caplog.text
-    assert "upai_provider/nodes/model.py" in caplog.text
+    assert _logged_path(foreign.__file__) in caplog.text
+    assert _logged_path(model_path) in caplog.text
     assert "Remove the duplicate custom_nodes folder" in caplog.text
     assert "UPAIModel" in {cls.define_schema().node_id for cls in nodes}
     assert len(_FakePromptServer._Instance.routes) > 0
@@ -565,7 +572,7 @@ def test_same_file_under_two_module_names_is_not_a_duplicate(
 ) -> None:
     root = Path(__file__).resolve().parents[1]
     foreign = ModuleType("other_pack.nodes.model")
-    foreign.__file__ = str(root / "upai_provider" / "nodes" / "model.py")
+    foreign.__file__ = str(Path(root, "upai_provider", "nodes", "model.py"))
     monkeypatch.setitem(sys.modules, "other_pack.nodes.model", foreign)
     same_model = type("UPaiModel", (), {"__module__": "other_pack.nodes.model"})
 
@@ -593,9 +600,10 @@ def test_duplicate_copy_in_another_folder_is_reported(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     root = Path(__file__).resolve().parents[1]
+    model_path = Path(root, "upai_provider", "nodes", "model.py")
     copied = tmp_path / "other_pack" / "nodes" / "model.py"
     copied.parent.mkdir(parents=True)
-    shutil.copyfile(root / "upai_provider" / "nodes" / "model.py", copied)
+    shutil.copyfile(model_path, copied)
     foreign = ModuleType("other_pack.nodes.model")
     foreign.__file__ = str(copied)
     monkeypatch.setitem(sys.modules, "other_pack.nodes.model", foreign)
@@ -614,8 +622,8 @@ def test_duplicate_copy_in_another_folder_is_reported(
 
     errors = [record for record in caplog.records if record.levelno == logging.ERROR]
     assert len(errors) == 1
-    assert str(copied.resolve()) in caplog.text
-    assert "upai_provider/nodes/model.py" in caplog.text
+    assert _logged_path(copied) in caplog.text
+    assert _logged_path(model_path) in caplog.text
     assert "UPAIModel" in {cls.define_schema().node_id for cls in nodes}
     assert len(_FakePromptServer._Instance.routes) > 0
     assert _FakePromptServer._Instance.app.middlewares == [entry.upai_middleware]
@@ -642,7 +650,7 @@ def test_duplicate_health_route_is_reported(
 
     errors = [record for record in caplog.records if record.levelno == logging.ERROR]
     assert len(errors) == 1
-    assert foreign.__file__ in caplog.text
+    assert _logged_path(foreign.__file__) in caplog.text
     assert "Remove the duplicate custom_nodes folder" in caplog.text
     assert len(routes) > 1
     assert _FakePromptServer._Instance.app.middlewares == [entry.upai_middleware]
