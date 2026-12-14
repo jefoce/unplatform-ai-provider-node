@@ -1,5 +1,6 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
+import { beginLoad, finishLoad } from "./upai-load.js";
 import { exportedPathFor, savedWorkflowPath } from "./upai-paths.js";
 import { reexportAll } from "./upai-reexport.js";
 import { staleCount, staleMessage } from "./upai-stale.js";
@@ -408,24 +409,29 @@ app.registerExtension({
     toggle?.syncModel(node, app);
   },
   async setup() {
-    const isSaveHookInstalled = installSaveHook();
-    console.info(
-      `Unplatform AI Provider ${PACK_VERSION} loaded, save hook ${
-        isSaveHookInstalled ? "installed" : "failed"
-      }`,
-    );
-
-    const health = await loadHealth();
-    await syncSettingsFromHealth(health);
-    if (versionMismatch(health?.implementation_version, PACK_VERSION)) {
-      showToast("warning", "Unplatform AI Provider changed, hard reload the page (Ctrl+Shift+R)");
-    }
-    if (versionBelow(health?.server_version, COMFYUI_MIN_VERSION)) {
-      showToast(
-        "warning",
-        `ComfyUI ${health.server_version} is older than the supported ${COMFYUI_MIN_VERSION}, update ComfyUI`,
+    if (!beginLoad(globalThis, console.error)) return;
+    try {
+      const isSaveHookInstalled = installSaveHook();
+      console.info(
+        `Unplatform AI Provider ${PACK_VERSION} loaded, save hook ${
+          isSaveHookInstalled ? "installed" : "failed"
+        }`,
       );
+
+      const health = await loadHealth();
+      await syncSettingsFromHealth(health);
+      if (versionMismatch(health?.implementation_version, PACK_VERSION)) {
+        showToast("warning", "Unplatform AI Provider changed, hard reload the page (Ctrl+Shift+R)");
+      }
+      if (versionBelow(health?.server_version, COMFYUI_MIN_VERSION)) {
+        showToast(
+          "warning",
+          `ComfyUI ${health.server_version} is older than the supported ${COMFYUI_MIN_VERSION}, update ComfyUI`,
+        );
+      }
+      await refreshStale();
+    } finally {
+      finishLoad(globalThis);
     }
-    await refreshStale();
   },
 });

@@ -2,6 +2,7 @@
 
 import asyncio
 import importlib.util
+import logging
 import sys
 import uuid
 from dataclasses import replace
@@ -424,7 +425,12 @@ class _FakePromptServer:
 
 
 def _import_entry(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, build: bool = True
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    build: bool = True,
+    node_mappings: dict[str, Any] | None = None,
+    routes: web.RouteTableDef | None = None,
 ) -> ModuleType:
     support.install()
     support.set_directories(
@@ -433,12 +439,13 @@ def _import_entry(
         user=tmp_path / "user",
     )
     _FakePromptServer._Instance.app = _FakeApp()
-    _FakePromptServer._Instance.routes = web.RouteTableDef()
+    _FakePromptServer._Instance.routes = routes if routes is not None else web.RouteTableDef()
     version = ModuleType("comfyui_version")
     version.__version__ = "0.0.0"  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "comfyui_version", version)
     comfy_nodes = ModuleType("nodes")
-    comfy_nodes.NODE_CLASS_MAPPINGS = {}  # type: ignore[attr-defined]
+    mappings = node_mappings if node_mappings is not None else {}
+    comfy_nodes.NODE_CLASS_MAPPINGS = mappings  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "nodes", comfy_nodes)
     server = ModuleType("server")
     server.PromptServer = _FakePromptServer  # type: ignore[attr-defined]
@@ -473,6 +480,55 @@ def test_import_has_no_runtime_or_route_side_effects(
     assert built is entry.runtime
     assert _FakePromptServer._Instance.app.middlewares == [entry.upai_middleware]
     assert len(_FakePromptServer._Instance.routes) > 0
+
+
+def test_duplicate_node_install_is_reported_and_routes_skipped(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    foreign = ModuleType("other_pack.nodes.model")
+    foreign.__file__ = str(tmp_path / "other_pack" / "nodes" / "model.py")
+    monkeypatch.setitem(sys.modules, "other_pack.nodes.model", foreign)
+    foreign_model = type("UPaiModel", (), {"__module__": "other_pack.nodes.model"})
+
+    with caplog.at_level(logging.ERROR):
+        _import_entry(
+            tmp_path,
+            monkeypatch,
+            node_mappings={"UPAIModel": foreign_model},
+        )
+
+    assert foreign.__file__ in caplog.text
+    assert "upai_provider/nodes/model.py" in caplog.text
+    assert "Remove the duplicate custom_nodes folder" in caplog.text
+    assert len(_FakePromptServer._Instance.routes) == 0
+    assert _FakePromptServer._Instance.app.middlewares == []
+
+
+def test_duplicate_health_route_is_reported(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    foreign = ModuleType("other_pack.routes")
+    foreign.__file__ = str(tmp_path / "other_pack" / "routes.py")
+    monkeypatch.setitem(sys.modules, "other_pack.routes", foreign)
+
+    async def foreign_handler(request: web.Request) -> web.StreamResponse:
+        return web.json_response({"ok": True})
+
+    foreign_handler.__module__ = "other_pack.routes"
+    routes = web.RouteTableDef()
+    routes.route("GET", "/upai/api/v1/health")(foreign_handler)
+
+    with caplog.at_level(logging.ERROR):
+        _import_entry(tmp_path, monkeypatch, routes=routes)
+
+    assert foreign.__file__ in caplog.text
+    assert "Remove the duplicate custom_nodes folder" in caplog.text
+    assert len(routes) == 1
+    assert _FakePromptServer._Instance.app.middlewares == []
 
 
 async def test_cancel_comfy_prompt_posts_to_comfy(

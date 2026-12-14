@@ -57,6 +57,32 @@ assert.equal(versionBelow("mock", "0.43.0"), false);
 assert.equal(versionBelow(undefined, "0.43.0"), false);
 """
 
+_LOAD_SCRIPT = r"""
+import assert from "node:assert/strict";
+import { DOUBLE_LOAD_MESSAGE, beginLoad, finishLoad } from "__MODULE__";
+
+const scope = {};
+const reports = [];
+assert.equal(beginLoad(scope, (message) => reports.push(message)), true);
+finishLoad(scope);
+assert.equal(scope.__upaiLoaded, true);
+assert.equal(beginLoad(scope, (message) => reports.push(message)), false);
+assert.deepEqual(reports, [DOUBLE_LOAD_MESSAGE]);
+assert.equal(
+  DOUBLE_LOAD_MESSAGE,
+  "Unplatform AI Provider loaded twice, remove the duplicate custom_nodes folder",
+);
+
+const failed = {};
+try {
+  assert.equal(beginLoad(failed, () => {}), true);
+  throw new Error("setup failed");
+} catch {
+  finishLoad(failed);
+}
+assert.equal(failed.__upaiLoaded, true);
+"""
+
 
 def _run_script(module: Path, script: str, tmp_path: Path) -> subprocess.CompletedProcess[str]:
     body = script.replace("__MODULE__", module.resolve().as_uri())
@@ -81,6 +107,13 @@ def test_save_routes_in_node(tmp_path: Path) -> None:
 @pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS version case skipped")
 def test_version_mismatch_in_node(tmp_path: Path) -> None:
     result = _run_script(WEB / "upai-version.js", _VERSION_SCRIPT, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS load guard case skipped")
+def test_double_load_guard_in_node(tmp_path: Path) -> None:
+    result = _run_script(WEB / "upai-load.js", _LOAD_SCRIPT, tmp_path)
 
     assert result.returncode == 0, result.stderr
 
