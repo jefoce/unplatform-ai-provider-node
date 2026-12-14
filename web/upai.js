@@ -1,6 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { exportedPathFor, savedWorkflowPath } from "./upai-paths.js";
+import { reexportAll } from "./upai-reexport.js";
 import { staleCount, staleMessage } from "./upai-stale.js";
 import { versionMismatch } from "./upai-version.js";
 
@@ -294,14 +295,24 @@ async function refreshStale() {
   staleToastShown = true;
   showToast("warning", staleMessage(count), {
     description: "Re-export the workflows so the app sees the current models.",
-    action: { label: "Re-export", onClick: reexportFromToast },
+    action: { label: "Re-export", onClick: runReexportAll },
   });
 }
 
-function reexportFromToast() {
-  // The re-export module is loaded after this one, so the typeof guard stays.
-  if (typeof reexportAll !== "function") return;
+function runReexportAll() {
   void reexportAll({ api, app, toast: showToast });
+}
+
+/**
+ * Renders the settings row button. 1.58.5 FormItem.vue forwards a function
+ * setting type to CustomFormValue, which appends the returned element.
+ */
+function reexportButton() {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Re-export all workflows";
+  button.addEventListener("click", () => runReexportAll());
+  return button;
 }
 
 async function syncSettingsFromHealth(health) {
@@ -360,6 +371,14 @@ const settings = [
       return { max_running: clamped };
     }),
   },
+  {
+    id: "UnplatformAI.ReexportAll",
+    category: ["Unplatform AI", "Workflows"],
+    name: "Re-export all workflows",
+    tooltip: "Export every saved workflow to the pack again, one request per file.",
+    type: reexportButton,
+    defaultValue: null,
+  },
 ];
 
 app.registerExtension({
@@ -369,7 +388,14 @@ app.registerExtension({
     {
       id: "upai.publishWorkflow",
       label: "Unplatform: Publish workflow",
+      category: "Unplatform",
       function: () => publishWorkflow(),
+    },
+    {
+      id: "upai.reexportAll",
+      label: "Unplatform: Re-export all workflows",
+      category: "Unplatform",
+      function: () => runReexportAll(),
     },
   ],
   nodeCreated(node) {

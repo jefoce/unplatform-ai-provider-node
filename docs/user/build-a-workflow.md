@@ -60,6 +60,29 @@ Saving the workflow publishes it. To publish again without saving, click
 After a change to the nodes or the extension, hard reload the ComfyUI tab.
 Cached extension JavaScript hides changes.
 
+### Re-export all workflows
+
+Stale models mean the saved files changed but their exports did not. Export
+every saved workflow again without opening each one.
+
+1. Open the command palette and run "Unplatform: Re-export all workflows", or
+   click the same button under **Unplatform AI** in the settings page.
+2. Wait for the summary toast: `Exported N, invalid M, failed K`.
+3. Fix the files named in the toast, then run it again.
+
+The extension lists `.json` files under `workflows/`, loads each file, turns the
+graph into an API prompt, and posts it. It restores your open workflow when it
+finishes. Use the command again after adding or renaming a workflow.
+
+Raw call, one request per file, same-origin only:
+
+```http
+POST /upai/internal/export
+Content-Type: application/json
+
+{"source": "workflows/<file>.json", "prompt": <API-format prompt>, "saved_at": <epoch seconds>}
+```
+
 ## Model status
 
 The app and the model routes report one status per model.

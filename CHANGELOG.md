@@ -25,6 +25,8 @@
 - Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and GMFSS interpolation.
 - Model on and off toggle that bypasses a model's groups.
 - 4K option on the LTX 2.5 upscale, which runs the Refine Details IC-LoRA.
+- One warning toast when a published model is stale, with a Re-export action.
+- Re-export all workflows command and settings button, so every saved workflow is published again in one run.
 
 ### Changed
 

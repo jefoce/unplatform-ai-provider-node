@@ -24,6 +24,21 @@ If the app shows an old model list, save the workflow or click **Publish
 workflow** on the UPAI Model node. Hard reload the ComfyUI tab after an extension
 change.
 
+### Re-export all workflows
+
+Use this when several models are `stale` and saving each workflow is slow.
+
+1. Run "Unplatform: Re-export all workflows" in the command palette, or click
+   the button under **Unplatform AI** in the settings page.
+2. Read the summary toast: `Exported N, invalid M, failed K`.
+3. Fix each `invalid` file, then run it again.
+
+The extension sends one `POST /upai/internal/export` per file. The body is
+`{"source": "workflows/<file>.json", "prompt": <API-format prompt>,
+"saved_at": <epoch seconds>}`. The route accepts same-origin browser calls only.
+A failed file does not stop the others. Your open workflow is restored when the
+run ends.
+
 ## HTTP errors
 
 | Status | Code | Meaning | Fix |
