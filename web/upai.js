@@ -1,6 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { exportedPathFor, savedWorkflowPath } from "./upai-paths.js";
+import { staleCount, staleMessage } from "./upai-stale.js";
 import { versionMismatch } from "./upai-version.js";
 
 const EXTENSION_NAME = "unplatform-ai-provider";
@@ -22,10 +23,18 @@ const SETTING_TOKEN = "UnplatformAI.Token";
 const SETTING_ALLOW_LAN = "UnplatformAI.AllowLan";
 const SETTING_MAX_RUNNING = "UnplatformAI.MaxRunning";
 const SETTING_CATEGORY = ["Unplatform AI", "Server"];
+const MODEL_ROUTES = [
+  "/upai/api/v1/images/models",
+  "/upai/api/v1/videos/models",
+  "/upai/api/v1/tools/models",
+];
+const STALE_DEBOUNCE_MS = 2000;
 
 let isSyncingSettings = false;
 let configWriteChain = Promise.resolve();
 let storeSaveDepth = 0;
+let staleTimer = null;
+let staleToastShown = false;
 
 function errorText(error) {
   return error instanceof Error ? error.message : String(error);
@@ -50,7 +59,10 @@ function showToast(kind, title, options = {}) {
 
 function observeSave(route) {
   const source = savedWorkflowPath(route);
-  if (source) void exportCurrentWorkflow(source);
+  if (!source) return;
+
+  void exportCurrentWorkflow(source);
+  scheduleStaleCheck();
 }
 
 function installSaveHook() {
@@ -252,6 +264,46 @@ async function loadHealth() {
   }
 }
 
+function scheduleStaleCheck() {
+  if (staleTimer !== null) clearTimeout(staleTimer);
+  staleTimer = setTimeout(() => {
+    staleTimer = null;
+    void refreshStale();
+  }, STALE_DEBOUNCE_MS);
+}
+
+async function refreshStale() {
+  const lists = await Promise.all(
+    MODEL_ROUTES.map(async (route) => {
+      try {
+        const response = await api.fetchApi(route);
+        return response.ok ? await response.json() : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  const count = staleCount(lists);
+
+  if (count === 0) {
+    staleToastShown = false;
+    return;
+  }
+  if (staleToastShown) return;
+
+  staleToastShown = true;
+  showToast("warning", staleMessage(count), {
+    description: "Re-export the workflows so the app sees the current models.",
+    action: { label: "Re-export", onClick: reexportFromToast },
+  });
+}
+
+function reexportFromToast() {
+  // The re-export module is loaded after this one, so the typeof guard stays.
+  if (typeof reexportAll !== "function") return;
+  void reexportAll({ api, app, toast: showToast });
+}
+
 async function syncSettingsFromHealth(health) {
   const setting = app.extensionManager?.setting;
   if (!health || typeof setting?.set !== "function") return;
@@ -341,5 +393,6 @@ app.registerExtension({
     if (versionMismatch(health?.implementation_version, PACK_VERSION)) {
       showToast("warning", "Unplatform AI Provider changed, hard reload the page (Ctrl+Shift+R)");
     }
+    await refreshStale();
   },
 });

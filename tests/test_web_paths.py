@@ -85,3 +85,73 @@ def test_toast_falls_back_to_console_warn() -> None:
     end = source.index("\nfunction ", start + 1)
 
     assert "console.warn" in source[start:end]
+
+
+_STALE_ALL_READY = r"""
+import assert from "node:assert/strict";
+import { staleCount } from "__MODULE__";
+
+assert.equal(
+  staleCount([
+    { data: [{ status: "ready" }, { status: "ready" }] },
+    { data: [{ status: "ready" }] },
+  ]),
+  0,
+);
+"""
+
+_STALE_ONE_STALE = r"""
+import assert from "node:assert/strict";
+import { staleCount } from "__MODULE__";
+
+assert.equal(
+  staleCount([
+    { data: [{ status: "ready" }, { status: "stale" }] },
+    { data: [{ status: "ready" }] },
+  ]),
+  1,
+);
+"""
+
+_STALE_UNKNOWN = r"""
+import assert from "node:assert/strict";
+import { staleCount } from "__MODULE__";
+
+assert.equal(staleCount([{ data: [{ id: "a" }, { status: "invalid" }] }]), 2);
+"""
+
+_STALE_MESSAGE = r"""
+import assert from "node:assert/strict";
+import { staleMessage } from "__MODULE__";
+
+assert.equal(staleMessage(1), "1 Unplatform model is out of date");
+assert.equal(staleMessage(3), "3 Unplatform models are out of date");
+"""
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS stale count skipped")
+def test_stale_count_all_ready(tmp_path: Path) -> None:
+    result = _run_script(WEB / "upai-stale.js", _STALE_ALL_READY, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS stale count skipped")
+def test_stale_count_one_stale(tmp_path: Path) -> None:
+    result = _run_script(WEB / "upai-stale.js", _STALE_ONE_STALE, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS stale count skipped")
+def test_stale_count_unknown_status_is_stale(tmp_path: Path) -> None:
+    result = _run_script(WEB / "upai-stale.js", _STALE_UNKNOWN, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS stale message skipped")
+def test_stale_message_singular(tmp_path: Path) -> None:
+    result = _run_script(WEB / "upai-stale.js", _STALE_MESSAGE, tmp_path)
+
+    assert result.returncode == 0, result.stderr
