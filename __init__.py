@@ -50,7 +50,8 @@ logger = logging.getLogger(__name__)
 
 runtime: Runtime | None = None
 _is_registered = False
-_is_duplicate_install = False
+_did_log_middleware = False
+_reported_duplicates: set[tuple[str, str, str]] = set()
 
 
 async def _shutdown_async() -> None:
@@ -293,10 +294,11 @@ async def _scheduler_loop(runtime: Runtime) -> None:
             logger.exception("scheduler tick failed")
 
 
-def _module_file(value: object) -> str:
+def _module_path(value: object) -> str:
     module_name = getattr(value, "__module__", "")
     module = sys.modules.get(module_name)
-    return str(getattr(module, "__file__", module_name))
+    path = str(getattr(module, "__file__", module_name))
+    return os.path.normcase(os.path.realpath(path))
 
 
 def _foreign_node() -> tuple[str, str, str] | None:
@@ -305,53 +307,58 @@ def _foreign_node() -> tuple[str, str, str] | None:
         existing = comfy_nodes.NODE_CLASS_MAPPINGS.get(node_id)
         if existing is None:
             continue
-        module_name = getattr(existing, "__module__", "")
-        if module_name == "upai_provider" or module_name.startswith("upai_provider."):
+        ours = _module_path(cls)
+        theirs = _module_path(existing)
+        if ours == theirs:
             continue
 
-        return node_id, _module_file(cls), _module_file(existing)
+        return node_id, ours, theirs
 
     return None
 
 
-def _foreign_health_route() -> str | None:
+def _foreign_health_route() -> tuple[str, str] | None:
+    ours = _module_path(upai_middleware)
     for route in PromptServer.instance.routes:
         if getattr(route, "method", None) != "GET":
             continue
         if getattr(route, "path", None) != "/upai/api/v1/health":
             continue
         handler = getattr(route, "handler", None)
-        module_name = getattr(handler, "__module__", "")
-        if module_name == "upai_provider" or module_name.startswith("upai_provider."):
+        theirs = _module_path(handler)
+        if theirs == ours:
             continue
 
-        return _module_file(handler)
+        return ours, theirs
 
     return None
 
 
-def _detect_duplicate_install() -> None:
-    global _is_duplicate_install
-    if _is_duplicate_install:
+def _report_duplicate(key: tuple[str, str, str], message: str, *args: object) -> None:
+    if key in _reported_duplicates:
         return
+    _reported_duplicates.add(key)
+    logger.error(message, *args)
 
+
+def _detect_duplicate_install() -> None:
     node = _foreign_node()
     if node is not None:
         node_id, ours, theirs = node
-        _is_duplicate_install = True
-        logger.error(
+        _report_duplicate(
+            (node_id, ours, theirs),
             "node %s is already registered from %s, ours is %s. "
             "Remove the duplicate custom_nodes folder",
             node_id,
             theirs,
             ours,
         )
-        return
 
-    theirs = _foreign_health_route()
-    if theirs is not None:
-        _is_duplicate_install = True
-        logger.error(
+    route = _foreign_health_route()
+    if route is not None:
+        ours, theirs = route
+        _report_duplicate(
+            ("health", ours, theirs),
             "health route is already registered from %s. Remove the duplicate custom_nodes folder",
             theirs,
         )
@@ -359,18 +366,20 @@ def _detect_duplicate_install() -> None:
 
 def _ensure_runtime() -> Runtime:
     """Build the runtime and register the protocol surface once."""
-    global runtime, _is_registered
+    global runtime, _is_registered, _did_log_middleware
 
     if runtime is None:
         runtime = _build_runtime()
 
     if not _is_registered:
         _detect_duplicate_install()
-        if _is_duplicate_install:
-            return runtime
-
         _is_registered = True
-        PromptServer.instance.app.middlewares.append(upai_middleware)
+        try:
+            PromptServer.instance.app.middlewares.append(upai_middleware)
+        except ValueError:
+            if not _did_log_middleware:
+                _did_log_middleware = True
+                logger.warning("middleware already registered, keeping the existing one")
         register_routes(PromptServer.instance.routes, runtime)
 
     return runtime
@@ -381,15 +390,10 @@ class UPAIExtension(UPaiExtension):
 
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
         _detect_duplicate_install()
-        if _is_duplicate_install:
-            return []
-
         return await super().get_node_list()
 
     async def on_load(self) -> None:
         current = _ensure_runtime()
-        if _is_duplicate_install:
-            return
 
         await current.store.load()
         jobs_output.configure_output(current.store, asyncio.get_running_loop())

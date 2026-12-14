@@ -3,6 +3,7 @@
 import asyncio
 import importlib.util
 import logging
+import shutil
 import sys
 import uuid
 from dataclasses import replace
@@ -431,6 +432,8 @@ def _import_entry(
     build: bool = True,
     node_mappings: dict[str, Any] | None = None,
     routes: web.RouteTableDef | None = None,
+    root: Path | None = None,
+    name: str = "_upai_entry_test",
 ) -> ModuleType:
     support.install()
     support.set_directories(
@@ -451,10 +454,11 @@ def _import_entry(
     server.PromptServer = _FakePromptServer  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "server", server)
 
-    root = Path(__file__).resolve().parents[1]
-    name = "_upai_entry_test"
+    entry_root = root if root is not None else Path(__file__).resolve().parents[1]
     spec = importlib.util.spec_from_file_location(
-        name, root / "__init__.py", submodule_search_locations=[str(root)]
+        name,
+        entry_root / "__init__.py",
+        submodule_search_locations=[str(entry_root)],
     )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -482,7 +486,7 @@ def test_import_has_no_runtime_or_route_side_effects(
     assert len(_FakePromptServer._Instance.routes) > 0
 
 
-def test_duplicate_node_install_is_reported_and_routes_skipped(
+def test_duplicate_node_install_is_reported_and_still_registers(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
@@ -493,17 +497,128 @@ def test_duplicate_node_install_is_reported_and_routes_skipped(
     foreign_model = type("UPaiModel", (), {"__module__": "other_pack.nodes.model"})
 
     with caplog.at_level(logging.ERROR):
-        _import_entry(
-            tmp_path,
-            monkeypatch,
-            node_mappings={"UPAIModel": foreign_model},
+        entry = cast(
+            Any,
+            _import_entry(
+                tmp_path,
+                monkeypatch,
+                node_mappings={"UPAIModel": foreign_model},
+            ),
         )
+        nodes = asyncio.run(entry.UPAIExtension().get_node_list())
 
+    errors = [record for record in caplog.records if record.levelno == logging.ERROR]
+    assert len(errors) == 1
     assert foreign.__file__ in caplog.text
     assert "upai_provider/nodes/model.py" in caplog.text
     assert "Remove the duplicate custom_nodes folder" in caplog.text
-    assert len(_FakePromptServer._Instance.routes) == 0
-    assert _FakePromptServer._Instance.app.middlewares == []
+    assert "UPAIModel" in {cls.define_schema().node_id for cls in nodes}
+    assert len(_FakePromptServer._Instance.routes) > 0
+    assert _FakePromptServer._Instance.app.middlewares == [entry.upai_middleware]
+
+
+def test_symlinked_install_is_not_a_duplicate(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    root = Path(__file__).resolve().parents[1]
+    for directory in ("input", "temp", "user", "custom_nodes"):
+        (tmp_path / directory).mkdir()
+    link = tmp_path / "custom_nodes" / "unplatform-ai-provider-node"
+    try:
+        link.symlink_to(root, target_is_directory=True)
+    except OSError as error:
+        pytest.skip(f"cannot create a symlink on this platform: {error}")
+
+    first = cast(Any, _import_entry(tmp_path, monkeypatch, build=False))
+    mappings = {
+        cls.define_schema().node_id: cls
+        for cls in asyncio.run(first.UPAIExtension().get_node_list())
+    }
+    second = cast(
+        Any,
+        _import_entry(
+            tmp_path,
+            monkeypatch,
+            build=False,
+            node_mappings=mappings,
+            root=link,
+            name="_upai_symlink_entry_test",
+        ),
+    )
+
+    with caplog.at_level(logging.ERROR):
+        nodes = asyncio.run(second.UPAIExtension().get_node_list())
+        second._ensure_runtime()
+
+    assert {cls.define_schema().node_id for cls in nodes} == set(mappings)
+    assert "already registered" not in caplog.text
+    assert len(_FakePromptServer._Instance.routes) > 0
+    assert _FakePromptServer._Instance.app.middlewares == [second.upai_middleware]
+
+
+def test_same_file_under_two_module_names_is_not_a_duplicate(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    root = Path(__file__).resolve().parents[1]
+    foreign = ModuleType("other_pack.nodes.model")
+    foreign.__file__ = str(root / "upai_provider" / "nodes" / "model.py")
+    monkeypatch.setitem(sys.modules, "other_pack.nodes.model", foreign)
+    same_model = type("UPaiModel", (), {"__module__": "other_pack.nodes.model"})
+
+    with caplog.at_level(logging.ERROR):
+        entry = cast(
+            Any,
+            _import_entry(
+                tmp_path,
+                monkeypatch,
+                node_mappings={"UPAIModel": same_model},
+            ),
+        )
+        nodes = asyncio.run(entry.UPAIExtension().get_node_list())
+
+    errors = [record for record in caplog.records if record.levelno == logging.ERROR]
+    assert errors == []
+    assert "UPAIModel" in {cls.define_schema().node_id for cls in nodes}
+    assert len(_FakePromptServer._Instance.routes) > 0
+    assert _FakePromptServer._Instance.app.middlewares == [entry.upai_middleware]
+
+
+def test_duplicate_copy_in_another_folder_is_reported(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    root = Path(__file__).resolve().parents[1]
+    copied = tmp_path / "other_pack" / "nodes" / "model.py"
+    copied.parent.mkdir(parents=True)
+    shutil.copyfile(root / "upai_provider" / "nodes" / "model.py", copied)
+    foreign = ModuleType("other_pack.nodes.model")
+    foreign.__file__ = str(copied)
+    monkeypatch.setitem(sys.modules, "other_pack.nodes.model", foreign)
+    foreign_model = type("UPaiModel", (), {"__module__": "other_pack.nodes.model"})
+
+    with caplog.at_level(logging.ERROR):
+        entry = cast(
+            Any,
+            _import_entry(
+                tmp_path,
+                monkeypatch,
+                node_mappings={"UPAIModel": foreign_model},
+            ),
+        )
+        nodes = asyncio.run(entry.UPAIExtension().get_node_list())
+
+    errors = [record for record in caplog.records if record.levelno == logging.ERROR]
+    assert len(errors) == 1
+    assert str(copied.resolve()) in caplog.text
+    assert "upai_provider/nodes/model.py" in caplog.text
+    assert "UPAIModel" in {cls.define_schema().node_id for cls in nodes}
+    assert len(_FakePromptServer._Instance.routes) > 0
+    assert _FakePromptServer._Instance.app.middlewares == [entry.upai_middleware]
 
 
 def test_duplicate_health_route_is_reported(
@@ -523,12 +638,14 @@ def test_duplicate_health_route_is_reported(
     routes.route("GET", "/upai/api/v1/health")(foreign_handler)
 
     with caplog.at_level(logging.ERROR):
-        _import_entry(tmp_path, monkeypatch, routes=routes)
+        entry = cast(Any, _import_entry(tmp_path, monkeypatch, routes=routes))
 
+    errors = [record for record in caplog.records if record.levelno == logging.ERROR]
+    assert len(errors) == 1
     assert foreign.__file__ in caplog.text
     assert "Remove the duplicate custom_nodes folder" in caplog.text
-    assert len(routes) == 1
-    assert _FakePromptServer._Instance.app.middlewares == []
+    assert len(routes) > 1
+    assert _FakePromptServer._Instance.app.middlewares == [entry.upai_middleware]
 
 
 async def test_cancel_comfy_prompt_posts_to_comfy(
