@@ -4,6 +4,7 @@
 
 ### Added
 
+- Optional `feature_warnings` list in the health response, with a boot log and a setup toast that name an unsupported ComfyUI version.
 - Optional `outputs[].fps` frame rate for video results, so clients can play a result at its real speed.
 - Optional `features` list in the health response, so clients can detect supported protocol features.
 - Model roles and a tools list, so clients can offer upscale, background removal, segmentation and clean up models next to generation.

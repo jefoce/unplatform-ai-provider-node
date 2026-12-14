@@ -3,11 +3,12 @@ import { api } from "../../scripts/api.js";
 import { exportedPathFor, savedWorkflowPath } from "./upai-paths.js";
 import { reexportAll } from "./upai-reexport.js";
 import { staleCount, staleMessage } from "./upai-stale.js";
-import { versionMismatch } from "./upai-version.js";
+import { versionBelow, versionMismatch } from "./upai-version.js";
 
 const EXTENSION_NAME = "unplatform-ai-provider";
 const MODEL_NODE_CLASS = "UPAIModel";
 const PACK_VERSION = "0.2.0";
+const COMFYUI_MIN_VERSION = "0.43.0";
 const EXPORT_ROUTE = "/upai/internal/export";
 const CONFIG_ROUTE = "/userdata/upai%2Fconfig.json";
 const HEALTH_ROUTE = "/upai/api/v1/health";
@@ -418,6 +419,12 @@ app.registerExtension({
     await syncSettingsFromHealth(health);
     if (versionMismatch(health?.implementation_version, PACK_VERSION)) {
       showToast("warning", "Unplatform AI Provider changed, hard reload the page (Ctrl+Shift+R)");
+    }
+    if (versionBelow(health?.server_version, COMFYUI_MIN_VERSION)) {
+      showToast(
+        "warning",
+        `ComfyUI ${health.server_version} is older than the supported ${COMFYUI_MIN_VERSION}, update ComfyUI`,
+      );
     }
     await refreshStale();
   },

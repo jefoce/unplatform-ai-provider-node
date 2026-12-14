@@ -191,6 +191,9 @@ def health_to_wire(health: Health) -> dict[str, object]:
     if health.features:
         data["features"] = list(health.features)
 
+    if health.feature_warnings:
+        data["feature_warnings"] = list(health.feature_warnings)
+
     return data
 
 

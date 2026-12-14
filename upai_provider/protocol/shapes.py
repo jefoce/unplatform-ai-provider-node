@@ -162,6 +162,7 @@ class Health:
     disk_free_bytes: int = 0
     result_delete: bool = False
     features: tuple[str, ...] = ()
+    feature_warnings: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

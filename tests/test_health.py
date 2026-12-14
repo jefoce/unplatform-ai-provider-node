@@ -166,3 +166,25 @@ async def test_catalog_runs_off_event_loop(
     assert response.status == 200
     assert threads
     assert threads[0] is not threading.main_thread()
+
+
+async def test_health_warns_below_the_comfyui_floor(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime = make_runtime(tmp_path)
+    runtime.server_version = "0.39.2"
+    client = await make_client(aiohttp_client, runtime)
+
+    body = await json_body(await client.get(HEALTH))
+
+    assert_schema(body, "health")
+    assert body["feature_warnings"] == ["running ComfyUI 0.39.2, supported 0.43.0 or newer"]
+
+
+async def test_health_omits_the_warning_at_the_floor(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime = make_runtime(tmp_path)
+    runtime.server_version = "0.43.0"
+    client = await make_client(aiohttp_client, runtime)
+
+    body = await json_body(await client.get(HEALTH))
+
+    assert_schema(body, "health")
+    assert "feature_warnings" not in body

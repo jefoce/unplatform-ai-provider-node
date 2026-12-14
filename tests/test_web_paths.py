@@ -44,11 +44,17 @@ assert.equal(exportedPathFor("/userdata/upai/config.json"), null);
 
 _VERSION_SCRIPT = r"""
 import assert from "node:assert/strict";
-import { versionMismatch } from "__MODULE__";
+import { versionBelow, versionMismatch } from "__MODULE__";
 
 assert.equal(versionMismatch("0.1.9", "0.2.0"), true);
 assert.equal(versionMismatch("0.2.0", "0.2.0"), false);
 assert.equal(versionMismatch(undefined, "0.2.0"), false);
+
+assert.equal(versionBelow("0.39.2", "0.43.0"), true);
+assert.equal(versionBelow("0.43.0", "0.43.0"), false);
+assert.equal(versionBelow("0.44.1", "0.43.0"), false);
+assert.equal(versionBelow("mock", "0.43.0"), false);
+assert.equal(versionBelow(undefined, "0.43.0"), false);
 """
 
 

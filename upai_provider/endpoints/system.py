@@ -9,12 +9,13 @@ from ..job_service import Kind
 from ..protocol import FEATURES, Health, ModelList, health_to_wire, models_to_wire
 from ..routes import Handler
 from ..runtime import Runtime
-from ..version import __version__
+from ..version import __version__, comfyui_warning
 from .uploads import effective_inline_cap, effective_upload_cap
 
 
 def health(runtime: Runtime) -> Handler:
     async def handler(request: web.Request) -> web.StreamResponse:
+        warning = comfyui_warning(runtime.server_version)
         health = Health(
             protocol=PROTOCOL_VERSION,
             server=runtime.server_name,
@@ -32,6 +33,7 @@ def health(runtime: Runtime) -> Handler:
             disk_free_bytes=runtime.disk_free_bytes,
             result_delete=True,
             features=FEATURES,
+            feature_warnings=(warning,) if warning is not None else (),
         )
         return web.json_response(health_to_wire(health))
 

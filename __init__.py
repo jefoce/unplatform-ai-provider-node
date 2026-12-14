@@ -41,6 +41,7 @@ from .upai_provider.runtime import Runtime
 from .upai_provider.scheduler import Scheduler
 from .upai_provider.tracker import Tracker
 from .upai_provider.uploads import UploadStore
+from .upai_provider.version import comfyui_warning
 
 WEB_DIRECTORY = "./web"
 
@@ -138,6 +139,11 @@ def _build_runtime() -> Runtime:
         source_root=user_root,
         known_classes=lambda: set(comfy_nodes.NODE_CLASS_MAPPINGS),
     )
+    server_version = comfyui_version.__version__
+    version_warning = comfyui_warning(server_version)
+    if version_warning is not None:
+        logger.warning(version_warning)
+
     return Runtime(
         config=config,
         store=store,
@@ -146,7 +152,7 @@ def _build_runtime() -> Runtime:
         is_mock=os.environ.get("UPAI_MOCK") == "1",
         tls_enabled=_is_tls(),
         server_name="comfyui",
-        server_version=comfyui_version.__version__,
+        server_version=server_version,
         timings=MockTimings(),
         clock=clock,
         instance_id=load_instance_id(user_dir / "instance.json"),
