@@ -41,6 +41,15 @@ assert.equal(exportedPathFor("/userdata/workflows/a.json/move/b.json"), null);
 assert.equal(exportedPathFor("/userdata/upai/config.json"), null);
 """
 
+_VERSION_SCRIPT = r"""
+import assert from "node:assert/strict";
+import { versionMismatch } from "__MODULE__";
+
+assert.equal(versionMismatch("0.1.9", "0.2.0"), true);
+assert.equal(versionMismatch("0.2.0", "0.2.0"), false);
+assert.equal(versionMismatch(undefined, "0.2.0"), false);
+"""
+
 
 def _run_script(module: Path, script: str, tmp_path: Path) -> subprocess.CompletedProcess[str]:
     body = script.replace("__MODULE__", module.resolve().as_uri())
@@ -60,3 +69,18 @@ def test_save_routes_in_node(tmp_path: Path) -> None:
     result = _run_script(WEB / "upai-paths.js", _PATHS_SCRIPT, tmp_path)
 
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS version case skipped")
+def test_version_mismatch_in_node(tmp_path: Path) -> None:
+    result = _run_script(WEB / "upai-version.js", _VERSION_SCRIPT, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_toast_falls_back_to_console_warn() -> None:
+    source = (WEB / "upai.js").read_text(encoding="utf-8")
+    start = source.index("function showToast")
+    end = source.index("\nfunction ", start + 1)
+
+    assert "console.warn" in source[start:end]

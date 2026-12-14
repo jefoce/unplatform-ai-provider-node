@@ -1,9 +1,11 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { exportedPathFor, savedWorkflowPath } from "./upai-paths.js";
+import { versionMismatch } from "./upai-version.js";
 
 const EXTENSION_NAME = "unplatform-ai-provider";
 const MODEL_NODE_CLASS = "UPAIModel";
+const PACK_VERSION = "0.2.0";
 const EXPORT_ROUTE = "/upai/internal/export";
 const CONFIG_ROUTE = "/userdata/upai%2Fconfig.json";
 const HEALTH_ROUTE = "/upai/api/v1/health";
@@ -30,17 +32,20 @@ function errorText(error) {
 }
 
 function showToast(kind, title, options = {}) {
-  const toast = app.extensionManager?.toast;
-  const notify = toast?.[kind];
+  const body = options.description ?? "";
+  try {
+    const toast = app.extensionManager?.toast;
+    const notify = toast?.[kind];
 
-  if (typeof notify === "function") {
-    notify.call(toast, title, options);
-    return;
+    if (typeof notify === "function") {
+      notify.call(toast, title, options);
+      return;
+    }
+  } catch {
+    // Fall through to the console so a broken toast cannot hide the message.
   }
 
-  if (kind === "error") {
-    console.error(`[upai] ${title}`, options.description ?? "");
-  }
+  console.warn(`[upai] ${title}`, body);
 }
 
 function observeSave(route) {
@@ -237,25 +242,26 @@ function persistOnChange(patchForValue) {
   };
 }
 
-async function syncSettingsFromHealth() {
-  const setting = app.extensionManager?.setting;
-  if (typeof setting?.set !== "function") return;
-
-  let health;
+async function loadHealth() {
   try {
     const response = await api.fetchApi(HEALTH_ROUTE);
-    if (!response.ok) return;
-    health = await response.json();
+    if (!response.ok) return null;
+    return await response.json();
   } catch {
-    return;
+    return null;
   }
+}
+
+async function syncSettingsFromHealth(health) {
+  const setting = app.extensionManager?.setting;
+  if (!health || typeof setting?.set !== "function") return;
 
   isSyncingSettings = true;
   try {
-    if (typeof health?.lan_allowed === "boolean") {
+    if (typeof health.lan_allowed === "boolean") {
       await setting.set(SETTING_ALLOW_LAN, health.lan_allowed);
     }
-    if (Number.isInteger(health?.max_running)) {
+    if (Number.isInteger(health.max_running)) {
       await setting.set(SETTING_MAX_RUNNING, health.max_running);
     }
   } finally {
@@ -323,7 +329,17 @@ app.registerExtension({
     toggle?.syncModel(node, app);
   },
   async setup() {
-    installSaveHook();
-    await syncSettingsFromHealth();
+    const isSaveHookInstalled = installSaveHook();
+    console.info(
+      `Unplatform AI Provider ${PACK_VERSION} loaded, save hook ${
+        isSaveHookInstalled ? "installed" : "failed"
+      }`,
+    );
+
+    const health = await loadHealth();
+    await syncSettingsFromHealth(health);
+    if (versionMismatch(health?.implementation_version, PACK_VERSION)) {
+      showToast("warning", "Unplatform AI Provider changed, hard reload the page (Ctrl+Shift+R)");
+    }
   },
 });

@@ -28,6 +28,7 @@
 
 ### Changed
 
+- Setup logs the pack version and whether the save hook installed, and warns when the server version differs so the page can be hard reloaded.
 - One workflow file per model.
 - MiniMax H3 Image split into its own workflow.
 - Qwen 2.1 models merged with mask areas into one workflow.
