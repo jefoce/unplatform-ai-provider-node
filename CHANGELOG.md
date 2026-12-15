@@ -22,7 +22,6 @@
 - `tools.v2` feature name, so clients detect the new tool roles and `tool_options`.
 - `mask_tools.v1` feature name, so clients detect the mask editor tool list on `capabilities.masks`.
 - Drawing tool switches on UPAI Mask, so a workflow reports only the mask editor tools a client may offer.
-- Object mover workflow.
 - Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and FILM VFI interpolation. GMFSS was dropped because it needs cupy.
 - Model on and off toggle that bypasses a model's groups.
 - 4K option on the LTX 2.5 upscale, which runs the Refine Details IC-LoRA.
@@ -35,7 +34,6 @@
 - One workflow file per model.
 - MiniMax H3 Image split into its own workflow.
 - Qwen 2.1 models merged with mask areas into one workflow.
-- The Qwen object models edit on a 1 MP canvas and scale the result back to the original size.
 - Tool workflows that duplicated the app built-ins removed.
 - Compact workflow tables.
 - Qwen 2.1 sampler settings aligned with the official template.
@@ -44,7 +42,6 @@
 - The masks request carries `image_index`, `prompt` and `ref_index` per item.
 - Video and audio references may be up to 1 GiB.
 - A mask workflow with no drawing tool enabled fails the export instead of publishing a dead mask editor.
-- The Qwen 2.1 object mover is a generate image model, so no shipped model uses the clean_up role.
 
 ### Fixed
 
@@ -60,7 +57,6 @@
 - A mask that names an absent image reference returns `400` with `invalid_request`.
 - Mask uploads accept RGB and RGBA PNGs, using luminance and ignoring alpha.
 - Growing and eroding a mask use a separable window, so large masks no longer stall.
-- The Qwen object models now send the boxed image to the text encoder and composite the result back inside the mask instead of erasing the box.
 
 ## 0.1.1 - 2026-11-11
 

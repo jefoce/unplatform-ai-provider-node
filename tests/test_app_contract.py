@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast, get_args
@@ -10,16 +9,13 @@ from typing import Any, cast, get_args
 from conftest import make_runtime
 from test_export_support import clean_up_prompt, image_prompt
 from test_workflow_examples import WORKFLOW_DIR
-from test_workflow_examples import _derive as _derive_workflow
 
-from upai_provider.execution_patch import build_prompt
 from upai_provider.export_file import load_export
 from upai_provider.export_graph import derive_export
 from upai_provider.export_registry import ExportRegistry
 from upai_provider.export_serialize import export_from_data, export_to_data
 from upai_provider.job_service import create_job, wait_for_job
 from upai_provider.jobs import JobStore
-from upai_provider.materialize import MaterializedMedia
 from upai_provider.protocol import (
     FEATURES,
     JOB_STATUSES,
@@ -29,7 +25,6 @@ from upai_provider.protocol import (
     MasksCapability,
     Model,
     models_to_wire,
-    parse_image_job_request,
 )
 from upai_provider.protocol.constants import MASK_TOOLS, OUTPUT_MEDIA_TYPES, media_type_for
 from upai_provider.protocol.parse_requests import _parse_masks
@@ -237,42 +232,6 @@ def test_a_synthetic_clean_up_export_keeps_the_role() -> None:
     loaded = export_from_data(data)
 
     assert loaded.export.models[0].role == "clean_up"
-
-
-def test_object_mover_needs_no_prompt_and_runs_its_baked_prompt(tmp_path: Path) -> None:
-    build = _derive_workflow("qwen-2-1-upai.json")
-    mover = next(
-        model for model in build.export.models if model.model_id == "qwen-2-1-object-mover"
-    )
-    assert mover.capabilities.prompt.required is False
-
-    graph = json.loads((WORKFLOW_DIR / "qwen-2-1-upai.json").read_text(encoding="utf-8"))
-    baked = next(
-        node
-        for node in graph["nodes"]
-        if node["type"] == "PrimitiveStringMultiline"
-        and str(node["widgets_values"][0]).startswith("move the object")
-    )
-    node_id = str(baked["id"])
-    saved_prompt = baked["widgets_values"][0]
-
-    prompt = cast(dict[str, object], dict(build.export.prompt))
-    cast(dict[str, object], prompt[node_id])["inputs"] = {"value": saved_prompt}
-
-    request = parse_image_job_request({"model": "qwen-2-1-object-mover", "prompt": ""})
-    built = build_prompt(
-        prompt,
-        mover,
-        request,
-        MaterializedMedia(job_dir=tmp_path, inputs=()),
-        job_id="job",
-        seed=0,
-        count=1,
-    )
-
-    assert request.prompt == ""
-    inputs = cast(dict[str, object], cast(dict[str, object], built[node_id])["inputs"])
-    assert inputs["value"] == saved_prompt
 
 
 def test_app_mask_body_without_optional_fields_passes_validation() -> None:
