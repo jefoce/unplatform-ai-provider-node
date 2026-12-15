@@ -2790,6 +2790,7 @@
         "image",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -3622,7 +3623,9 @@
         "png",
         0,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {
@@ -3823,6 +3826,7 @@
         "image",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -4426,7 +4430,9 @@
         "png",
         0,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {
@@ -4594,6 +4600,7 @@
         "image",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -5197,7 +5204,9 @@
         "png",
         0,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {
@@ -6225,6 +6234,7 @@
         "image",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -6787,7 +6797,9 @@
         "png",
         0,
         true,
-        ""
+        "",
+        false,
+        24.0
       ],
       "title": "Outpaint Output"
     },
@@ -7994,9 +8006,9 @@
         "Qwen 2.1 Mask Areas",
         "Edits image 1 inside painted areas, each area with its own prompt.",
         "image",
-        "generate",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -8247,7 +8259,6 @@
         "Node name for S&R": "UPAIMask"
       },
       "widgets_values": [
-        "areas",
         1,
         1,
         true,
@@ -8255,10 +8266,18 @@
         0,
         0,
         "",
+        "areas",
         1024,
         1.0,
         "default",
-        ""
+        "",
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
       ]
     },
     {
@@ -9295,11 +9314,11 @@
         "Node name for S&R": "UPAIOutput"
       },
       "widgets_values": [
-        false,
         "png",
         18,
         true,
         "",
+        false,
         24.0
       ]
     },
@@ -10216,9 +10235,9 @@
         "Qwen 2.1 Object Remover",
         "Removes the painted object from image 1 and fills in the background. No prompt.",
         "image",
-        "generate",
         true,
         0.0,
+        "generate",
         "",
         "",
         "",
@@ -10502,7 +10521,6 @@
         "Node name for S&R": "UPAIMask"
       },
       "widgets_values": [
-        "single",
         1,
         1,
         true,
@@ -10510,10 +10528,18 @@
         0,
         0,
         "",
+        "single",
         1024,
         1.0,
         "default",
-        ""
+        "",
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
       ],
       "title": "Object Mask"
     },
@@ -10697,11 +10723,11 @@
         "Node name for S&R": "UPAIOutput"
       },
       "widgets_values": [
-        false,
         "png",
         18,
         true,
         "",
+        false,
         24.0
       ],
       "title": "UPAI Output"
@@ -11620,9 +11646,9 @@
         "Qwen 2.1 Object Mover",
         "Moves the object in area 1 to area 2 on image 1. No prompt.",
         "image",
-        "generate",
         true,
         0.0,
+        "generate",
         "",
         "",
         "",
@@ -11905,7 +11931,6 @@
         "Node name for S&R": "UPAIMask"
       },
       "widgets_values": [
-        "areas",
         1,
         1,
         true,
@@ -11913,10 +11938,18 @@
         0,
         0,
         "",
+        "areas",
         1024,
         1.0,
         "default",
-        ""
+        "",
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
       ],
       "title": "Move Mask"
     },
@@ -12100,11 +12133,11 @@
         "Node name for S&R": "UPAIOutput"
       },
       "widgets_values": [
-        false,
         "png",
         18,
         true,
         "",
+        false,
         24.0
       ],
       "title": "UPAI Output"

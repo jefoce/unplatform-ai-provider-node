@@ -435,6 +435,7 @@
         "video",
         true,
         0.0,
+        "generate",
         "",
         "<Picture {n}>",
         "<Video {n}>",
@@ -564,6 +565,7 @@
         "video",
         true,
         0.0,
+        "generate",
         "",
         "<Picture {n}>",
         "<Video {n}>",
@@ -4595,7 +4597,9 @@
         "mp4",
         19,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {
@@ -4979,7 +4983,9 @@
         "mp4",
         19,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {
@@ -5105,6 +5111,7 @@
         "video",
         true,
         0.0,
+        "generate",
         "",
         "",
         "<Video {n}>",
@@ -5736,7 +5743,9 @@
         "mp4",
         19,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {

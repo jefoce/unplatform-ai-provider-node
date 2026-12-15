@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Mapping
+import re
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, cast
 
@@ -12,6 +13,7 @@ import pytest
 from test_nodes_support import install
 
 from upai_provider.export_graph import derive_export
+from upai_provider.protocol import MODEL_ROLES
 from upai_provider.protocol.constants import MASK_AREAS_MAX, MASK_MAX_PROMPT_CHARS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,29 +30,21 @@ _EXTRA_MODEL_LOADERS = frozenset(
 _MODEL_FILE_SUFFIXES = (".safetensors", ".gguf", ".ckpt", ".pt", ".pth", ".bin")
 
 
-def _mask_widget_names() -> tuple[str, ...]:
-    install()
-    from upai_provider.nodes.mask import UPaiMask
-
-    return tuple(
-        item.id for item in UPaiMask.define_schema().inputs if item.io_type in _WIDGET_TYPES
-    )
-
-
-def _api_prompt(graph: dict[str, Any]) -> dict[str, Any]:
+def _api_prompt(
+    graph: dict[str, Any],
+    remap: Callable[[str, Any], Any] | None = None,
+) -> dict[str, Any]:
     """Turn a saved UI graph into the API prompt graphToPrompt would post."""
     links = {link[0]: (str(link[1]), link[2]) for link in graph["links"]}
-    mask_widgets = _mask_widget_names()
     prompt: dict[str, Any] = {}
     for saved in graph["nodes"]:
-        sockets = {entry["name"] for entry in saved["inputs"]}
-        widget_names = [entry["name"] for entry in saved["inputs"] if "widget" in entry]
-        if saved["type"] == "UPAIMask" and not widget_names:
-            widget_names = [name for name in mask_widgets if name not in sockets]
-
         inputs: dict[str, Any] = {}
         if saved["type"].startswith("UPAI"):
-            for name, value in zip(widget_names, saved.get("widgets_values", []), strict=False):
+            values = saved.get("widgets_values", [])
+            if remap is not None:
+                values = remap(saved["type"], values)
+            names = _comfy_widget_names(saved["type"])
+            for name, value in zip(names, values, strict=False):
                 inputs[name] = value
 
         for entry in saved["inputs"]:
@@ -91,20 +85,107 @@ def _comfy_widget_names(node_id: str) -> tuple[str, ...]:
 
 
 def _broken_api_prompt(graph: dict[str, Any]) -> dict[str, Any]:
-    """Build the prompt ComfyUI would post after loading legacy widget arrays."""
-    prompt = _api_prompt(graph)
-    for saved in graph["nodes"]:
-        names = _comfy_widget_names(saved["type"])
-        if not names:
+    """Build the prompt ComfyUI posts when saved values map onto the current order."""
+    return _api_prompt(graph)
+
+
+_ORDER_SOURCE = (ROOT / "web" / "upai-order.js").read_text(encoding="utf-8")
+_WIDGET_DEFAULTS: dict[str, dict[str, Any]] = {}
+
+
+def _legacy_order() -> dict[str, dict[str, list[str]]]:
+    match = re.search(r"export const LEGACY_WIDGET_ORDER = (\{.*?\});", _ORDER_SOURCE, re.S)
+    assert match is not None
+    return json.loads(re.sub(r",(\s*[}\]])", r"\1", match.group(1)))
+
+
+_LEGACY_ORDER = _legacy_order()
+
+
+def _widget_defaults(node_id: str) -> dict[str, Any]:
+    if node_id in _WIDGET_DEFAULTS:
+        return _WIDGET_DEFAULTS[node_id]
+
+    install()
+    from upai_provider.nodes.extension import NODE_CLASSES
+
+    defaults: dict[str, Any] = {}
+    for node_class in NODE_CLASSES:
+        schema = node_class.define_schema()
+        if schema.node_id != node_id:
             continue
 
-        inputs = prompt[str(saved["id"])]["inputs"]
-        for name in names:
-            inputs.pop(name, None)
-        for name, value in zip(names, saved.get("widgets_values", []), strict=False):
-            inputs[name] = value
+        defaults = {
+            item.id: item.kwargs["default"]
+            for item in schema.inputs
+            if item.io_type in _WIDGET_TYPES and "default" in item.kwargs
+        }
+        break
 
-    return prompt
+    _WIDGET_DEFAULTS[node_id] = defaults
+    return defaults
+
+
+def _remap_by_order(node_type: str, values: list[Any], legacy: list[str]) -> list[Any]:
+    current = _comfy_widget_names(node_type)
+    defaults = _widget_defaults(node_type)
+    remapped: list[Any] = []
+    for name in current:
+        if name in legacy:
+            index = legacy.index(name)
+            if index < len(values):
+                remapped.append(values[index])
+                continue
+        if name in defaults:
+            remapped.append(defaults[name])
+            continue
+        remapped.append(values[current.index(name)])
+
+    return remapped
+
+
+def _remap_legacy(node_type: str, values: Any) -> Any:
+    if not isinstance(values, list):
+        return values
+    if node_type == "UPAIMask":
+        if values and values[0] in ("single", "areas"):
+            key = "12" if len(values) == 12 else "19"
+            return _remap_by_order(node_type, values, _LEGACY_ORDER[node_type][key])
+        if len(values) == 7:
+            return _remap_by_order(node_type, values, _LEGACY_ORDER[node_type]["7"])
+        return values
+    if node_type == "UPAIModel":
+        if len(values) == 10:
+            return _remap_by_order(node_type, values, _LEGACY_ORDER[node_type]["10"])
+        role_index = _comfy_widget_names(node_type).index("role")
+        has_role_elsewhere = any(
+            isinstance(value, str) and value in MODEL_ROLES
+            for index, value in enumerate(values)
+            if index != role_index
+        )
+        current_role = values[role_index] if role_index < len(values) else None
+        if (
+            not (isinstance(current_role, str) and current_role in MODEL_ROLES)
+            and has_role_elsewhere
+        ):
+            return _remap_by_order(node_type, values, _LEGACY_ORDER[node_type]["11"])
+        return values
+    if node_type == "UPAIOutput":
+        if len(values) == 4:
+            return _remap_by_order(node_type, values, _LEGACY_ORDER[node_type]["4"])
+        mask_index = _comfy_widget_names(node_type).index("mask_output")
+        has_boolean_elsewhere = any(
+            isinstance(value, bool) for index, value in enumerate(values) if index != mask_index
+        )
+        current_mask = values[mask_index] if mask_index < len(values) else None
+        if not isinstance(current_mask, bool) and has_boolean_elsewhere:
+            return _remap_by_order(node_type, values, _LEGACY_ORDER[node_type]["6"])
+        return values
+    return values
+
+
+def _legacy_remapped_api_prompt(graph: dict[str, Any]) -> dict[str, Any]:
+    return _api_prompt(graph, remap=_remap_legacy)
 
 
 def _derive(name: str):
@@ -151,12 +232,7 @@ def test_saved_merged_workflow_exports(name: str, model_ids: tuple[str, ...]) ->
 
 
 def _saved_mask_widget_index(saved: dict[str, Any], name: str) -> int:
-    sockets = {entry["name"] for entry in saved.get("inputs", [])}
-    widget_names = [entry["name"] for entry in saved.get("inputs", []) if "widget" in entry]
-    if not widget_names:
-        widget_names = [item for item in _mask_widget_names() if item not in sockets]
-
-    return widget_names.index(name)
+    return _comfy_widget_names("UPAIMask").index(name)
 
 
 def test_saved_upai_areas_are_empty() -> None:
@@ -170,6 +246,75 @@ def test_saved_upai_areas_are_empty() -> None:
             assert node["widgets_values"][index] == "", path.name
 
 
+def test_saved_widget_arrays_are_current_order() -> None:
+    for path in sorted(WORKFLOW_DIR.glob("*-upai.json")):
+        graph = json.loads(path.read_text(encoding="utf-8"))
+        for node in graph["nodes"]:
+            if node["type"] not in ("UPAIMask", "UPAIModel", "UPAIOutput"):
+                continue
+
+            values = node["widgets_values"]
+            assert _remap_legacy(node["type"], values) == values, (path.name, node["id"])
+
+
+def test_legacy_widget_arrays_still_remap() -> None:
+    fixture = json.loads(
+        (Path(__file__).resolve().parent / "fixtures" / "mask-widgets-0.2.0.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    mask = _remap_legacy("UPAIMask", fixture["widgets_values"])
+    assert mask == [
+        1,
+        1,
+        True,
+        False,
+        0,
+        0,
+        "",
+        "areas",
+        1024,
+        1.0,
+        "default",
+        "",
+        *[True] * 7,
+    ]
+    assert _remap_legacy("UPAIMask", mask) == mask
+
+    model = [
+        "qwen-2-1",
+        "Qwen 2.1",
+        "Qwen image model.",
+        "image",
+        True,
+        0.0,
+        "",
+        "<image{n}>",
+        "",
+        "",
+    ]
+    expected_model = [
+        "qwen-2-1",
+        "Qwen 2.1",
+        "Qwen image model.",
+        "image",
+        True,
+        0.0,
+        "generate",
+        "",
+        "<image{n}>",
+        "",
+        "",
+    ]
+    assert _remap_legacy("UPAIModel", model) == expected_model
+    assert _remap_legacy("UPAIModel", expected_model) == expected_model
+
+    output = ["png", 0, True, ""]
+    expected_output = ["png", 0, True, "", False, 24.0]
+    assert _remap_legacy("UPAIOutput", output) == expected_output
+    assert _remap_legacy("UPAIOutput", expected_output) == expected_output
+
+
 @pytest.mark.parametrize(
     "name",
     sorted(path.name for path in WORKFLOW_DIR.glob("*-upai.json")),
@@ -177,16 +322,18 @@ def test_saved_upai_areas_are_empty() -> None:
 def test_saved_widget_order_migrates_on_export(name: str) -> None:
     graph = json.loads((WORKFLOW_DIR / name).read_text(encoding="utf-8"))
 
-    build = derive_export(
-        source=f"workflows/{name}",
-        prompt=_broken_api_prompt(graph),
-        source_mtime=0.0,
-        exported_at="2026-11-25T00:00:00Z",
-        comfy_version="0.43.0",
-    )
+    for prompt in (_broken_api_prompt(graph), _legacy_remapped_api_prompt(graph)):
+        build = derive_export(
+            source=f"workflows/{name}",
+            prompt=prompt,
+            source_mtime=0.0,
+            exported_at="2026-11-25T00:00:00Z",
+            comfy_version="0.43.0",
+        )
 
-    assert build.workflow_errors == ()
-    assert build.invalid_reasons == {}, path_errors(build.invalid_reasons)
+        assert build.workflow_errors == ()
+        assert build.invalid_reasons == {}, path_errors(build.invalid_reasons)
+        assert build.warnings == ()
 
 
 def path_errors(reasons: Mapping[str, str]) -> str:
@@ -196,9 +343,16 @@ def path_errors(reasons: Mapping[str, str]) -> str:
 def test_qwen_mask_123_broken_inputs_export() -> None:
     name = "qwen-2-1-upai.json"
     graph = json.loads((WORKFLOW_DIR / name).read_text(encoding="utf-8"))
-    prompt = _broken_api_prompt(graph)
+    prompt = _api_prompt(graph)
+    names = _comfy_widget_names("UPAIMask")
+    legacy = ["single", 1, 1, True, False, 0, 0, "", 1024, 1.0, "default", ""]
+    inputs = cast(dict[str, Any], prompt["123"]["inputs"])
+    for name_to_clear in names:
+        inputs.pop(name_to_clear, None)
+    for name_to_set, value in zip(names, legacy, strict=False):
+        inputs[name_to_set] = value
 
-    assert prompt["123"]["inputs"]["index"] == "single"
+    assert inputs["index"] == "single"
 
     build = derive_export(
         source=f"workflows/{name}",
@@ -222,7 +376,7 @@ def test_model_descriptions_are_short_and_set() -> None:
             if node["type"] != "UPAIModel":
                 continue
 
-            widget_names = [entry["name"] for entry in node["inputs"] if "widget" in entry]
+            widget_names = _comfy_widget_names("UPAIModel")
             description = node["widgets_values"][widget_names.index("description")]
             assert description, path.name
             assert len(description) <= 100, (path.name, description)
