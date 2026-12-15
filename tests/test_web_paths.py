@@ -84,6 +84,90 @@ assert.equal(failed.__upaiLoaded, true);
 """
 
 
+_ORDER_SCRIPT = r"""
+import assert from "node:assert/strict";
+import { remapWidgets } from "__MODULE__";
+
+const maskCurrent = [
+  1,
+  1,
+  true,
+  false,
+  0,
+  0,
+  "",
+  "single",
+  1024,
+  1.0,
+  "default",
+  "",
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+];
+
+assert.deepEqual(
+  remapWidgets("UPAIMask", ["single", 1, 1, true, false, 0, 0, "", 1024, 1.0, "default", ""]),
+  maskCurrent,
+);
+assert.deepEqual(remapWidgets("UPAIMask", [1, 1, true, false, 0, 0, ""]), maskCurrent);
+assert.equal(remapWidgets("UPAIMask", maskCurrent), maskCurrent);
+
+const modelCurrent = [
+  "qwen-2-1",
+  "Qwen 2.1",
+  "Text to image",
+  "image",
+  true,
+  0.0,
+  "generate",
+  "",
+  "<image{n}>",
+  "",
+  "",
+];
+const modelLegacy = [
+  "qwen-2-1",
+  "Qwen 2.1",
+  "Text to image",
+  "image",
+  "generate",
+  true,
+  0.0,
+  "",
+  "<image{n}>",
+  "",
+  "",
+];
+assert.deepEqual(remapWidgets("UPAIModel", modelLegacy), modelCurrent);
+assert.equal(remapWidgets("UPAIModel", modelCurrent), modelCurrent);
+assert.deepEqual(
+  remapWidgets("UPAIModel", [
+    "qwen-2-1",
+    "Qwen 2.1",
+    "Text to image",
+    "image",
+    true,
+    0.0,
+    "",
+    "<image{n}>",
+    "",
+    "",
+  ]),
+  modelCurrent,
+);
+
+const outputCurrent = ["png", 18, true, "", false, 24.0];
+assert.deepEqual(remapWidgets("UPAIOutput", [false, "png", 18, true, "", 24.0]), outputCurrent);
+assert.deepEqual(remapWidgets("UPAIOutput", ["png", 18, true, ""]), outputCurrent);
+assert.equal(remapWidgets("UPAIOutput", outputCurrent), outputCurrent);
+"""
+
+
 def _run_script(module: Path, script: str, tmp_path: Path) -> subprocess.CompletedProcess[str]:
     body = script.replace("__MODULE__", module.resolve().as_uri())
     path = tmp_path / "case.mjs"
@@ -114,6 +198,13 @@ def test_version_mismatch_in_node(tmp_path: Path) -> None:
 @pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS load guard case skipped")
 def test_double_load_guard_in_node(tmp_path: Path) -> None:
     result = _run_script(WEB / "upai-load.js", _LOAD_SCRIPT, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS widget order case skipped")
+def test_legacy_widget_order_remaps_in_node(tmp_path: Path) -> None:
+    result = _run_script(WEB / "upai-order.js", _ORDER_SCRIPT, tmp_path)
 
     assert result.returncode == 0, result.stderr
 

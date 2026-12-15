@@ -1,6 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
 import { beginLoad, finishLoad } from "./upai-load.js";
+import { remapWidgets } from "./upai-order.js";
 import { exportedPathFor, savedWorkflowPath } from "./upai-paths.js";
 import { reexportAll } from "./upai-reexport.js";
 import { staleCount, staleMessage } from "./upai-stale.js";
@@ -14,6 +15,8 @@ const EXPORT_ROUTE = "/upai/internal/export";
 const CONFIG_ROUTE = "/userdata/upai%2Fconfig.json";
 const HEALTH_ROUTE = "/upai/api/v1/health";
 const WRAP_MARK = Symbol.for(`${EXTENSION_NAME}.wrapped`);
+const ORDER_WRAP_MARK = Symbol.for(`${EXTENSION_NAME}.widgetOrder`);
+const ORDERED_NODES = new Set(["UPAIMask", "UPAIModel", "UPAIOutput"]);
 
 let toggle = null;
 try {
@@ -400,6 +403,23 @@ app.registerExtension({
       function: () => runReexportAll(),
     },
   ],
+  beforeRegisterNodeDef(nodeType, nodeData, _app) {
+    const nodeName = nodeData?.name;
+    const prototype = nodeType?.prototype;
+    if (!ORDERED_NODES.has(nodeName) || !prototype || prototype.onConfigure?.[ORDER_WRAP_MARK]) {
+      return;
+    }
+
+    const original = prototype.onConfigure;
+    const wrapped = function (info) {
+      if (info && Array.isArray(info.widgets_values)) {
+        info.widgets_values = remapWidgets(nodeName, info.widgets_values);
+      }
+      return typeof original === "function" ? original.apply(this, arguments) : undefined;
+    };
+    Object.defineProperty(wrapped, ORDER_WRAP_MARK, { value: true });
+    prototype.onConfigure = wrapped;
+  },
   nodeCreated(node) {
     addPublishButton(node);
     toggle?.attachModelToggle(node, app, showToast);

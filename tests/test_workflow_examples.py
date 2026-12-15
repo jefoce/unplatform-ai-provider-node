@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from test_nodes_support import install
@@ -58,6 +59,50 @@ def _api_prompt(graph: dict[str, Any]) -> dict[str, Any]:
                 inputs[entry["name"]] = list(links[link_id])
 
         prompt[str(saved["id"])] = {"class_type": saved["type"], "inputs": inputs}
+
+    return prompt
+
+
+_COMFY_WIDGET_ORDER: dict[str, tuple[str, ...]] = {}
+
+
+def _comfy_widget_names(node_id: str) -> tuple[str, ...]:
+    """Return the widgets ComfyUI builds for a node, required first."""
+    if node_id in _COMFY_WIDGET_ORDER:
+        return _COMFY_WIDGET_ORDER[node_id]
+
+    install()
+    from upai_provider.nodes.extension import NODE_CLASSES
+
+    names: tuple[str, ...] = ()
+    for node_class in NODE_CLASSES:
+        schema = node_class.define_schema()
+        if schema.node_id != node_id:
+            continue
+
+        widgets = [item for item in schema.inputs if item.io_type in _WIDGET_TYPES]
+        names = tuple(item.id for item in widgets if not item.optional) + tuple(
+            item.id for item in widgets if item.optional
+        )
+        break
+
+    _COMFY_WIDGET_ORDER[node_id] = names
+    return names
+
+
+def _broken_api_prompt(graph: dict[str, Any]) -> dict[str, Any]:
+    """Build the prompt ComfyUI would post after loading legacy widget arrays."""
+    prompt = _api_prompt(graph)
+    for saved in graph["nodes"]:
+        names = _comfy_widget_names(saved["type"])
+        if not names:
+            continue
+
+        inputs = prompt[str(saved["id"])]["inputs"]
+        for name in names:
+            inputs.pop(name, None)
+        for name, value in zip(names, saved.get("widgets_values", []), strict=False):
+            inputs[name] = value
 
     return prompt
 
@@ -123,6 +168,51 @@ def test_saved_upai_areas_are_empty() -> None:
 
             index = _saved_mask_widget_index(node, "upai_areas")
             assert node["widgets_values"][index] == "", path.name
+
+
+@pytest.mark.parametrize(
+    "name",
+    sorted(path.name for path in WORKFLOW_DIR.glob("*-upai.json")),
+)
+def test_saved_widget_order_migrates_on_export(name: str) -> None:
+    graph = json.loads((WORKFLOW_DIR / name).read_text(encoding="utf-8"))
+
+    build = derive_export(
+        source=f"workflows/{name}",
+        prompt=_broken_api_prompt(graph),
+        source_mtime=0.0,
+        exported_at="2026-11-25T00:00:00Z",
+        comfy_version="0.43.0",
+    )
+
+    assert build.workflow_errors == ()
+    assert build.invalid_reasons == {}, path_errors(build.invalid_reasons)
+
+
+def path_errors(reasons: Mapping[str, str]) -> str:
+    return "; ".join(f"{model}: {reason}" for model, reason in reasons.items())
+
+
+def test_qwen_mask_123_broken_inputs_export() -> None:
+    name = "qwen-2-1-upai.json"
+    graph = json.loads((WORKFLOW_DIR / name).read_text(encoding="utf-8"))
+    prompt = _broken_api_prompt(graph)
+
+    assert prompt["123"]["inputs"]["index"] == "single"
+
+    build = derive_export(
+        source=f"workflows/{name}",
+        prompt=prompt,
+        source_mtime=0.0,
+        exported_at="2026-11-25T00:00:00Z",
+        comfy_version="0.43.0",
+    )
+
+    assert build.invalid_reasons == {}
+    inputs = cast(dict[str, Any], cast(dict[str, Any], build.export.prompt["123"])["inputs"])
+    assert inputs["index"] == 1
+    assert inputs["mode"] == "single"
+    assert inputs["mask"] == ""
 
 
 def test_model_descriptions_are_short_and_set() -> None:

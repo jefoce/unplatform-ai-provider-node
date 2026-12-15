@@ -5,7 +5,7 @@ from collections.abc import Iterator, Mapping
 from pathlib import PurePosixPath
 from typing import cast
 
-from .constants import NODE_UPAI_MODEL, NODE_UPAI_OUTPUT
+from .constants import NODE_UPAI_MASK, NODE_UPAI_MODEL, NODE_UPAI_OUTPUT
 from .export_capabilities import derive_capabilities
 from .export_types import ExportBuild, NodeMap
 from .protocol import MODEL_ROLES, Export, ExportModel, ModelBinding
@@ -138,6 +138,157 @@ def _role(value: str) -> ModelRole | None:
     return cast(ModelRole, value) if value in MODEL_ROLES else None
 
 
+# Commit 6a2a4f9 made late inputs optional, so ComfyUI builds widgets required first.
+_MASK_WIDGETS = (
+    "index",
+    "image_index",
+    "required",
+    "invert",
+    "grow",
+    "blur",
+    "mask",
+    "mode",
+    "ref_size",
+    "area_strength",
+    "area_bounds",
+    "upai_areas",
+    "tool_brush",
+    "tool_segment",
+    "tool_ellipse",
+    "tool_rect",
+    "tool_eraser",
+    "tool_invert",
+    "tool_refine",
+)
+_MASK_DEFAULTS: dict[str, object] = {
+    "mode": "single",
+    "ref_size": 1024,
+    "area_strength": 1.0,
+    "area_bounds": "default",
+    "upai_areas": "",
+    "tool_brush": True,
+    "tool_segment": True,
+    "tool_ellipse": True,
+    "tool_rect": True,
+    "tool_eraser": True,
+    "tool_invert": True,
+    "tool_refine": True,
+}
+_MODEL_WIDGETS = (
+    "id",
+    "name",
+    "description",
+    "kind",
+    "enabled",
+    "price_per_run_usd",
+    "role",
+    "prompt_reference_label",
+    "prompt_reference_label_image",
+    "prompt_reference_label_video",
+    "prompt_reference_label_audio",
+)
+_MODEL_DEFAULTS: dict[str, object] = {
+    "id": "",
+    "name": "",
+    "description": "",
+    "kind": "",
+    "enabled": True,
+    "price_per_run_usd": 0.0,
+    "role": "generate",
+    "prompt_reference_label": "",
+    "prompt_reference_label_image": "",
+    "prompt_reference_label_video": "",
+    "prompt_reference_label_audio": "",
+}
+_OUTPUT_WIDGETS = ("format", "crf", "preview", "upai_job", "mask_output", "fps")
+_OUTPUT_DEFAULTS: dict[str, object] = {
+    "format": "png",
+    "crf": 0,
+    "preview": True,
+    "upai_job": "",
+    "mask_output": False,
+    "fps": 24.0,
+}
+
+
+def _widget_values(
+    inputs: Mapping[str, object], names: tuple[str, ...], defaults: Mapping[str, object]
+) -> list[object]:
+    return [inputs.get(name, defaults.get(name)) for name in names]
+
+
+def _merge_widgets(
+    inputs: Mapping[str, object], names: tuple[str, ...], values: list[object]
+) -> Mapping[str, object]:
+    merged = dict(inputs)
+    merged.update(zip(names, values, strict=True))
+    return merged
+
+
+def _is_role(value: object) -> bool:
+    return isinstance(value, str) and value in MODEL_ROLES
+
+
+def _normalize_mask(inputs: Mapping[str, object]) -> Mapping[str, object]:
+    if inputs.get("index") not in ("single", "areas"):
+        return inputs
+
+    values = _widget_values(inputs, _MASK_WIDGETS, _MASK_DEFAULTS)
+    repaired = [
+        values[1],
+        values[2],
+        values[3],
+        values[4],
+        values[5],
+        values[6],
+        values[7],
+        values[0],
+        *values[8:],
+    ]
+    return _merge_widgets(inputs, _MASK_WIDGETS, repaired)
+
+
+def _normalize_model(inputs: Mapping[str, object]) -> Mapping[str, object]:
+    values = _widget_values(inputs, _MODEL_WIDGETS, _MODEL_DEFAULTS)
+    if _is_role(values[6]):
+        return inputs
+    if not any(_is_role(value) for index, value in enumerate(values) if index != 6):
+        return inputs
+
+    repaired = [
+        values[0],
+        values[1],
+        values[2],
+        values[3],
+        values[5],
+        values[6],
+        values[4],
+        *values[7:],
+    ]
+    return _merge_widgets(inputs, _MODEL_WIDGETS, repaired)
+
+
+def _normalize_output(inputs: Mapping[str, object]) -> Mapping[str, object]:
+    values = _widget_values(inputs, _OUTPUT_WIDGETS, _OUTPUT_DEFAULTS)
+    if isinstance(values[4], bool):
+        return inputs
+    if not any(isinstance(value, bool) for index, value in enumerate(values) if index != 4):
+        return inputs
+
+    repaired = [values[1], values[2], values[3], values[4], values[0], values[5]]
+    return _merge_widgets(inputs, _OUTPUT_WIDGETS, repaired)
+
+
+def _normalize_inputs(class_type: str | None, inputs: Mapping[str, object]) -> Mapping[str, object]:
+    if class_type == NODE_UPAI_MASK:
+        return _normalize_mask(inputs)
+    if class_type == NODE_UPAI_MODEL:
+        return _normalize_model(inputs)
+    if class_type == NODE_UPAI_OUTPUT:
+        return _normalize_output(inputs)
+    return inputs
+
+
 _ROLE_KINDS: dict[str, tuple[ModelKind, ModelKind]] = {
     "upscale": ("image", "image"),
     "remove_background": ("image", "image"),
@@ -160,11 +311,19 @@ def derive_export(
     """Derive one export from the API prompt produced by graphToPrompt."""
     from .export_rules import model_graph
 
-    node_map: dict[str, Mapping[str, object]] = {
-        str(node_id): cast(Mapping[str, object], node)
-        for node_id, node in prompt.items()
-        if isinstance(node, dict)
-    }
+    normalized_prompt: dict[str, object] = dict(prompt)
+    node_map: dict[str, Mapping[str, object]] = {}
+    for node_id, node in prompt.items():
+        if not isinstance(node, dict):
+            continue
+
+        raw_inputs = _inputs(node)
+        node_inputs = _normalize_inputs(_node_class(node), raw_inputs)
+        current: object = node
+        if node_inputs is not raw_inputs:
+            current = {**node, "inputs": node_inputs}
+            normalized_prompt[str(node_id)] = current
+        node_map[str(node_id)] = cast(Mapping[str, object], current)
     workflow_id, workflow_name = _workflow_meta(source)
     node_ids = set(node_map)
     model_nodes = sorted(
@@ -285,7 +444,7 @@ def derive_export(
         exported_at=exported_at,
         comfy_version=comfy_version,
         models=tuple(models),
-        prompt=prompt,
+        prompt=normalized_prompt,
     )
     return ExportBuild(export, invalid_reasons, tuple(warnings), tuple(workflow_errors))
 
