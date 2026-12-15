@@ -31,7 +31,7 @@ from .protocol.constants import (
 )
 
 _SNIFF_BYTES = 16
-MASK_MODES = ("L", "1", "LA")
+MASK_MODES = ("L", "1", "LA", "RGB", "RGBA")
 
 
 class _UploadLookup(Protocol):
@@ -454,7 +454,7 @@ def _check_mask_file(path: Path, field: str, bound: tuple[int, int] | None) -> N
             if image.mode not in MASK_MODES:
                 raise ProtocolError(
                     "invalid_request",
-                    "mask must be L, 1 or LA PNG",
+                    "mask must be L, 1, LA, RGB or RGBA PNG",
                     details={"field": field},
                 )
             width, height = image.size
@@ -482,7 +482,7 @@ async def check_mask_files(
     references: tuple[InputReference, ...],
     uploads: _UploadLookup,
 ) -> tuple[int, int] | None:
-    """Check PNG magic, L, 1 or LA mode and the bound image size for every mask."""
+    """Check PNG magic, an accepted mask mode and the bound image size for every mask."""
     sizes: dict[int, tuple[int, int] | None] = {}
     for reference in references:
         if reference.kind != "image":

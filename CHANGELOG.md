@@ -58,6 +58,7 @@
 - Saved workflows keep their widget values in the right inputs, so mask, model and output settings export as before.
 - An empty area prompt is treated as no prompt instead of a rejected request.
 - A mask that names an absent image reference returns `400` with `invalid_request`.
+- Mask uploads accept RGB and RGBA PNGs, using luminance and ignoring alpha.
 - Growing and eroding a mask use a separable window, so large masks no longer stall.
 - The Qwen object models now send the boxed image to the text encoder and composite the result back inside the mask instead of erasing the box.
 

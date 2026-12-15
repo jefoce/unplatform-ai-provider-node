@@ -49,7 +49,7 @@ The node has two modes. `single` takes one mask per slot. `areas` takes one mask
 
 ## Notes
 
-- The mask must be an `L` PNG. A 1-bit or `LA` PNG is also accepted, and the `L` channel is used.
+- The mask must be an `L` PNG. A 1-bit, `LA`, `RGB` or `RGBA` PNG is also accepted, and `RGB` and `RGBA` use luminance with alpha ignored.
 - The mask width and height must match the image reference at `image_index`, and image 1 in areas mode.
 - `index` sets the mask slot and must be unique and contiguous from 1. A gap fails the export.
 - At most 8 masks, 4 image reference slots and 8 areas.

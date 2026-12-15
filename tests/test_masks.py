@@ -278,8 +278,8 @@ def test_execute_returns_the_mask_at_file_size(tmp_path: Path) -> None:
     assert mask[0, 0, 7] == pytest.approx(0.0)
 
 
-@pytest.mark.parametrize("mode", ["1", "LA"])
-def test_one_bit_and_la_masks_match_the_l_plane(tmp_path: Path, mode: str) -> None:
+@pytest.mark.parametrize("mode", ["1", "LA", "RGB", "RGBA"])
+def test_converted_masks_match_the_l_plane(tmp_path: Path, mode: str) -> None:
     set_directories(input=tmp_path)
     base = Image.new("L", (8, 6), 0)
     base.paste(255, (0, 0, 4, 6))
@@ -1269,32 +1269,37 @@ async def test_mask_bound_size_uses_the_exif_transposed_size(tmp_path: Path) -> 
     assert raised.value.details["field"] == "masks[0].url"
 
 
-async def test_rgb_mask_is_rejected(tmp_path: Path) -> None:
+def test_transparent_rgba_mask_reads_rgb_luminance(tmp_path: Path) -> None:
+    set_directories(input=tmp_path)
+    # Alpha is ignored by design because the app server reads luminance too.
+    Image.new("RGBA", (8, 6), (255, 255, 255, 0)).save(tmp_path / "mask.png")
+
+    result = UPaiMask.execute(
+        index=1,
+        image_index=1,
+        required=False,
+        invert=False,
+        grow=0,
+        blur=0,
+        mask="mask.png",
+    )
+
+    assert result.args[0][0, 0, 0] == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("mode", ["1", "LA", "RGB", "RGBA"])
+async def test_supported_mask_modes_are_accepted(tmp_path: Path, mode: str) -> None:
     uploads = UploadStore(
         tmp_path / "uploads",
         max_bytes=20_971_520,
         clock=lambda: 0.0,
     )
     image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
-    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, "RGB"))
-    references = (InputReference(kind="image", url=image.ref, slot=1),)
-    masks = (MaskRequest(index=1, image_index=1, url=mask.ref),)
-
-    with pytest.raises(ProtocolError) as raised:
-        await check_mask_files(masks=masks, references=references, uploads=uploads)
-
-    assert raised.value.details["field"] == "masks[0].url"
-
-
-@pytest.mark.parametrize("mode", ["1", "LA"])
-async def test_one_bit_and_la_masks_are_accepted(tmp_path: Path, mode: str) -> None:
-    uploads = UploadStore(
-        tmp_path / "uploads",
-        max_bytes=20_971_520,
-        clock=lambda: 0.0,
-    )
-    image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
-    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, mode))
+    base = Image.new("L", (16, 16), 0)
+    base.paste(255, (0, 0, 8, 16))
+    buffer = io.BytesIO()
+    base.convert(mode).save(buffer, format="PNG")
+    mask = await uploads.save("mask.png", "image/png", buffer.getvalue())
 
     await check_mask_files(
         masks=(MaskRequest(index=1, image_index=1, url=mask.ref),),
@@ -1303,14 +1308,15 @@ async def test_one_bit_and_la_masks_are_accepted(tmp_path: Path, mode: str) -> N
     )
 
 
-async def test_palette_mask_is_rejected(tmp_path: Path) -> None:
+@pytest.mark.parametrize("mode", ["P", "I;16"])
+async def test_unsupported_mask_modes_are_rejected(tmp_path: Path, mode: str) -> None:
     uploads = UploadStore(
         tmp_path / "uploads",
         max_bytes=20_971_520,
         clock=lambda: 0.0,
     )
     image = await uploads.save("image.png", "image/png", png_bytes(16, 16, "RGB"))
-    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, "P"))
+    mask = await uploads.save("mask.png", "image/png", png_bytes(16, 16, mode))
 
     with pytest.raises(ProtocolError) as raised:
         await check_mask_files(
@@ -1321,7 +1327,7 @@ async def test_palette_mask_is_rejected(tmp_path: Path) -> None:
 
     assert raised.value.code == "invalid_request"
     assert raised.value.details["field"] == "masks[0].url"
-    assert raised.value.message == "mask must be L, 1 or LA PNG"
+    assert raised.value.message == "mask must be L, 1, LA, RGB or RGBA PNG"
 
 
 async def test_single_mode_with_image_index_two_binds_the_second_image(tmp_path: Path) -> None:
