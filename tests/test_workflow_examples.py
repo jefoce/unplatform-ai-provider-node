@@ -215,7 +215,6 @@ def _saved_graph(name: str):
                 "qwen-2-1-body-swap",
                 "qwen-2-1-outpaint",
                 "qwen-2-1-mask-areas",
-                "qwen-2-1-object-remover",
                 "qwen-2-1-object-mover",
             ),
         ),
@@ -340,13 +339,14 @@ def path_errors(reasons: Mapping[str, str]) -> str:
     return "; ".join(f"{model}: {reason}" for model, reason in reasons.items())
 
 
-def test_qwen_mask_123_broken_inputs_export() -> None:
+def test_qwen_mask_legacy_inputs_export() -> None:
     name = "qwen-2-1-upai.json"
     graph = json.loads((WORKFLOW_DIR / name).read_text(encoding="utf-8"))
     prompt = _api_prompt(graph)
     names = _comfy_widget_names("UPAIMask")
     legacy = ["single", 1, 1, True, False, 0, 0, "", 1024, 1.0, "default", ""]
-    inputs = cast(dict[str, Any], prompt["123"]["inputs"])
+    mask_id = str(next(node["id"] for node in graph["nodes"] if node["type"] == "UPAIMask"))
+    inputs = cast(dict[str, Any], prompt[mask_id]["inputs"])
     for name_to_clear in names:
         inputs.pop(name_to_clear, None)
     for name_to_set, value in zip(names, legacy, strict=False):
@@ -363,7 +363,7 @@ def test_qwen_mask_123_broken_inputs_export() -> None:
     )
 
     assert build.invalid_reasons == {}
-    inputs = cast(dict[str, Any], cast(dict[str, Any], build.export.prompt["123"])["inputs"])
+    inputs = cast(dict[str, Any], cast(dict[str, Any], build.export.prompt[mask_id])["inputs"])
     assert inputs["index"] == 1
     assert inputs["mode"] == "single"
     assert inputs["mask"] == ""
@@ -448,34 +448,6 @@ def test_ltx_upscale_exports_with_refine_details_lora() -> None:
     assert "ltx-2-19b-ic-lora-detailer" not in text
 
 
-def test_qwen_object_remover_exports_as_generate() -> None:
-    build = _derive("qwen-2-1-upai.json")
-
-    assert build.workflow_errors == ()
-    assert build.invalid_reasons == {}
-
-    remover = next(
-        model for model in build.export.models if model.model_id == "qwen-2-1-object-remover"
-    )
-    assert remover.role == "generate"
-    assert remover.kind == "image"
-
-    image_models = [
-        model.model_id
-        for model in build.export.models
-        if model.kind == "image" and model.role == "generate"
-    ]
-    tool_models = [model.model_id for model in build.export.models if model.role != "generate"]
-    assert "qwen-2-1-object-remover" in image_models
-    assert "qwen-2-1-object-remover" not in tool_models
-
-    masks = remover.capabilities.masks
-    assert masks is not None
-    assert masks.max == 1
-    assert masks.required is True
-    assert remover.capabilities.prompt.required is False
-
-
 def test_qwen_mask_areas_steps_match_the_template() -> None:
     build = _derive("qwen-2-1-upai.json")
 
@@ -483,7 +455,6 @@ def test_qwen_mask_areas_steps_match_the_template() -> None:
     assert build.invalid_reasons == {}
     assert {model.model_id for model in build.export.models} == {
         "qwen-2-1",
-        "qwen-2-1-object-remover",
         "qwen-2-1-object-mover",
         "qwen-2-1-head-swap",
         "qwen-2-1-body-swap",
@@ -495,9 +466,8 @@ def test_qwen_mask_areas_steps_match_the_template() -> None:
     samplers = {
         node["id"]: node["widgets_values"] for node in graph["nodes"] if node["type"] == "KSampler"
     }
-    # Node 109 feeds qwen-2-1-mask-areas. Nodes 118 and 132 feed the two turbo models.
+    # Node 109 feeds qwen-2-1-mask-areas. Node 132 feeds qwen-2-1-object-mover.
     assert samplers[109][2:4] == [25, 1]
-    assert samplers[118][2] == 8
     assert samplers[132][2] == 8
 
 
@@ -507,7 +477,7 @@ def test_qwen_object_models_draw_boxes_from_masks() -> None:
     assert build.workflow_errors == ()
     assert build.invalid_reasons == {}
     model_ids = {model.model_id for model in build.export.models}
-    assert {"qwen-2-1-object-remover", "qwen-2-1-object-mover"} <= model_ids
+    assert "qwen-2-1-object-mover" in model_ids
 
     graph = json.loads((WORKFLOW_DIR / "qwen-2-1-upai.json").read_text(encoding="utf-8"))
     nodes = {node["id"]: node for node in graph["nodes"]}
@@ -527,7 +497,7 @@ def test_qwen_object_models_draw_boxes_from_masks() -> None:
 
     # The box mask reaches the canvas as an image before the outline is drawn.
     # The mover also keeps feeding its 16 px grow chain straight from bbox_union.
-    for mask_name in ("bbox_mask", "bbox_union"):
+    for mask_name in ("bbox_union",):
         targets = output_targets(mask_name)
         assert sum(target["type"] == "MaskToImage" for target in targets) == 1
         assert all(
@@ -537,23 +507,23 @@ def test_qwen_object_models_draw_boxes_from_masks() -> None:
         )
 
     canvases = [node for node in graph["nodes"] if node["type"] == "ImageScaleToTotalPixels"]
-    assert len(canvases) == 2
+    assert len(canvases) == 1
     assert all(node["widgets_values"] == ["lanczos", 1.0, 1] for node in canvases)
 
-    # Both outlines erode 6 px on the 1 MP canvas.
+    # The outline erodes 6 px on the 1 MP canvas.
     erodes = [
         node["widgets_values"][0]
         for node in graph["nodes"]
         if node["type"] == "GrowMask" and node["widgets_values"][0] < 0
     ]
-    assert erodes == [-6, -6]
+    assert erodes == [-6]
 
     red_boxes = [
         node
         for node in graph["nodes"]
         if node["type"] == "EmptyImage" and node["widgets_values"][3] == 16711680
     ]
-    assert len(red_boxes) == 2
+    assert len(red_boxes) == 1
 
     graph_text = (WORKFLOW_DIR / "qwen-2-1-upai.json").read_text(encoding="utf-8")
     readme = (WORKFLOW_DIR / "qwen-2-1-readme.md").read_text(encoding="utf-8")
@@ -573,9 +543,8 @@ def test_qwen_object_models_edit_the_boxed_image() -> None:
         entry = next(item for item in nodes[node_id]["inputs"] if item["name"] == input_name)
         return nodes[links[entry["link"]][1]]
 
-    # Encoder 117 feeds the remover (paste 152, output 126).
     # Encoder 131 feeds the mover (paste 155, output 140).
-    for encoder_id, paste_id, output_id in ((117, 152, 126), (131, 155, 140)):
+    for encoder_id, paste_id, output_id in ((131, 155, 140),):
         assert nodes[encoder_id]["type"] == "TextEncodeQwenImage21"
 
         # The encoder reads a red box painted on a 1 MP lanczos canvas.

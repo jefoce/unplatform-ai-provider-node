@@ -22,7 +22,7 @@
 - `tools.v2` feature name, so clients detect the new tool roles and `tool_options`.
 - `mask_tools.v1` feature name, so clients detect the mask editor tool list on `capabilities.masks`.
 - Drawing tool switches on UPAI Mask, so a workflow reports only the mask editor tools a client may offer.
-- Object remover and object mover workflows.
+- Object mover workflow.
 - Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and GMFSS interpolation.
 - Model on and off toggle that bypasses a model's groups.
 - 4K option on the LTX 2.5 upscale, which runs the Refine Details IC-LoRA.
@@ -44,7 +44,7 @@
 - The masks request carries `image_index`, `prompt` and `ref_index` per item.
 - Video and audio references may be up to 1 GiB.
 - A mask workflow with no drawing tool enabled fails the export instead of publishing a dead mask editor.
-- The Qwen 2.1 object remover is a generate image model, so no shipped model uses the clean_up role.
+- The Qwen 2.1 object mover is a generate image model, so no shipped model uses the clean_up role.
 
 ### Fixed
 

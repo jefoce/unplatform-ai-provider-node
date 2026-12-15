@@ -239,19 +239,19 @@ def test_a_synthetic_clean_up_export_keeps_the_role() -> None:
     assert loaded.export.models[0].role == "clean_up"
 
 
-def test_object_remover_needs_no_prompt_and_runs_its_baked_prompt(tmp_path: Path) -> None:
+def test_object_mover_needs_no_prompt_and_runs_its_baked_prompt(tmp_path: Path) -> None:
     build = _derive_workflow("qwen-2-1-upai.json")
-    remover = next(
-        model for model in build.export.models if model.model_id == "qwen-2-1-object-remover"
+    mover = next(
+        model for model in build.export.models if model.model_id == "qwen-2-1-object-mover"
     )
-    assert remover.capabilities.prompt.required is False
+    assert mover.capabilities.prompt.required is False
 
     graph = json.loads((WORKFLOW_DIR / "qwen-2-1-upai.json").read_text(encoding="utf-8"))
     baked = next(
         node
         for node in graph["nodes"]
         if node["type"] == "PrimitiveStringMultiline"
-        and str(node["widgets_values"][0]).startswith("remove the object")
+        and str(node["widgets_values"][0]).startswith("move the object")
     )
     node_id = str(baked["id"])
     saved_prompt = baked["widgets_values"][0]
@@ -259,10 +259,10 @@ def test_object_remover_needs_no_prompt_and_runs_its_baked_prompt(tmp_path: Path
     prompt = cast(dict[str, object], dict(build.export.prompt))
     cast(dict[str, object], prompt[node_id])["inputs"] = {"value": saved_prompt}
 
-    request = parse_image_job_request({"model": "qwen-2-1-object-remover", "prompt": ""})
+    request = parse_image_job_request({"model": "qwen-2-1-object-mover", "prompt": ""})
     built = build_prompt(
         prompt,
-        remover,
+        mover,
         request,
         MaterializedMedia(job_dir=tmp_path, inputs=()),
         job_id="job",
