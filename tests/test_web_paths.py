@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -354,3 +355,56 @@ def test_export_request_body(tmp_path: Path) -> None:
     result = _run_script(WEB / "upai-reexport.js", _EXPORT_REQUEST, tmp_path)
 
     assert result.returncode == 0, result.stderr
+
+
+_SETTINGS_PATCH_SCRIPT = r"""
+import assert from "node:assert/strict";
+import {
+  allowLanPatch,
+  allowRemotePatch,
+  hostsPatch,
+  tokenPatch,
+  tokenStatus,
+} from "__MODULE__";
+
+assert.deepEqual(tokenPatch(""), {});
+assert.deepEqual(tokenPatch("   "), {});
+assert.deepEqual(tokenPatch(" abc "), { token: "abc" });
+
+assert.deepEqual(hostsPatch("A.local, .b.local,,c "), {
+  allowed_hosts: ["a.local", ".b.local", "c"],
+});
+assert.deepEqual(hostsPatch(""), { allowed_hosts: [] });
+
+assert.deepEqual(allowLanPatch(true), { allow_lan: true });
+assert.deepEqual(allowLanPatch(false), { allow_lan: false });
+assert.deepEqual(allowLanPatch("yes"), { allow_lan: false });
+
+assert.deepEqual(allowRemotePatch(true), { allow_remote: true });
+assert.deepEqual(allowRemotePatch(false), { allow_remote: false });
+assert.deepEqual(allowRemotePatch(1), { allow_remote: false });
+
+assert.equal(tokenStatus(true), "Token set");
+assert.equal(tokenStatus(false), "No token");
+"""
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not on PATH, JS settings patch skipped")
+def test_settings_patch_helpers_in_node(tmp_path: Path) -> None:
+    result = _run_script(WEB / "upai-settings.js", _SETTINGS_PATCH_SCRIPT, tmp_path)
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_settings_panel_never_shows_or_clears_token_from_text_input() -> None:
+    source = (WEB / "upai.js").read_text(encoding="utf-8")
+    token_start = source.index("id: SETTING_TOKEN")
+    token_end = source.index("id: SETTING_ALLOW_LAN")
+    token_section = source[token_start:token_end]
+
+    assert "defaultValue: null" in token_section
+    assert 'type: "text"' not in token_section
+    assert "onChange" not in token_section
+    assert not re.search(r"defaultValue\s*:[^\n]*token", source, re.IGNORECASE)
+    assert not re.search(r"persistOnChange\([^)]*token", source)
+    assert not re.search(r"setting\.set\([^)]*token", source)

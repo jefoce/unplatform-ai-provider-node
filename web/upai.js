@@ -4,6 +4,13 @@ import { beginLoad, finishLoad } from "./upai-load.js";
 import { remapWidgets } from "./upai-order.js";
 import { exportedPathFor, savedWorkflowPath } from "./upai-paths.js";
 import { reexportAll } from "./upai-reexport.js";
+import {
+  allowLanPatch,
+  allowRemotePatch,
+  hostsPatch,
+  tokenPatch,
+  tokenStatus,
+} from "./upai-settings.js";
 import { staleCount, staleMessage } from "./upai-stale.js";
 import { versionBelow, versionMismatch } from "./upai-version.js";
 
@@ -27,6 +34,8 @@ try {
 
 const SETTING_TOKEN = "UnplatformAI.Token";
 const SETTING_ALLOW_LAN = "UnplatformAI.AllowLan";
+const SETTING_ALLOW_REMOTE = "UnplatformAI.AllowRemote";
+const SETTING_ALLOWED_HOSTS = "UnplatformAI.AllowedHosts";
 const SETTING_MAX_RUNNING = "UnplatformAI.MaxRunning";
 const SETTING_CATEGORY = ["Unplatform AI", "Server"];
 const MODEL_ROUTES = [
@@ -37,6 +46,7 @@ const MODEL_ROUTES = [
 const STALE_DEBOUNCE_MS = 2000;
 
 let isSyncingSettings = false;
+let authRequired = false;
 let configWriteChain = Promise.resolve();
 let storeSaveDepth = 0;
 let staleTimer = null;
@@ -198,7 +208,7 @@ function addPublishButton(node) {
   node.__upaiPublishButton = true;
 }
 
-async function readServerConfig() {
+async function readServerConfig(includeToken = false) {
   const response = await api.fetchApi(CONFIG_ROUTE);
   if (response.status === 404) return {};
   if (!response.ok) {
@@ -216,11 +226,13 @@ async function readServerConfig() {
     throw new Error("config.json is not a JSON object");
   }
 
+  if (!includeToken) delete body.token;
   return body;
 }
 
 async function writeServerConfig(patch) {
-  const config = { ...(await readServerConfig()), ...patch };
+  // Keep the stored token in the file. It never reaches a setting value.
+  const config = { ...(await readServerConfig(true)), ...patch };
   const response = await api.fetchApi(CONFIG_ROUTE, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -264,7 +276,9 @@ async function loadHealth() {
   try {
     const response = await api.fetchApi(HEALTH_ROUTE);
     if (!response.ok) return null;
-    return await response.json();
+    const body = await response.json();
+    if (typeof body?.auth_required === "boolean") authRequired = body.auth_required;
+    return body;
   } catch {
     return null;
   }
@@ -320,6 +334,38 @@ function reexportButton() {
   return button;
 }
 
+/**
+ * Renders the write-only token row with set and clear actions.
+ */
+function tokenRow() {
+  const row = document.createElement("div");
+  const status = document.createElement("span");
+  status.textContent = tokenStatus(authRequired);
+
+  const setButton = document.createElement("button");
+  setButton.type = "button";
+  setButton.textContent = "Set token";
+  setButton.addEventListener("click", () => {
+    const value = window.prompt("New token");
+    if (value === null) return;
+
+    const patch = tokenPatch(value);
+    if (Object.keys(patch).length === 0) return;
+
+    void saveSettings(patch);
+  });
+
+  const clearButton = document.createElement("button");
+  clearButton.type = "button";
+  clearButton.textContent = "Clear token";
+  clearButton.addEventListener("click", () => {
+    void saveSettings({ token: "" });
+  });
+
+  row.append(status, setButton, clearButton);
+  return row;
+}
+
 async function syncSettingsFromHealth(health) {
   const setting = app.extensionManager?.setting;
   if (!health || typeof setting?.set !== "function") return;
@@ -343,12 +389,9 @@ const settings = [
     category: SETTING_CATEGORY,
     name: "API token",
     tooltip:
-      "Bearer token for the pack routes. Stored in upai config.json and never logged. Leave blank to keep the current token.",
-    type: "text",
-    defaultValue: "",
-    onChange: persistOnChange((value) => ({
-      token: typeof value === "string" ? value.trim() : "",
-    })),
+      "Write-only bearer token for the pack routes. Set or clear it with the buttons. Stored in upai config.json and never logged.",
+    type: tokenRow,
+    defaultValue: null,
   },
   {
     id: SETTING_ALLOW_LAN,
@@ -358,7 +401,27 @@ const settings = [
       "Let LAN peers reach the pack routes. Without a token this lets anyone on the network run workflows.",
     type: "boolean",
     defaultValue: false,
-    onChange: persistOnChange((value) => ({ allow_lan: value === true })),
+    onChange: persistOnChange(allowLanPatch),
+  },
+  {
+    id: SETTING_ALLOW_REMOTE,
+    category: SETTING_CATEGORY,
+    name: "Allow remote clients",
+    tooltip:
+      "Let public peers reach the pack routes, and LAN peers when a token is set.",
+    type: "boolean",
+    defaultValue: false,
+    onChange: persistOnChange(allowRemotePatch),
+  },
+  {
+    id: SETTING_ALLOWED_HOSTS,
+    category: SETTING_CATEGORY,
+    name: "Allowed host names",
+    tooltip:
+      "Extra Host header names that pass the Host check, comma separated. IP literals, localhost and .local names always pass.",
+    type: "string",
+    defaultValue: "",
+    onChange: persistOnChange(hostsPatch),
   },
   {
     id: SETTING_MAX_RUNNING,

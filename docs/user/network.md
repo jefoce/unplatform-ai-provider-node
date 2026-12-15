@@ -32,8 +32,14 @@ Open ComfyUI Settings, category Unplatform AI, or edit
 
 IP literals, `localhost` and names ending in `.local` always pass the Host check.
 
-The settings panel also has **Maximum running jobs**. It maps to `max_running`
-(`UPAI_MAX_RUNNING`), range 1 to 8.
+The settings panel exposes `allow_lan`, `allow_remote`, allowed hosts, the
+token as set or clear actions that never show the stored value, and **Maximum
+running jobs**. All of them need a ComfyUI restart. The token is still stored
+in plaintext in `config.json` and is readable by anything with access to the
+ComfyUI user folder, so protect that folder.
+
+**Maximum running jobs** maps to `max_running` (`UPAI_MAX_RUNNING`), range 1
+to 8.
 
 ## Token
 
