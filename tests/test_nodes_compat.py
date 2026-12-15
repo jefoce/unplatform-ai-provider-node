@@ -108,3 +108,23 @@ def test_js_widget_order_tables_match_schemas() -> None:
     assert legacy["UPAIModel"]["10"] == [
         name for name in _declaration_order(SCHEMAS["UPAIModel"]) if name != "role"
     ]
+
+
+def test_comfy_widget_order_is_covered_by_the_js_migration() -> None:
+    current = _js_table("CURRENT_WIDGET_ORDER")
+    legacy = _js_table("LEGACY_WIDGET_ORDER")
+    missing: dict[str, list[str]] = {}
+
+    for node_id, schema in SCHEMAS.items():
+        declaration = _declaration_order(schema)
+        comfy_order = _required_first_order(schema)
+        assert sorted(comfy_order) == sorted(declaration), f"{node_id} is not a permutation"
+        if comfy_order == declaration:
+            if node_id in current:
+                assert current[node_id] == comfy_order, node_id
+            continue
+
+        if current.get(node_id) != comfy_order or not legacy.get(node_id):
+            missing[node_id] = comfy_order
+
+    assert not missing, f"nodes need a widget order migration entry: {missing}"
