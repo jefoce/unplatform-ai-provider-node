@@ -42,7 +42,7 @@ NODE_PACKS = {
     "SimpleCalculatorKJ": "ComfyUI-KJNodes",
     "ResizeImageMaskNode": "ComfyUI-KJNodes",
     "StringConcatenate": "ComfyUI-KJNodes",
-    "GMFSS Fortuna VFI": "ComfyUI-Frame-Interpolation",
+    "FILM VFI": "ComfyUI-Frame-Interpolation",
     "AutoDownloadBiRefNetModel": "ComfyUI_BiRefNet_ll",
     "GetMaskByBiRefNet": "ComfyUI_BiRefNet_ll",
     "DepthAnythingV2Preprocessor": "comfyui_controlnet_aux",

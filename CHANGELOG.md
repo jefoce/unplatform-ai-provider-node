@@ -23,7 +23,7 @@
 - `mask_tools.v1` feature name, so clients detect the mask editor tool list on `capabilities.masks`.
 - Drawing tool switches on UPAI Mask, so a workflow reports only the mask editor tools a client may offer.
 - Object mover workflow.
-- Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and GMFSS interpolation.
+- Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and FILM VFI interpolation. GMFSS was dropped because it needs cupy.
 - Model on and off toggle that bypasses a model's groups.
 - 4K option on the LTX 2.5 upscale, which runs the Refine Details IC-LoRA.
 - One warning toast when a published model is stale, with a Re-export action.

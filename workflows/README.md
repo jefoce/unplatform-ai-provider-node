@@ -119,7 +119,7 @@
 <tr><td>Video upscale</td><td>upscale</td><td>SeedVR2 3B</td><td>24 GB estimate</td><td>Apache-2.0</td></tr>
 <tr><td>Detail restore</td><td>restore</td><td>SeedVR2 3B</td><td>12 GB estimate</td><td>Apache-2.0</td></tr>
 <tr><td>Remove background</td><td>remove background</td><td>BiRefNet HR</td><td>8 GB estimate</td><td>MIT</td></tr>
-<tr><td>Interpolate 2x</td><td>interpolate</td><td>GMFSS</td><td>8 GB estimate</td><td>MIT</td></tr>
+<tr><td>Interpolate x2/x4/slow</td><td>interpolate</td><td>FILM</td><td>8 GB estimate</td><td>Apache-2.0</td></tr>
 </tbody>
 </table>
 

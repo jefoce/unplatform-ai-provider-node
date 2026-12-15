@@ -21,8 +21,8 @@ WORKFLOW_DIR = ROOT / "workflows"
 GRAPH_DIR = Path(__file__).resolve().parent / "graphs"
 SKILL_HASHES = Path(__file__).resolve().parent / "fixtures" / "skill-hashes-0.1.1.json"
 _WIDGET_TYPES = frozenset({"STRING", "INT", "FLOAT", "BOOLEAN", "COMBO"})
-# GMFSS Fortuna VFI fetches its weights into ckpts/gmfss_fortuna, not models.
-_DOWNLOAD_EXEMPT_NODE_TYPES = frozenset({"GMFSS Fortuna VFI"})
+# FILM VFI fetches its weights into ckpts/film, not models.
+_DOWNLOAD_EXEMPT_NODE_TYPES = frozenset({"FILM VFI"})
 # Model loaders whose type name does not contain "Loader".
 _EXTRA_MODEL_LOADERS = frozenset(
     {"SeedVR2LoadDiTModel", "SeedVR2LoadVAEModel", "AutoDownloadBiRefNetModel"}
@@ -431,9 +431,9 @@ def test_model_loaders_carry_download_metadata() -> None:
                 )
 
     core = json.loads((WORKFLOW_DIR / "core-tools-upai.json").read_text(encoding="utf-8"))
-    node_36 = next(node for node in core["nodes"] if node["id"] == 36)
-    assert node_36["type"] in _DOWNLOAD_EXEMPT_NODE_TYPES
-    assert "models" not in (node_36.get("properties") or {})
+    film = next(node for node in core["nodes"] if node["type"] == "FILM VFI")
+    assert film["type"] in _DOWNLOAD_EXEMPT_NODE_TYPES
+    assert "models" not in (film.get("properties") or {})
 
 
 def test_ltx_upscale_exports_with_refine_details_lora() -> None:

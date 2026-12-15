@@ -9,7 +9,7 @@ Model-independent tools with confirmed permissive licenses. One group per model 
 | `core-upscale-video` | `upscale` | video | 1 video | 1 mp4, SeedVR2 3B | 24 GB estimate |
 | `core-restore` | `restore` | image | 1 image | 1 image, SeedVR2 3B | 12 GB estimate |
 | `core-remove-background` | `remove_background` | image | 1 image | 1 PNG with alpha and 1 mask | 8 GB estimate |
-| `core-interpolate` | `interpolate` | video | 1 video | 1 mp4, GMFSS 2x | 8 GB estimate |
+| `core-interpolate` | `interpolate` | video | 1 video | 1 mp4, FILM x2/x4/slow | 8 GB estimate |
 
 VRAM numbers are estimates. They assume fp8 or fp16 weights and one 2K image or one 1080p video in a batch. Lower the SeedVR2 `resolution` or `batch_size` on smaller cards.
 
@@ -121,26 +121,27 @@ Weights: `ZhengPeng7/BiRefNet_HR`, MIT, https://huggingface.co/ZhengPeng7/BiRefN
 
 ## `core-interpolate`
 
-GMFSS Fortuna 2x frame interpolation with one required video reference.
+FILM frame interpolation with one required video reference.
 
 | Setting | Value |
 |---|---|
-| Checkpoint | `GMFSS_fortuna_union` |
-| Multiplier | 2 |
+| Checkpoint | `film_net_fp32.pt` |
+| Mode | UPAI Tool Option `mode`, `x2`, `x4` or `slow`, default `x2` |
+| Multiplier | `2` for `x2` and `slow`, `4` for `x4` |
 | Cache clear | every 10 frames |
-| Output fps | UPAI Settings `fps`, 48 by default |
+| Output fps | source fps x multiplier for `x2` and `x4`, source fps for `slow` |
 | Container | mp4, CRF 19 |
 
-The output fps comes from the shared settings. Set `fps` to twice the source frame rate.
+The `mode` option drives String Compare, Switch and Math Expression nodes. `x2` doubles the frame rate and keeps the duration, `x4` quadruples the frame rate and keeps the duration, and `slow` adds 2x frames at the source frame rate for slow motion. The output fps comes from Get Video Components when a video is present, otherwise from the shared settings `fps`. Source audio is not passed through.
 
 Input: UPAI Video Ref 1, required.
-Output: one mp4 at 2x frames. Source audio is not passed through.
+Output: one mp4. `slow` has 2x frames at the source frame rate, `x2` and `x4` raise the frame rate.
 VRAM: 8 GB estimate.
 
 Pack: `Fannovel16/ComfyUI-Frame-Interpolation`, MIT, https://github.com/Fannovel16/ComfyUI-Frame-Interpolation/blob/main/LICENSE
-Weights: `GMFSS_fortuna_union` from the pack GitHub release, MIT pack distribution, https://github.com/Fannovel16/ComfyUI-Frame-Interpolation/releases
+Weights: `film_net_fp32.pt` from the pack GitHub release, FILM weights Apache-2.0, https://github.com/google-research/frame-interpolation
 
-GMFSS was chosen because GIMM-VFI uses the S-Lab non-commercial license. The pack ships GMFSS, so FILM is not used.
+GIMM-VFI was rejected because it uses the S-Lab non-commercial license. GMFSS was dropped because its splatting ops import `cupy` and fail with `No module named 'cupy'` when cupy is not installed. FILM VFI uses plain PyTorch and needs no cupy. RIFE VFI in the same pack is MIT and also avoids cupy, but FILM is preferred.
 
 ## Shared settings
 
@@ -178,6 +179,7 @@ The 2K 1:1 override drives the BiRefNet matte to 2048x2048. All other tools use 
 | BiRefNet_ll pack | MIT | https://github.com/lldacing/ComfyUI_BiRefNet_ll/blob/main/LICENSE |
 | BiRefNet_HR weights | MIT | https://huggingface.co/ZhengPeng7/BiRefNet_HR |
 | Frame-Interpolation pack | MIT | https://github.com/Fannovel16/ComfyUI-Frame-Interpolation/blob/main/LICENSE |
+| FILM weights | Apache-2.0 | https://github.com/google-research/frame-interpolation |
 
 No segment group is included. SAM 3.1 uses the Meta SAM License, which is not permissive.
 
@@ -185,4 +187,4 @@ No segment group is included. SAM 3.1 uses the Meta SAM License, which is not pe
 
 - The SeedVR2 device widgets are set to `cuda:0`. Change them to `mps` or `cpu` when that is the device you use.
 - The workflow references model file names only. It contains no model files and no absolute paths.
-- The SeedVR2 and BiRefNet loaders carry download links for the workflow error tab, while the GMFSS Fortuna pack fetches its own weights into `ckpts/gmfss_fortuna`, not `models`, so the models dialog does not offer them. The 7B mixed block35 file may need a manual download from the AInVFX repository.
+- The SeedVR2 and BiRefNet loaders carry download links for the workflow error tab, while the Frame-Interpolation pack fetches its own FILM weights into `ckpts/film`, not `models`, so the models dialog does not offer them. The 7B mixed block35 file may need a manual download from the AInVFX repository.
