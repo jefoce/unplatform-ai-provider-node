@@ -4,63 +4,45 @@
 
 ### Added
 
-- Optional `feature_warnings` list in the health response, with a boot log and a setup toast that name an unsupported ComfyUI version.
-- Optional `outputs[].fps` frame rate for video results, so clients can play a result at its real speed.
-- Optional `features` list in the health response, so clients can detect supported protocol features.
-- Model roles and a tools list, so clients can offer upscale, background removal, segmentation and clean up models next to generation.
-- `outputs` array in the job object with a zero-based `index`, media type and role, so a client can address each result on the content route.
-- UPAI Mask node and an optional `masks` request field, so a model can take a mask next to an image reference.
-- Mask single and areas modes. Single mode binds one mask to one image reference. Areas mode returns the union of the area masks and one mask per area.
-- Optional area prompt and second image reference per mask item, so a mask can describe an edit and name the image it draws from. The mask capability block reports `prompts`, `areas` and `max_prompt_chars`.
-- `bbox_mask` and `bbox_union` outputs on the UPAI Mask node, so a client can draw a filled rectangle over the mask extent and mark several areas in one frame.
-- `clean_up` model role that removes content inside one mask from one image and restores the input size on the result.
-- `restore`, `blur_background` and `interpolate` model roles, with an optional restore label and description.
-- RGBA PNG output when a mask is connected, and optional mask output next to the result.
-- Byte range requests on result content routes, so clients can seek video playback.
-- Example workflows for mask edit, mask areas, inpainting, background removal, image upscale and clean up.
-- UPAI Tool Option node and an optional `tool_options` request field, so a tool model can expose a number or choice value to the client.
-- `tools.v2` feature name, so clients detect the new tool roles and `tool_options`.
-- `mask_tools.v1` feature name, so clients detect the mask editor tool list on `capabilities.masks`.
-- Drawing tool switches on UPAI Mask, so a workflow reports only the mask editor tools a client may offer.
-- Core tools workflow with SeedVR2 upscale, SeedVR2 restore, BiRefNet HR background removal and FILM VFI interpolation. GMFSS was dropped because it needs cupy.
-- Model on and off toggle that bypasses a model's groups.
-- 4K option on the LTX 2.5 upscale, which runs the Refine Details IC-LoRA.
-- One warning toast when a published model is stale, with a Re-export action.
-- Re-export all workflows command and settings button, so every saved workflow is published again in one run.
+- Optional health `features` list: `tools.v1`, `masks.v1`, `outputs.v1`, `range.v1`, `masks.v2`, `tools.v2`, `mask_tools.v1`.
+- Optional health `feature_warnings` names an unsupported ComfyUI version.
+- Tool model roles and a tools list: `upscale`, `remove_background`, `segment`, `clean_up`, `restore`, `blur_background`, `interpolate`.
+- Optional restore label and description on restore models.
+- UPAI Mask node and optional `masks` request field with single and areas modes, per-area prompt and reference.
+- `bbox_mask` and `bbox_union` outputs, and editor drawing tool switches in `capabilities.masks.tools`.
+- UPAI Tool Option node and optional `tool_options` request field for a number or choice value on a tool model.
+- Job `outputs` with zero-based index, media type, role, optional video `fps`, RGBA PNG for masked results and optional mask output.
+- Byte range requests on content routes with `206` and `416`.
+- Core tools workflow: SeedVR2 image and video upscale, SeedVR2 restore, BiRefNet HR background removal, FILM VFI interpolation.
+- Per-model on/off toggle that bypasses that model's nodes, and a 4K upscale option on LTX 2.5 using the Refine Details LoRA.
+- Stale published model toast with a Re-export action, and a Re-export all workflows command and settings button.
 
 ### Changed
 
-- Setup logs the pack version and whether the save hook installed, and warns when the server version differs so the page can be hard reloaded.
-- One workflow file per model.
-- MiniMax H3 Image split into its own workflow.
-- Qwen 2.1 models merged with mask areas into one workflow.
-- Tool workflows that duplicated the app built-ins removed.
-- Compact workflow tables.
-- Qwen 2.1 sampler settings aligned with the official template.
-- Skill files frozen at 0.1.1.
-- Mask uploads also accept 1-bit and LA PNGs, using the L channel.
-- The masks request carries `image_index`, `prompt` and `ref_index` per item.
+- Workflow layout: one file per family, 11 files, 26 models. MiniMax H3 Image split into its own file, Qwen 2.1 merged with mask areas.
+- Model descriptions are reference-aware, and tool workflows that duplicated the app built-ins were removed.
+- Qwen 2.1 sampler settings follow the official template, and LTX 2.5 upscale follows the Refine Details reference.
+- Mask uploads accept `L`, `1`, `LA`, `RGB` and `RGBA` PNGs, use the `L` channel or luminance and ignore alpha.
+- Mask items may carry `image_index`, `prompt` and `ref_index`.
 - Video and audio references may be up to 1 GiB.
-- A mask workflow with no drawing tool enabled fails the export instead of publishing a dead mask editor.
+- Malformed, unknown, off-grid or duplicate `size_overrides`, bad resolution or aspect entries, bad tool option choices now warn on export.
+- A mask workflow with no drawing tool enabled fails the export.
+- Export hook catches every save including query-carrying routes and never exports a move, and setup logs version and hook state.
 
 ### Fixed
 
-- Video upscale models report video input and output kinds, so the app lists them under video upscaling.
-- Background removal and segmentation models report their image input and output kinds.
-- A duplicate install logs the conflicting module and skips its nodes and routes instead of registering twice.
-- A workflow move no longer exports under the old path.
-- Workflow saves reach the export hook again, including saves that carry a query string.
-- Header text centered on the icon.
-- Areas mode binds every area to image 1 and rejects an `image_index` other than 1 with `400 invalid_request`.
-- An oversized mask returns `413` with `too_large`.
-- Saved workflows keep their widget values in the right inputs, so mask, model and output settings export as before.
-- An empty area prompt is treated as no prompt instead of a rejected request.
-- A mask that names an absent image reference returns `400` with `invalid_request`.
-- Mask uploads accept RGB and RGBA PNGs, using luminance and ignoring alpha.
-- Growing and eroding a mask use a separable window, so large masks no longer stall.
-- SeedVR2 workflow values match the required-first widget order, so `color_correction` and `prepend_frames` keep their saved values.
-- Video upscale and interpolation keep the source audio in the output mp4.
-- A restore capability always carries a description, so app builds that require it keep the model.
+- Video upscale models report video input and output kinds, segment is image only, and a restore capability always carries a description.
+- Video upscale and interpolation keep the source audio.
+- Saved workflows keep widget values on the right inputs, including SeedVR2 required-first widget order.
+- Inputs added after 0.1.1 are optional, so stored 0.1.x prompts and exports still load.
+- Duplicate installs log the conflicting module without skipping registration.
+- Areas bind to image 1, an absent image returns `400`, an oversized mask returns `413 too_large`, and empty area prompts are ignored.
+- Mask grow and erode use a separable window and no longer stall on large masks.
+- Header text is centered on the icon.
+
+### Security
+
+- Settings panel sets or clears the token without showing the stored value, and adds allow LAN, allow remote and allowed hosts controls.
 
 ## 0.1.1 - 2026-11-11
 
