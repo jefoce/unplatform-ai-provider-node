@@ -57,6 +57,7 @@
 - A mask that names an absent image reference returns `400` with `invalid_request`.
 - Mask uploads accept RGB and RGBA PNGs, using luminance and ignoring alpha.
 - Growing and eroding a mask use a separable window, so large masks no longer stall.
+- SeedVR2 workflow values match the required-first widget order, so `color_correction` and `prepend_frames` keep their saved values.
 
 ## 0.1.1 - 2026-11-11
 

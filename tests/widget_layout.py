@@ -103,6 +103,7 @@ def _input_widget_slots(
     actual: list[Any],
 ) -> list[WidgetSlot]:
     slots: list[WidgetSlot] = []
+    # V3 schema declaration order is not object_info order.
     for section in ("required", "optional"):
         mapping = inp.get(section)
         if not isinstance(mapping, dict):
@@ -416,7 +417,7 @@ def _diagnostic(
 ) -> str:
     node_type = str(node.get("type", ""))
     missing_controls: list[str] = []
-    first_mismatch: str | None = None
+    mismatches: list[str] = []
     shifted = False
     for index, slot in enumerate(layout):
         if index >= len(actual):
@@ -426,34 +427,30 @@ def _diagnostic(
                 name = slot.input_name or slot.name
                 missing_controls.append(f"{name} control missing at index {index}")
                 shifted = True
-            elif first_mismatch is None:
-                if shifted:
-                    first_mismatch = (
-                        f"{slot.name} expected {slot.describe()}, got control slot shift"
-                    )
-                else:
-                    first_mismatch = f"{slot.name} expected {slot.describe()}, got missing"
+            elif shifted:
+                mismatches.append(f"{slot.name} expected {slot.describe()}, got control slot shift")
+            else:
+                mismatches.append(f"{slot.name} expected {slot.describe()}, got missing")
             continue
         value = actual[index]
         if value_matches(slot, value, node_type):
-            continue
-        if slot.optional:
             continue
         if slot.kind == "control":
             name = slot.input_name or slot.name
             missing_controls.append(f"{name} control missing at index {index}")
             shifted = True
             continue
-        if first_mismatch is None:
-            if shifted:
-                first_mismatch = f"{slot.name} expected {slot.describe()}, got control slot shift"
-            else:
-                first_mismatch = f"{slot.name} expected {slot.describe()}, got {value!r}"
+        if shifted:
+            mismatches.append(f"{slot.name} expected {slot.describe()}, got control slot shift")
+        else:
+            mismatches.append(f"{slot.name} expected {slot.describe()}, got {value!r}")
     parts = []
     if missing_controls:
         parts.append("; ".join(missing_controls))
-    if first_mismatch is not None:
-        parts.append(f"first mismatched input {first_mismatch}")
+    if mismatches:
+        parts.append(f"first mismatched input {mismatches[0]}")
+        for mismatch in mismatches[1:]:
+            parts.append(f"mismatched input {mismatch}")
     if len(actual) > len(layout):
         parts.append(f"unexpected extra values at index {len(layout)}")
     if not parts:

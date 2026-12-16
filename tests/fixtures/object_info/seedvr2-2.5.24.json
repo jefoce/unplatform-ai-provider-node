@@ -1,5 +1,5 @@
 {
-  "_provenance": "numz/ComfyUI-SeedVR2_VideoUpscaler v2.5.24 commit 4490bd1f482e026674543386bb2a4d176da245b9, src/interfaces/video_upscaler.py:39 (SeedVR2VideoUpscaler V3 io.ComfyNode), schema lines 51-224, declared widget inputs lines 77-217. SeedVR2LoadDiTModel and SeedVR2LoadVAEModel are partial: their input lists and combo options were not verified from source, so layout checks are skipped.",
+  "_provenance": "numz/ComfyUI-SeedVR2_VideoUpscaler v2.5.24, required-first object_info order derived from src/interfaces/video_upscaler.py:39-224 at commit 4490bd1f482e. SeedVR2LoadDiTModel and SeedVR2LoadVAEModel are partial: their input lists and combo options were not verified from source, so layout checks are skipped.",
   "SeedVR2VideoUpscaler": {
     "name": "SeedVR2VideoUpscaler",
     "input": {
@@ -48,6 +48,21 @@
           "BOOLEAN",
           {}
         ],
+        "color_correction": [
+          "COMBO",
+          {
+            "options": [
+              "lab",
+              "wavelet",
+              "wavelet_adaptive",
+              "hsv",
+              "adain",
+              "none"
+            ]
+          }
+        ]
+      },
+      "optional": {
         "temporal_overlap": [
           "INT",
           {
@@ -60,19 +75,6 @@
           {
             "min": 0,
             "max": 32
-          }
-        ],
-        "color_correction": [
-          "COMBO",
-          {
-            "options": [
-              "lab",
-              "wavelet",
-              "wavelet_adaptive",
-              "hsv",
-              "adain",
-              "none"
-            ]
           }
         ],
         "input_noise_scale": [
@@ -102,8 +104,7 @@
           "BOOLEAN",
           {}
         ]
-      },
-      "optional": {}
+      }
     },
     "input_order": {
       "required": [
@@ -115,15 +116,16 @@
         "max_resolution",
         "batch_size",
         "uniform_batch_size",
+        "color_correction"
+      ],
+      "optional": [
         "temporal_overlap",
         "prepend_frames",
-        "color_correction",
         "input_noise_scale",
         "latent_noise_scale",
         "offload_device",
         "enable_debug"
-      ],
-      "optional": []
+      ]
     }
   },
   "SeedVR2LoadDiTModel": {

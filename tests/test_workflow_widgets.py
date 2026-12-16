@@ -13,6 +13,7 @@ from widget_layout import (
     build_layout,
     check_named_values,
     check_unavailable_node,
+    matched_slots,
     validate_node_widgets,
 )
 
@@ -111,9 +112,9 @@ def test_seedvr2_video_upscaler_layout() -> None:
         "max_resolution",
         "batch_size",
         "uniform_batch_size",
+        "color_correction",
         "temporal_overlap",
         "prepend_frames",
-        "color_correction",
         "input_noise_scale",
         "latent_noise_scale",
         "offload_device",
@@ -127,6 +128,39 @@ def test_seedvr2_video_upscaler_layout() -> None:
     assert set(upscalers) == {6, 12, 19, 26}
     for node in upscalers.values():
         validate_node_widgets(node, definition)
+
+
+def test_seedvr2_saved_arrays_use_required_first_widget_order() -> None:
+    definition = DEFINITIONS["SeedVR2VideoUpscaler"]
+    graph = _graph("core-tools-upai.json")
+    upscalers = {
+        int(node["id"]): node for node in _nodes(graph) if node["type"] == "SeedVR2VideoUpscaler"
+    }
+    for node in upscalers.values():
+        pairs = matched_slots(node, definition)
+        assert pairs is not None
+        values = {slot.name: value for slot, value in pairs}
+        assert values["color_correction"] == "lab"
+        assert values["temporal_overlap"] == 0
+        assert values["prepend_frames"] == 0
+        assert values["input_noise_scale"] == 0.0
+        assert values["latent_noise_scale"] == 0.0
+        assert values["offload_device"] == "cpu"
+        assert values["enable_debug"] is False
+
+    old_order = {
+        "id": 12,
+        "type": "SeedVR2VideoUpscaler",
+        "inputs": [],
+        "widgets_values": [42, "fixed", 2048, 0, 1, False, 0, 0, "lab", 0.0, 0.0, "cpu", False],
+    }
+    with pytest.raises(AssertionError) as error:
+        validate_node_widgets(old_order, definition)
+    assert str(error.value) == (
+        "node 12 SeedVR2VideoUpscaler: first mismatched input color_correction expected "
+        "Combo in ['lab', 'wavelet', 'wavelet_adaptive', 'hsv', 'adain', 'none'], got 0; "
+        "mismatched input prepend_frames expected Int within 0..32, got 'lab'"
+    )
 
 
 def test_broken_seedvr2_widget_array_reports_first_mismatch() -> None:
