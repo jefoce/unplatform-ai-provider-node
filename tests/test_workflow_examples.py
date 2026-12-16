@@ -568,6 +568,50 @@ def test_synthetic_mask_graphs_export_without_workflow_errors(name: str, areas: 
         assert masks.max_prompt_chars is None
 
 
+def test_video_tools_pass_source_audio_through() -> None:
+    graph = json.loads((WORKFLOW_DIR / "core-tools-upai.json").read_text(encoding="utf-8"))
+    links = {link[0]: link for link in graph["links"]}
+
+    for title in ("core-upscale-video", "core-interpolate"):
+        group = next(entry for entry in graph["groups"] if entry["title"] == title)
+        x, y, width, height = group["bounding"]
+        nodes = [
+            node
+            for node in graph["nodes"]
+            if x <= node["pos"][0] <= x + width and y <= node["pos"][1] <= y + height
+        ]
+        sources = [node for node in nodes if node["type"] == "GetVideoComponents"]
+        targets = [node for node in nodes if node["type"] == "CreateVideo"]
+        assert len(sources) == 1, title
+        assert len(targets) == 1, title
+        source = sources[0]
+        target = targets[0]
+
+        assert source["outputs"][1]["type"] == "AUDIO", title
+        audio_links = source["outputs"][1]["links"]
+        assert audio_links, title
+        for link_id in audio_links:
+            link = links[link_id]
+            assert link[1] == source["id"], title
+            assert link[2] == 1, title
+            assert link[3] == target["id"], title
+            assert link[4] == 2, title
+        assert target["inputs"][2]["type"] == "AUDIO", title
+        assert target["inputs"][2]["link"] in audio_links, title
+
+        for node in nodes:
+            for slot, output in enumerate(node["outputs"]):
+                if output["type"] != "AUDIO":
+                    continue
+                for link_id in output.get("links") or []:
+                    link = links[link_id]
+                    assert (link[1], link[2]) == (node["id"], slot), (title, node["id"])
+                    assert (link[3], link[4]) == (target["id"], 2), (title, node["id"])
+
+    readme = (WORKFLOW_DIR / "core-tools-readme.md").read_text(encoding="utf-8")
+    assert "not passed through" not in readme
+
+
 def _skill_hashes() -> dict[str, str]:
     return json.loads(SKILL_HASHES.read_text(encoding="utf-8"))
 

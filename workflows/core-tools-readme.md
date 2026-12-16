@@ -68,7 +68,7 @@ SeedVR2 3B video upscale with one required video reference.
 | Container | mp4, CRF 19 |
 
 Input: UPAI Video Ref 1, required.
-Output: one mp4. Source audio is not passed through.
+Output: one mp4. Source audio is passed through to the output mp4 when the input has audio.
 VRAM: 24 GB estimate.
 
 Pack: `numz/ComfyUI-SeedVR2_VideoUpscaler`, Apache-2.0, https://github.com/numz/ComfyUI-SeedVR2_VideoUpscaler/blob/main/LICENSE
@@ -132,7 +132,7 @@ FILM frame interpolation with one required video reference.
 | Output fps | source fps x multiplier for `x2` and `x4`, source fps for `slow` |
 | Container | mp4, CRF 19 |
 
-The `mode` option drives String Compare, Switch and Math Expression nodes. `x2` doubles the frame rate and keeps the duration, `x4` quadruples the frame rate and keeps the duration, and `slow` adds 2x frames at the source frame rate for slow motion. The output fps comes from Get Video Components when a video is present, otherwise from the shared settings `fps`. Source audio is not passed through.
+The `mode` option drives String Compare, Switch and Math Expression nodes. `x2` doubles the frame rate and keeps the duration, `x4` quadruples the frame rate and keeps the duration, and `slow` adds 2x frames at the source frame rate for slow motion. The output fps comes from Get Video Components when a video is present, otherwise from the shared settings `fps`. Source audio is passed through to the output mp4 when the input has audio, and is not stretched to the new speed, keeping its original length.
 
 Input: UPAI Video Ref 1, required.
 Output: one mp4. `slow` has 2x frames at the source frame rate, `x2` and `x4` raise the frame rate.
