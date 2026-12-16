@@ -525,6 +525,10 @@ def test_core_tools_exports(
     assert model.output_kind == output_kind
     restore = model.capabilities.restore
     assert (restore.label if restore else None) == label
+    if model_id == "core-restore":
+        assert restore is not None
+        assert restore.label == "Detail restore (SeedVR2)"
+        assert restore.description
     if model_id == "core-remove-background":
         output = build.export.prompt[model.output_node]
         assert isinstance(output, dict)

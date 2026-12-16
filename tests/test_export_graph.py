@@ -504,7 +504,7 @@ def test_restore_role_defaults_label_to_model_name() -> None:
     assert (model.input_kind, model.output_kind) == ("image", "image")
     assert model.capabilities.restore is not None
     assert model.capabilities.restore.label == "SDXL"
-    assert model.capabilities.restore.description is None
+    assert model.capabilities.restore.description == "local"
 
 
 def test_restore_role_uses_label_and_description_inputs() -> None:

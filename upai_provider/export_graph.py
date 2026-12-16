@@ -392,7 +392,9 @@ def derive_export(
             role=role,
         )
         issues.extend(graph_issues)
-        result = derive_capabilities(graph, role=role, name=name or model_id)
+        result = derive_capabilities(
+            graph, role=role, name=name or model_id, description=description
+        )
         if result.invalid_reason:
             issues.append(result.invalid_reason)
         warnings.extend(result.warnings)

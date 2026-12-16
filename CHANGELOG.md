@@ -60,6 +60,7 @@
 - Growing and eroding a mask use a separable window, so large masks no longer stall.
 - SeedVR2 workflow values match the required-first widget order, so `color_correction` and `prepend_frames` keep their saved values.
 - Video upscale and interpolation keep the source audio in the output mp4.
+- A restore capability always carries a description, so app builds that require it keep the model.
 
 ## 0.1.1 - 2026-11-11
 

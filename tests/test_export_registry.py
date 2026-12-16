@@ -599,11 +599,30 @@ def test_export_file_roundtrip_keeps_restore_block(tmp_path: Path) -> None:
     assert restore.description == "Fix scratches"
 
 
-def test_export_file_omits_empty_restore_description() -> None:
+def test_export_file_emits_model_description_for_empty_restore_description() -> None:
     build = derive(restore_prompt())
     data = json.loads(json.dumps(export_to_data(build.export, {}, ())))
 
-    assert data["models"][0]["capabilities"]["restore"] == {"label": "SDXL"}
+    assert data["models"][0]["capabilities"]["restore"] == {
+        "label": "SDXL",
+        "description": "local",
+    }
+
+
+def test_restore_description_falls_back_to_label_and_caps_length() -> None:
+    prompt = restore_prompt()
+    prompt["1"]["inputs"]["description"] = ""
+    build = derive(prompt)
+    restore = build.export.models[0].capabilities.restore
+    assert restore is not None
+    assert restore.description == "SDXL"
+
+    prompt = restore_prompt()
+    prompt["1"]["inputs"]["description"] = "x" * 120
+    build = derive(prompt)
+    restore = build.export.models[0].capabilities.restore
+    assert restore is not None
+    assert restore.description == "x" * 80
 
 
 def test_stored_model_without_restore_block_loads(tmp_path: Path) -> None:

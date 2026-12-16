@@ -257,7 +257,11 @@ def _settings(
 
 
 def derive_capabilities(
-    graph: ModelGraph, *, role: ModelRole = "generate", name: str = ""
+    graph: ModelGraph,
+    *,
+    role: ModelRole = "generate",
+    name: str = "",
+    description: str = "",
 ) -> CapabilityResult:
     """Build capabilities for one model, applying UPAI Limits when wired."""
     invalid: list[str] = []
@@ -349,8 +353,9 @@ def derive_capabilities(
         raw_label = _text(settings, "restore_label").strip()
         raw_description = _text(settings, "restore_description").strip()
         label = (raw_label or name)[:RESTORE_LABEL_MAX_CHARS]
-        description = raw_description[:RESTORE_DESCRIPTION_MAX_CHARS] or None
-        restore = RestoreCapability(label=label, description=description)
+        fallback = description.strip() or label
+        restore_description = (raw_description or fallback)[:RESTORE_DESCRIPTION_MAX_CHARS]
+        restore = RestoreCapability(label=label, description=restore_description)
 
     if graph.kind == "video":
         duration = _duration(
