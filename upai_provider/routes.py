@@ -20,6 +20,7 @@ _UPAI_PREFIXES = ("/upai", "/api/upai")
 _HTTP_ERROR_CODES = {404: "not_found", 405: "method_not_allowed"}
 UPAI_CONFIG_KEY = web.AppKey("upai_config", Config)
 _default_config: Config | None = None
+_did_log_health_route = False
 
 
 def _json_error(
@@ -172,7 +173,7 @@ def route_specs(runtime: Runtime) -> list[tuple[str, str, Handler, bool]]:
     from .endpoints.export import export_workflow
     from .endpoints.images import create_image, sync_images
     from .endpoints.jobs import cancel_job, delete_job, get_job
-    from .endpoints.system import health, models
+    from .endpoints.system import health, models, tools
     from .endpoints.uploads import content as mock_content
     from .endpoints.uploads import upload, upload_head
     from .endpoints.videos import create_video
@@ -182,6 +183,7 @@ def route_specs(runtime: Runtime) -> list[tuple[str, str, Handler, bool]]:
         ("GET", "/api/v1/health", health(runtime), False),
         ("GET", "/api/v1/videos/models", models(runtime, "video"), False),
         ("GET", "/api/v1/images/models", models(runtime, "image"), False),
+        ("GET", "/api/v1/tools/models", tools(runtime), False),
         ("POST", "/api/v1/uploads", upload(runtime), False),
         ("HEAD", "/api/v1/uploads/{sha256}", upload_head(runtime), False),
         ("POST", "/api/v1/videos", create_video(runtime), False),
@@ -203,12 +205,18 @@ def route_specs(runtime: Runtime) -> list[tuple[str, str, Handler, bool]]:
 
 def register_routes(table: web.RouteTableDef, runtime: Runtime) -> None:
     """Add every route under the /upai prefix to a ComfyUI route table."""
-    global _default_config
+    global _default_config, _did_log_health_route
     _default_config = runtime.config
     for method, path, handler, is_internal in route_specs(runtime):
-        table.route(method, f"/upai{path}")(
-            wrap_handler(handler, runtime.config, internal=is_internal)
-        )
+        wrapped = wrap_handler(handler, runtime.config, internal=is_internal)
+        try:
+            table.route(method, f"/upai{path}")(wrapped)
+        except RuntimeError:
+            if path != "/api/v1/health":
+                raise
+            if not _did_log_health_route:
+                _did_log_health_route = True
+                logger.warning("health route already registered, keeping the existing one")
 
 
 def add_routes(app: web.Application, runtime: Runtime) -> None:

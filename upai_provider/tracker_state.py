@@ -4,7 +4,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from .protocol import Job, JobStatus
+from .protocol import Job, JobOutput, JobStatus
 
 _PROGRESS_WEIGHT = 10
 _DEFAULT_WEIGHT = 1
@@ -22,6 +22,7 @@ class _Store(Protocol):
         *,
         error: str | None = None,
         urls: tuple[str, ...] | None = None,
+        outputs: tuple[JobOutput, ...] | None = None,
     ) -> Job | None: ...
 
 

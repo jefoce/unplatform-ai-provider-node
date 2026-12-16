@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:upai:1:create-job-request",
+  "title": "upai/1 job request",
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    },
+    "masks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "index",
+          "url"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "image_index": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "Single mode only. In areas mode every area binds to image 1."
+          },
+          "url": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "ref_index": {
+            "type": "integer",
+            "minimum": 2
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "tool_options": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "number",
+          "string"
+        ]
+      }
+    }
+  },
+  "additionalProperties": true
+}

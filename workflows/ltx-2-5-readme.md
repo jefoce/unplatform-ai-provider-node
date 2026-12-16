@@ -6,6 +6,8 @@
 
 Three UPAI video models: `ltx-2-5` (text, start and end frame video), `ltx-2-5-extend` (extend a source video) and `ltx-2-5-upscale` (upscale a source video). The `ltx-2-5` graph has three paths selected by the optional start and end frames: text-to-video, image-to-video and first-last-frame video. Audio is generated and muxed into the final MP4 by UPAI Output.
 
+To turn a model off and skip its nodes, see [Turn models off](../docs/user/build-a-workflow.md#turn-models-off).
+
 ## Modes
 
 | Start | End | Mode |
@@ -28,13 +30,19 @@ Memory estimate: the same files as `ltx-2-5`. The peak is sampling the new segme
 
 ## Upscale
 
-Model id `ltx-2-5-upscale`, name `LTX 2.5 Upscale`, kind `video`. Video reference 1 is the source. The target is the longest edge, 720p (1280) or 1080p (1920), default 1080p. Aspect ratio comes from the source. Audio passes through unchanged. The source video is required.
+Model id `ltx-2-5-upscale`, name `LTX 2.5 Upscale`, kind `video`. Video reference 1 is the source. The target is the longest edge, 720p (1280), 1080p (1920) or 4K (3840), default 1080p. Aspect ratio comes from the source. Audio passes through unchanged. The source video is required.
 
-The `UPSCALE` group inlines the reference enhancer graph. It uses the same model, CLIP and video VAE files as `ltx-2-5`. No new model files.
+The `UPSCALE` group runs the Refine Details IC-LoRA through `LTXAddVideoICLoRAGuide` and `LTXVTiledFusionSampler`. It uses the same model, CLIP and video VAE files as `ltx-2-5`, plus `ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors`.
 
-Upscale needs the `ComfyUI-LTXVideo` pack, Manager id `ComfyUI-LTXVideo`. It uses `LTXVLoopingSampler` and `LTXVSpatioTemporalTiledVAEDecode`.
+The Refine Details LoRA is applied at strength 1.0, with cfg 1 and the seed from UPAI Settings. Tiled fusion uses 1024x576 tiles, `overlap_frac` 0.5, `blend_var` 0.05 and `tile_frames` 97. The guide runs with streaming on and tiled encode off.
 
-Memory estimate: the same files as `ltx-2-5`. Sampling runs over the source length at the target longest edge. At 1080p and 121 frames the estimate is 24.96 GiB and it grows with the source length. Use a 32 GB card, or 720p on a smaller card.
+The 4K option targets a 3840 longest edge. Its label says 3840x2160, which keeps 2160 off the 32-pixel grid, so the pack ladder resolves the canvas as 3840x2176.
+
+The Refine Details repo on Hugging Face is gated. Click Agree and Access before the workflow download works.
+
+Upscale needs the `ComfyUI-LTXVideo` pack, Manager id `ComfyUI-LTXVideo`. It uses `LTXAddVideoICLoRAGuide`, `LTXVTiledFusionSampler` and `LTXVSpatioTemporalTiledVAEDecode`.
+
+Memory estimate: the same files as `ltx-2-5` plus the Refine Details LoRA. Sampling runs over the source length at the target longest edge in 1024x576 tiles. At 1080p and 121 frames the estimate is 24.96 GiB and it grows with the source length and with the 4K target. Use a 32 GB card, or 720p on a smaller card.
 
 ## Quick start
 
@@ -66,15 +74,16 @@ Full-speed VRAM: 32 GB card. System RAM: 48 GB.
 | `ltx-2.5-video-vae-conv-bf16.safetensors` | 1.35 GiB | estimate |
 | `ltx-2.5-audio-vae-bf16.safetensors` | 0.34 GiB | estimate |
 | `ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors` | 0.93 GiB | estimate |
-| `ltx-2-19b-ic-lora-detailer.safetensors` | 2.44 GiB | estimate, not resident |
+| `ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors` | 2.8 GiB | estimate, not resident |
 
-The upscaler runs in the sampling phase. The detailer LoRA patches the model and does not stay resident.
+The upscaler runs in the sampling phase. The Refine Details LoRA patches the model and does not stay resident.
 
 Low VRAM:
 
 - In UPAI Settings, set `default_resolution` to `720p` (node id 1) and lower `duration_max`.
 - On `VAEDecodeTiled` nodes 118, 222 and 328, set `tile_size` from 512 to 256 or 384, keep `overlap` 64, set `temporal_size` from 64 to 16 or 32, and keep `temporal_overlap` 8.
-- The detailer LoRA does not add VRAM. Bypass it only to save time.
+- The Refine Details LoRA does not add VRAM. Bypass it only to save time.
+- The 4K target needs more VRAM. Use 1080p on a smaller card.
 - Start ComfyUI with `--fast-disk` and `--cache-none`.
 - If decode still runs out of memory, start ComfyUI with `--cpu-vae`. That moves `VAEDecodeTiled` and `LTXVAudioVAEDecode` to system RAM.
 
@@ -87,15 +96,17 @@ Low VRAM:
 | `ltx-2.5-video-vae-conv-bf16.safetensors` | `models/vae` | 1.35 GiB | auto |
 | `ltx-2.5-audio-vae-bf16.safetensors` | `models/vae` | 0.34 GiB | auto |
 | `ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors` | `models/latent_upscale_models` | 0.93 GiB | auto |
-| `ltx-2-19b-ic-lora-detailer.safetensors` | `models/loras` | 2.44 GiB | auto |
+| `ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors` | `models/loras` | 2.8 GiB | auto |
 
-No GGUF file is used. The detailer LoRA is applied at strength 0.3.
+No GGUF file is used. The Refine Details LoRA is applied at strength 1.0. Its Hugging Face repo is gated: click Agree and Access before the workflow download works.
 
 Licenses:
 
 - `ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors`, `ltx-2.5-video-vae-conv-bf16.safetensors`, `ltx-2.5-audio-vae-bf16.safetensors`, `ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors`: Author: Lightricks. License: LTX-2.x Community License Agreement. Source: https://huggingface.co/Lightricks/LTX-2.5
 - `gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors`: Author: Google. License: Apache-2.0. Source: https://huggingface.co/google/gemma-4-12B
-- `ltx-2-19b-ic-lora-detailer.safetensors`: Author: Lightricks. License: LTX-2 Community License. Source: https://huggingface.co/Lightricks/LTX-2-19b-IC-LoRA-Detailer
+- `ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors`: Author: Lightricks. License: LTX-2.x Community License. Source: https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Refine-Details (gated)
+- `ComfyUI-KJNodes` pack: GPL-3.0. Source: https://github.com/kijai/ComfyUI-KJNodes/blob/main/LICENSE
+- `ComfyUI-LTXVideo` pack: LTX-2 Community License. Source: https://github.com/Lightricks/ComfyUI-LTXVideo/blob/main/LICENSE
 
 ## Settings
 

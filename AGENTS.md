@@ -85,7 +85,7 @@ ruff check . && ruff format --check . && pyright && pytest
 | `runtime.py` | `jobs`, `uploads`, `mock_assets`, `mock`, `export_registry`, `scheduler`, `tracker`, `content_urls`, `textutil`, `materialize_cleanup`, `config`, `protocol`, `constants`, `timeutil` |
 | `jobs.py` | `jobs_file`, `jobs_sweep`, `protocol`, `constants`, `timeutil` |
 | `jobs_file.py` | `protocol`, `timeutil`, `fileutil` |
-| `jobs_output.py` | `jobs`, `protocol`, `constants` |
+| `jobs_output.py` | `jobs`, `protocol`, `constants`, `fileutil` |
 | `jobs_sweep.py` | `protocol` |
 | `scheduler.py` | `jobs`, `protocol` |
 | `tracker.py` | `tracker_events`, `tracker_messages`, `tracker_poll`, `tracker_state` |
@@ -102,7 +102,7 @@ ruff check . && ruff format --check . && pyright && pytest
 | `execution_cancel.py` | `execution_patch`, `execution_types` |
 | `materialize.py` | `materialize_store`, `uploads`, `protocol` |
 | `materialize_decode.py` | `media_sniff`, `protocol`, `constants` |
-| `materialize_store.py` | `materialize_decode`, `uploads`, `protocol`, `fileutil`, type-only `materialize` |
+| `materialize_store.py` | `materialize_decode`, `uploads`, `protocol`, `fileutil`, `constants`, type-only `materialize` |
 | `materialize_cleanup.py` | `protocol` |
 | `instance.py` | stdlib, `fileutil` |
 | `fileutil.py` | stdlib only |

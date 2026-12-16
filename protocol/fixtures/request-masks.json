@@ -1,0 +1,11 @@
+{
+  "model": "sdxl",
+  "prompt": "a red car",
+  "masks": [
+    {
+      "index": 1,
+      "image_index": 1,
+      "url": "upai-upload:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

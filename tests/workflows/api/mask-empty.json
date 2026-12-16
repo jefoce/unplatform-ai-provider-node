@@ -1,0 +1,34 @@
+{
+  "1": {
+    "inputs": {
+      "mode": "single",
+      "index": 1,
+      "image_index": 1,
+      "required": false,
+      "invert": false,
+      "grow": 0,
+      "blur": 0,
+      "mask": "",
+      "ref_size": 1024,
+      "area_strength": 1.0,
+      "area_bounds": "default",
+      "upai_areas": ""
+    },
+    "class_type": "UPAIMask",
+    "_meta": {
+      "title": "UPAI Mask"
+    }
+  },
+  "2": {
+    "inputs": {
+      "images": [
+        "1",
+        1
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Preview Image"
+    }
+  }
+}

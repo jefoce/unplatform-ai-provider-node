@@ -1,0 +1,1041 @@
+{
+  "_provenance": "upai_provider 0.2.0 node schemas from define_schema via tests/test_nodes_support.py stubs",
+  "UPAIModel": {
+    "input": {
+      "required": {
+        "id": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "name": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "description": [
+          "STRING",
+          {
+            "default": "",
+            "multiline": true
+          }
+        ],
+        "kind": [
+          "COMBO",
+          {
+            "options": [
+              "video",
+              "image"
+            ],
+            "default": "video"
+          }
+        ],
+        "enabled": [
+          "BOOLEAN",
+          {
+            "default": true
+          }
+        ],
+        "price_per_run_usd": [
+          "FLOAT",
+          {
+            "default": 0.0,
+            "min": 0.0,
+            "max": 1000.0,
+            "step": 0.001
+          }
+        ]
+      },
+      "optional": {
+        "role": [
+          "COMBO",
+          {
+            "options": [
+              "generate",
+              "upscale",
+              "remove_background",
+              "segment",
+              "clean_up",
+              "restore",
+              "blur_background",
+              "interpolate"
+            ],
+            "default": "generate"
+          }
+        ],
+        "prompt_reference_label": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "prompt_reference_label_image": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "prompt_reference_label_video": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "prompt_reference_label_audio": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "limits": [
+          "UPAI_LIMITS",
+          {}
+        ]
+      }
+    },
+    "input_order": {
+      "required": [
+        "id",
+        "name",
+        "description",
+        "kind",
+        "enabled",
+        "price_per_run_usd"
+      ],
+      "optional": [
+        "role",
+        "prompt_reference_label",
+        "prompt_reference_label_image",
+        "prompt_reference_label_video",
+        "prompt_reference_label_audio",
+        "limits"
+      ]
+    },
+    "name": "UPAIModel",
+    "display_name": "UPAI Model",
+    "category": "Unplatform AI"
+  },
+  "UPAILimits": {
+    "input": {
+      "required": {
+        "image_max": [
+          "INT",
+          {
+            "default": -1,
+            "min": -1,
+            "max": 16
+          }
+        ],
+        "image_required": [
+          "INT",
+          {
+            "default": 0,
+            "min": 0,
+            "max": 16
+          }
+        ],
+        "video_max": [
+          "INT",
+          {
+            "default": -1,
+            "min": -1,
+            "max": 16
+          }
+        ],
+        "video_required": [
+          "INT",
+          {
+            "default": 0,
+            "min": 0,
+            "max": 16
+          }
+        ],
+        "audio_max": [
+          "INT",
+          {
+            "default": -1,
+            "min": -1,
+            "max": 16
+          }
+        ],
+        "audio_required": [
+          "INT",
+          {
+            "default": 0,
+            "min": 0,
+            "max": 16
+          }
+        ],
+        "start_frame": [
+          "COMBO",
+          {
+            "options": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "default": "off"
+          }
+        ],
+        "end_frame": [
+          "COMBO",
+          {
+            "options": [
+              "off",
+              "optional",
+              "required"
+            ],
+            "default": "off"
+          }
+        ],
+        "duration_min": [
+          "FLOAT",
+          {
+            "default": 0.0,
+            "min": 0.0,
+            "max": 3600.0,
+            "step": 0.5
+          }
+        ],
+        "duration_max": [
+          "FLOAT",
+          {
+            "default": 0.0,
+            "min": 0.0,
+            "max": 3600.0,
+            "step": 0.5
+          }
+        ],
+        "count_max": [
+          "INT",
+          {
+            "default": 0,
+            "min": 0,
+            "max": 64
+          }
+        ]
+      },
+      "optional": {}
+    },
+    "input_order": {
+      "required": [
+        "image_max",
+        "image_required",
+        "video_max",
+        "video_required",
+        "audio_max",
+        "audio_required",
+        "start_frame",
+        "end_frame",
+        "duration_min",
+        "duration_max",
+        "count_max"
+      ],
+      "optional": []
+    },
+    "name": "UPAILimits",
+    "display_name": "UPAI Limits",
+    "category": "Unplatform AI"
+  },
+  "UPAIPrompt": {
+    "input": {
+      "required": {
+        "text": [
+          "STRING",
+          {
+            "default": "",
+            "multiline": true
+          }
+        ],
+        "negative": [
+          "STRING",
+          {
+            "default": "",
+            "multiline": true
+          }
+        ],
+        "required": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "max_chars": [
+          "INT",
+          {
+            "default": 2000,
+            "min": 1,
+            "max": 100000
+          }
+        ]
+      },
+      "optional": {}
+    },
+    "input_order": {
+      "required": [
+        "text",
+        "negative",
+        "required",
+        "max_chars"
+      ],
+      "optional": []
+    },
+    "name": "UPAIPrompt",
+    "display_name": "UPAI Prompt",
+    "category": "Unplatform AI"
+  },
+  "UPAIImageRef": {
+    "input": {
+      "required": {
+        "index": [
+          "INT",
+          {
+            "default": 1,
+            "min": 1,
+            "max": 16,
+            "step": 1
+          }
+        ],
+        "required": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "image": [
+          "COMBO",
+          {
+            "options": [],
+            "upload": "image_upload"
+          }
+        ]
+      },
+      "optional": {}
+    },
+    "input_order": {
+      "required": [
+        "index",
+        "required",
+        "image"
+      ],
+      "optional": []
+    },
+    "name": "UPAIImageRef",
+    "display_name": "UPAI Image Ref",
+    "category": "Unplatform AI"
+  },
+  "UPAIVideoRef": {
+    "input": {
+      "required": {
+        "index": [
+          "INT",
+          {
+            "default": 1,
+            "min": 1,
+            "max": 16,
+            "step": 1
+          }
+        ],
+        "required": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "video": [
+          "COMBO",
+          {
+            "options": [],
+            "upload": "video_upload"
+          }
+        ]
+      },
+      "optional": {}
+    },
+    "input_order": {
+      "required": [
+        "index",
+        "required",
+        "video"
+      ],
+      "optional": []
+    },
+    "name": "UPAIVideoRef",
+    "display_name": "UPAI Video Ref",
+    "category": "Unplatform AI"
+  },
+  "UPAIAudioRef": {
+    "input": {
+      "required": {
+        "index": [
+          "INT",
+          {
+            "default": 1,
+            "min": 1,
+            "max": 16,
+            "step": 1
+          }
+        ],
+        "required": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "audio": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ]
+      },
+      "optional": {}
+    },
+    "input_order": {
+      "required": [
+        "index",
+        "required",
+        "audio"
+      ],
+      "optional": []
+    },
+    "name": "UPAIAudioRef",
+    "display_name": "UPAI Audio Ref",
+    "category": "Unplatform AI"
+  },
+  "UPAIStartFrame": {
+    "input": {
+      "required": {
+        "required": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "image": [
+          "COMBO",
+          {
+            "options": [],
+            "upload": "image_upload"
+          }
+        ]
+      },
+      "optional": {}
+    },
+    "input_order": {
+      "required": [
+        "required",
+        "image"
+      ],
+      "optional": []
+    },
+    "name": "UPAIStartFrame",
+    "display_name": "UPAI Start Frame",
+    "category": "Unplatform AI"
+  },
+  "UPAIEndFrame": {
+    "input": {
+      "required": {
+        "required": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "image": [
+          "COMBO",
+          {
+            "options": [],
+            "upload": "image_upload"
+          }
+        ]
+      },
+      "optional": {}
+    },
+    "input_order": {
+      "required": [
+        "required",
+        "image"
+      ],
+      "optional": []
+    },
+    "name": "UPAIEndFrame",
+    "display_name": "UPAI End Frame",
+    "category": "Unplatform AI"
+  },
+  "UPAISettings": {
+    "input": {
+      "required": {
+        "resolutions": [
+          "STRING",
+          {
+            "default": "512,768,1K,1.5K,2K,4K",
+            "multiline": true
+          }
+        ],
+        "aspect_ratios": [
+          "STRING",
+          {
+            "default": "21:9,2:1,16:9,3:2,7:5,4:3,5:4,1:1,4:5,3:4,5:7,2:3,9:16,1:2,9:21,1:8,8:1,1:4,4:1,9:19.5,19.5:9,9:20,20:9",
+            "multiline": true
+          }
+        ],
+        "default_resolution": [
+          "STRING",
+          {
+            "default": "1K"
+          }
+        ],
+        "default_aspect_ratio": [
+          "STRING",
+          {
+            "default": "16:9"
+          }
+        ],
+        "align": [
+          "INT",
+          {
+            "default": 16,
+            "min": 1,
+            "max": 128
+          }
+        ],
+        "size_overrides": [
+          "STRING",
+          {
+            "default": "",
+            "multiline": true
+          }
+        ],
+        "duration_min": [
+          "FLOAT",
+          {
+            "default": 1.0,
+            "min": 0.0,
+            "max": 3600.0,
+            "step": 0.5
+          }
+        ],
+        "duration_max": [
+          "FLOAT",
+          {
+            "default": 10.0,
+            "min": 0.0,
+            "max": 3600.0,
+            "step": 0.5
+          }
+        ],
+        "duration_default": [
+          "FLOAT",
+          {
+            "default": 5.0,
+            "min": 0.0,
+            "max": 3600.0,
+            "step": 0.5
+          }
+        ],
+        "duration_step": [
+          "FLOAT",
+          {
+            "default": 0.5,
+            "min": 0.01,
+            "max": 3600.0,
+            "step": 0.01
+          }
+        ],
+        "fps": [
+          "FLOAT",
+          {
+            "default": 16.0,
+            "min": 0.01,
+            "max": 240.0,
+            "step": 0.01
+          }
+        ],
+        "frame_mod": [
+          "INT",
+          {
+            "default": 4,
+            "min": 1,
+            "max": 64
+          }
+        ],
+        "frame_add": [
+          "INT",
+          {
+            "default": 1,
+            "min": 0,
+            "max": 64
+          }
+        ],
+        "count_max": [
+          "INT",
+          {
+            "default": 4,
+            "min": 1,
+            "max": 64
+          }
+        ],
+        "count_mode": [
+          "COMBO",
+          {
+            "options": [
+              "batch",
+              "runs"
+            ],
+            "default": "batch"
+          }
+        ],
+        "test_resolution": [
+          "STRING",
+          {
+            "default": "1K"
+          }
+        ],
+        "test_aspect_ratio": [
+          "STRING",
+          {
+            "default": "16:9"
+          }
+        ],
+        "test_duration": [
+          "FLOAT",
+          {
+            "default": 5.0,
+            "min": 0.0,
+            "max": 3600.0,
+            "step": 0.5
+          }
+        ],
+        "test_count": [
+          "INT",
+          {
+            "default": 1,
+            "min": 1,
+            "max": 64
+          }
+        ],
+        "test_seed": [
+          "INT",
+          {
+            "default": 0,
+            "min": 0,
+            "max": 4294967295
+          }
+        ]
+      },
+      "optional": {
+        "restore_label": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "restore_description": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ]
+      }
+    },
+    "input_order": {
+      "required": [
+        "resolutions",
+        "aspect_ratios",
+        "default_resolution",
+        "default_aspect_ratio",
+        "align",
+        "size_overrides",
+        "duration_min",
+        "duration_max",
+        "duration_default",
+        "duration_step",
+        "fps",
+        "frame_mod",
+        "frame_add",
+        "count_max",
+        "count_mode",
+        "test_resolution",
+        "test_aspect_ratio",
+        "test_duration",
+        "test_count",
+        "test_seed"
+      ],
+      "optional": [
+        "restore_label",
+        "restore_description"
+      ]
+    },
+    "name": "UPAISettings",
+    "display_name": "UPAI Settings",
+    "category": "Unplatform AI"
+  },
+  "UPAIMask": {
+    "input": {
+      "required": {
+        "index": [
+          "INT",
+          {
+            "default": 1,
+            "min": 1,
+            "max": 8,
+            "step": 1
+          }
+        ],
+        "image_index": [
+          "INT",
+          {
+            "default": 1,
+            "min": 1,
+            "max": 4,
+            "step": 1
+          }
+        ],
+        "required": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "invert": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "grow": [
+          "INT",
+          {
+            "default": 0,
+            "min": -64,
+            "max": 64,
+            "step": 1
+          }
+        ],
+        "blur": [
+          "INT",
+          {
+            "default": 0,
+            "min": 0,
+            "max": 64,
+            "step": 1
+          }
+        ],
+        "mask": [
+          "COMBO",
+          {
+            "options": [],
+            "upload": "image_upload"
+          }
+        ]
+      },
+      "optional": {
+        "mode": [
+          "COMBO",
+          {
+            "options": [
+              "single",
+              "areas"
+            ],
+            "default": "single"
+          }
+        ],
+        "ref_size": [
+          "INT",
+          {
+            "default": 1024,
+            "min": 256,
+            "max": 2048,
+            "step": 1
+          }
+        ],
+        "clip": [
+          "CLIP",
+          {}
+        ],
+        "conditioning": [
+          "CONDITIONING",
+          {}
+        ],
+        "area_strength": [
+          "FLOAT",
+          {
+            "default": 1.0,
+            "min": 0.0,
+            "max": 2.0,
+            "step": 0.01
+          }
+        ],
+        "area_bounds": [
+          "COMBO",
+          {
+            "options": [
+              "default",
+              "mask bounds"
+            ],
+            "default": "default"
+          }
+        ],
+        "upai_areas": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "tool_brush": [
+          "BOOLEAN",
+          {
+            "default": true
+          }
+        ],
+        "tool_segment": [
+          "BOOLEAN",
+          {
+            "default": true
+          }
+        ],
+        "tool_ellipse": [
+          "BOOLEAN",
+          {
+            "default": true
+          }
+        ],
+        "tool_rect": [
+          "BOOLEAN",
+          {
+            "default": true
+          }
+        ],
+        "tool_eraser": [
+          "BOOLEAN",
+          {
+            "default": true
+          }
+        ],
+        "tool_invert": [
+          "BOOLEAN",
+          {
+            "default": true
+          }
+        ],
+        "tool_refine": [
+          "BOOLEAN",
+          {
+            "default": true
+          }
+        ]
+      }
+    },
+    "input_order": {
+      "required": [
+        "index",
+        "image_index",
+        "required",
+        "invert",
+        "grow",
+        "blur",
+        "mask"
+      ],
+      "optional": [
+        "mode",
+        "ref_size",
+        "clip",
+        "conditioning",
+        "area_strength",
+        "area_bounds",
+        "upai_areas",
+        "tool_brush",
+        "tool_segment",
+        "tool_ellipse",
+        "tool_rect",
+        "tool_eraser",
+        "tool_invert",
+        "tool_refine"
+      ]
+    },
+    "name": "UPAIMask",
+    "display_name": "UPAI Mask",
+    "category": "Unplatform AI"
+  },
+  "UPAIOutput": {
+    "input": {
+      "required": {
+        "model": [
+          "UPAI_MODEL",
+          {}
+        ],
+        "format": [
+          "COMBO",
+          {
+            "options": [
+              "auto",
+              "mp4",
+              "png",
+              "webp",
+              "jpeg"
+            ],
+            "default": "auto"
+          }
+        ],
+        "crf": [
+          "INT",
+          {
+            "default": 18,
+            "min": 0,
+            "max": 51,
+            "step": 1
+          }
+        ],
+        "preview": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "upai_job": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ]
+      },
+      "optional": {
+        "images": [
+          "IMAGE,VIDEO",
+          {}
+        ],
+        "video": [
+          "VIDEO",
+          {}
+        ],
+        "audio": [
+          "AUDIO",
+          {}
+        ],
+        "mask": [
+          "MASK",
+          {}
+        ],
+        "mask_output": [
+          "BOOLEAN",
+          {
+            "default": false
+          }
+        ],
+        "fps": [
+          "FLOAT",
+          {
+            "default": 24.0,
+            "min": 0.01,
+            "max": 240.0
+          }
+        ]
+      }
+    },
+    "input_order": {
+      "required": [
+        "model",
+        "format",
+        "crf",
+        "preview",
+        "upai_job"
+      ],
+      "optional": [
+        "images",
+        "video",
+        "audio",
+        "mask",
+        "mask_output",
+        "fps"
+      ]
+    },
+    "name": "UPAIOutput",
+    "display_name": "UPAI Output",
+    "category": "Unplatform AI"
+  },
+  "UPAIToolOption": {
+    "input": {
+      "required": {},
+      "optional": {
+        "name": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "kind": [
+          "COMBO",
+          {
+            "options": [
+              "number",
+              "choice"
+            ],
+            "default": "number"
+          }
+        ],
+        "min": [
+          "FLOAT",
+          {
+            "default": 0.0
+          }
+        ],
+        "max": [
+          "FLOAT",
+          {
+            "default": 100.0
+          }
+        ],
+        "step": [
+          "FLOAT",
+          {
+            "default": 1.0
+          }
+        ],
+        "choices": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "default": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "label": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ],
+        "value": [
+          "STRING",
+          {
+            "default": ""
+          }
+        ]
+      }
+    },
+    "input_order": {
+      "required": [],
+      "optional": [
+        "name",
+        "kind",
+        "min",
+        "max",
+        "step",
+        "choices",
+        "default",
+        "label",
+        "value"
+      ]
+    },
+    "name": "UPAIToolOption",
+    "display_name": "UPAI Tool Option",
+    "category": "Unplatform AI"
+  }
+}

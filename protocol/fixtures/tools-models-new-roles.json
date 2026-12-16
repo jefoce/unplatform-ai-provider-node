@@ -1,0 +1,176 @@
+{
+  "data": [
+    {
+      "id": "restore-image",
+      "name": "Restore (local)",
+      "description": "",
+      "kind": "image",
+      "role": "restore",
+      "input_kind": "image",
+      "output_kind": "image",
+      "status": "ready",
+      "status_reason": null,
+      "updated_at": "2026-11-05T12:00:00Z",
+      "pricing": {
+        "per_run_usd": 0
+      },
+      "capabilities": {
+        "prompt": {
+          "required": false,
+          "max_chars": 0
+        },
+        "negative_prompt": false,
+        "references": {
+          "image": {
+            "max": 1,
+            "required": 1
+          },
+          "video": {
+            "max": 0,
+            "required": 0
+          },
+          "audio": {
+            "max": 0,
+            "required": 0
+          }
+        },
+        "resolutions": [],
+        "default_resolution": "",
+        "aspect_ratios": [],
+        "default_aspect_ratio": "",
+        "sizes": {},
+        "seed": false,
+        "reference_limits": {
+          "image": {
+            "max_bytes": 0,
+            "formats": []
+          }
+        },
+        "restore": {
+          "label": "Faces (GFPGAN)",
+          "description": "Restores faces"
+        }
+      }
+    },
+    {
+      "id": "blur-background-image",
+      "name": "Blur Background (local)",
+      "description": "",
+      "kind": "image",
+      "role": "blur_background",
+      "input_kind": "image",
+      "output_kind": "image",
+      "status": "ready",
+      "status_reason": null,
+      "updated_at": "2026-11-05T12:00:00Z",
+      "pricing": {
+        "per_run_usd": 0
+      },
+      "capabilities": {
+        "prompt": {
+          "required": false,
+          "max_chars": 0
+        },
+        "negative_prompt": false,
+        "references": {
+          "image": {
+            "max": 1,
+            "required": 1
+          },
+          "video": {
+            "max": 0,
+            "required": 0
+          },
+          "audio": {
+            "max": 0,
+            "required": 0
+          }
+        },
+        "resolutions": [],
+        "default_resolution": "",
+        "aspect_ratios": [],
+        "default_aspect_ratio": "",
+        "sizes": {},
+        "seed": false,
+        "reference_limits": {
+          "image": {
+            "max_bytes": 0,
+            "formats": []
+          }
+        },
+        "tool_options": [
+          {
+            "name": "strength",
+            "kind": "number",
+            "label": "Strength",
+            "min": 0.0,
+            "max": 100.0,
+            "step": 1.0,
+            "default": "40"
+          }
+        ]
+      }
+    },
+    {
+      "id": "interpolate-video",
+      "name": "Interpolate (local)",
+      "description": "",
+      "kind": "video",
+      "role": "interpolate",
+      "input_kind": "video",
+      "output_kind": "video",
+      "status": "ready",
+      "status_reason": null,
+      "updated_at": "2026-11-05T12:00:00Z",
+      "pricing": {
+        "per_run_usd": 0
+      },
+      "capabilities": {
+        "prompt": {
+          "required": false,
+          "max_chars": 0
+        },
+        "negative_prompt": false,
+        "references": {
+          "image": {
+            "max": 0,
+            "required": 0
+          },
+          "video": {
+            "max": 1,
+            "required": 1
+          },
+          "audio": {
+            "max": 0,
+            "required": 0
+          }
+        },
+        "resolutions": [],
+        "default_resolution": "",
+        "aspect_ratios": [],
+        "default_aspect_ratio": "",
+        "sizes": {},
+        "seed": false,
+        "reference_limits": {
+          "image": {
+            "max_bytes": 0,
+            "formats": []
+          }
+        },
+        "tool_options": [
+          {
+            "name": "mode",
+            "kind": "choice",
+            "label": "Mode",
+            "default": "x2",
+            "choices": [
+              "x2",
+              "x4",
+              "slow"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

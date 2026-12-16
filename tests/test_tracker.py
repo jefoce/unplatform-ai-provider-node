@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from test_exec_support import (
 )
 
 from upai_provider.constants import ERROR_TEXT_MAX_CHARS
+from upai_provider.protocol import JobOutput
 from upai_provider.tracker import Tracker, websocket_url
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / "workflows"
@@ -115,10 +117,34 @@ async def test_execution_success_completes_job_and_excludes_cached_nodes() -> No
     done = await store.get(JOB_ID)
     assert done is not None
     assert done.status == "completed"
-    assert done.urls == (
+    urls = (
         f"http://client.local:8188/upai/api/v1/images/jobs/{JOB_ID}/content?index=0",
         f"http://client.local:8188/upai/api/v1/images/jobs/{JOB_ID}/content?index=1",
     )
+    assert done.urls == urls
+    assert done.outputs == (
+        JobOutput(0, urls[0], "image/png", "primary"),
+        JobOutput(1, urls[1], "image/png", "primary"),
+    )
+
+
+async def test_execution_success_without_output_files_fails_job(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    store = FakeStore((make_job(),))
+    tracker = _tracker(store)
+    tracker.track(JOB_ID, job_id=JOB_ID, prompt=make_prompt(), output_node="5")
+
+    with caplog.at_level(logging.WARNING):
+        await tracker.handle_message({"type": "execution_start", "data": {"prompt_id": JOB_ID}})
+        await tracker.handle_message({"type": "execution_success", "data": {"prompt_id": JOB_ID}})
+
+    done = await store.get(JOB_ID)
+    assert done is not None
+    assert done.status == "failed"
+    assert done.error == "no output files were registered"
+    assert JOB_ID in caplog.text
+    assert tracker.child_prompt_ids(JOB_ID) == ()
 
 
 async def test_execution_error_fails_job_with_one_line() -> None:
@@ -632,7 +658,7 @@ async def test_wan_advanced_samplers_count_usable_step_range() -> None:
 
 
 async def test_runs_url_count_survives_child_finalization() -> None:
-    store = FakeStore((make_job(),))
+    store = FakeStore((make_job(files=("a.png", "b.png")),))
     tracker = _tracker(store)
     tracker.track(JOB_ID, job_id=JOB_ID, prompt=make_prompt(), output_node="5", count=1)
     tracker.track(SECOND_JOB_ID, job_id=JOB_ID, prompt=make_prompt(), output_node="5", count=1)

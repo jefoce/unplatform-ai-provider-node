@@ -1,19 +1,19 @@
 {
   "id": "4af784e5-b0ad-42a7-b822-3cb040188498",
   "revision": 1,
-  "last_node_id": 93,
-  "last_link_id": 195,
+  "last_node_id": 169,
+  "last_link_id": 321,
   "nodes": [
     {
       "id": 1,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        0
+        64,
+        118
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
       "order": 0,
@@ -95,15 +95,15 @@
       "id": 2,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        280
+        504,
+        938
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 1,
+      "order": 9,
       "mode": 0,
       "inputs": [
         {
@@ -180,15 +180,15 @@
       "id": 3,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        560
+        64,
+        588
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 2,
+      "order": 5,
       "mode": 0,
       "inputs": [
         {
@@ -265,15 +265,15 @@
       "id": 4,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        840
+        64,
+        1828
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 3,
+      "order": 13,
       "mode": 0,
       "inputs": [
         {
@@ -350,15 +350,15 @@
       "id": 5,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        1120
+        504,
+        118
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 4,
+      "order": 1,
       "mode": 0,
       "inputs": [
         {
@@ -435,15 +435,15 @@
       "id": 6,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        1400
+        64,
+        898
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 5,
+      "order": 8,
       "mode": 0,
       "inputs": [
         {
@@ -520,15 +520,15 @@
       "id": 7,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        1680
+        64,
+        1518
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 6,
+      "order": 12,
       "mode": 0,
       "inputs": [
         {
@@ -605,15 +605,15 @@
       "id": 8,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        1960
+        504,
+        628
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 7,
+      "order": 6,
       "mode": 0,
       "inputs": [
         {
@@ -690,15 +690,15 @@
       "id": 9,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        2240
+        504,
+        1248
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 8,
+      "order": 11,
       "mode": 0,
       "inputs": [
         {
@@ -775,15 +775,15 @@
       "id": 10,
       "type": "UPAIImageRef",
       "pos": [
-        440,
-        2520
+        64,
+        1208
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 9,
+      "order": 10,
       "mode": 0,
       "inputs": [
         {
@@ -860,15 +860,15 @@
       "id": 11,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        0
+        944,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 21,
+      "order": 34,
       "mode": 0,
       "inputs": [
         {
@@ -927,15 +927,15 @@
       "id": 12,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        280
+        944,
+        1268
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 22,
+      "order": 46,
       "mode": 0,
       "inputs": [
         {
@@ -994,15 +994,15 @@
       "id": 13,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        560
+        944,
+        578
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 23,
+      "order": 42,
       "mode": 0,
       "inputs": [
         {
@@ -1061,15 +1061,15 @@
       "id": 14,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        840
+        1404,
+        348
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 24,
+      "order": 37,
       "mode": 0,
       "inputs": [
         {
@@ -1128,15 +1128,15 @@
       "id": 15,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        1120
+        944,
+        348
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 25,
+      "order": 38,
       "mode": 0,
       "inputs": [
         {
@@ -1195,15 +1195,15 @@
       "id": 16,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        1400
+        944,
+        1038
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 26,
+      "order": 45,
       "mode": 0,
       "inputs": [
         {
@@ -1262,15 +1262,15 @@
       "id": 17,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        1680
+        1404,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 27,
+      "order": 35,
       "mode": 0,
       "inputs": [
         {
@@ -1329,15 +1329,15 @@
       "id": 18,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        1960
+        944,
+        808
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 28,
+      "order": 44,
       "mode": 0,
       "inputs": [
         {
@@ -1396,15 +1396,15 @@
       "id": 19,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        2240
+        944,
+        1978
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 29,
+      "order": 51,
       "mode": 0,
       "inputs": [
         {
@@ -1463,15 +1463,15 @@
       "id": 20,
       "type": "ComfySwitchNode",
       "pos": [
-        780,
-        2520
+        944,
+        1498
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 30,
+      "order": 47,
       "mode": 0,
       "inputs": [
         {
@@ -1530,15 +1530,15 @@
       "id": 21,
       "type": "UPAISettings",
       "pos": [
-        0,
-        450
+        5972,
+        672
       ],
       "size": [
-        260,
-        780
+        260.0,
+        780.0
       ],
       "flags": {},
-      "order": 10,
+      "order": 7,
       "mode": 0,
       "inputs": [
         {
@@ -1780,15 +1780,15 @@
       "id": 22,
       "type": "UNETLoader",
       "pos": [
-        0,
-        0
+        64,
+        2138
       ],
       "size": [
-        360,
-        100
+        360.0,
+        100.0
       ],
       "flags": {},
-      "order": 11,
+      "order": 15,
       "mode": 0,
       "inputs": [
         {
@@ -1844,15 +1844,15 @@
       "id": 23,
       "type": "CLIPLoader",
       "pos": [
-        0,
-        150
+        504,
+        428
       ],
       "size": [
-        360,
-        130
+        360.0,
+        130.0
       ],
       "flags": {},
-      "order": 12,
+      "order": 4,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1901,15 +1901,15 @@
       "id": 24,
       "type": "VAELoader",
       "pos": [
-        0,
-        320
+        64,
+        428
       ],
       "size": [
-        360,
-        90
+        360.0,
+        90.0
       ],
       "flags": {},
-      "order": 13,
+      "order": 41,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -1956,15 +1956,15 @@
       "id": 25,
       "type": "EmptyLatentImage",
       "pos": [
-        0,
-        1270
+        6312,
+        706
       ],
       "size": [
-        340,
-        160
+        340.0,
+        160.0
       ],
       "flags": {},
-      "order": 31,
+      "order": 43,
       "mode": 0,
       "inputs": [
         {
@@ -2026,15 +2026,15 @@
       "id": 26,
       "type": "PrimitiveBoolean",
       "pos": [
-        1240,
-        0
+        5972,
+        118
       ],
       "size": [
-        260,
-        100
+        260.0,
+        100.0
       ],
       "flags": {},
-      "order": 14,
+      "order": 2,
       "mode": 0,
       "inputs": [
         {
@@ -2085,15 +2085,15 @@
       "id": 27,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        140
+        6312,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 32,
+      "order": 36,
       "mode": 0,
       "inputs": [
         {
@@ -2150,15 +2150,15 @@
       "id": 28,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        340
+        6772,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 40,
+      "order": 78,
       "mode": 0,
       "inputs": [
         {
@@ -2215,15 +2215,15 @@
       "id": 29,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        540
+        7232,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 43,
+      "order": 93,
       "mode": 0,
       "inputs": [
         {
@@ -2280,15 +2280,15 @@
       "id": 30,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        740
+        7692,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 46,
+      "order": 104,
       "mode": 0,
       "inputs": [
         {
@@ -2345,15 +2345,15 @@
       "id": 31,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        940
+        8152,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 49,
+      "order": 112,
       "mode": 0,
       "inputs": [
         {
@@ -2410,15 +2410,15 @@
       "id": 32,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        1140
+        8612,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 52,
+      "order": 119,
       "mode": 0,
       "inputs": [
         {
@@ -2475,15 +2475,15 @@
       "id": 33,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        1340
+        9072,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 53,
+      "order": 129,
       "mode": 0,
       "inputs": [
         {
@@ -2540,15 +2540,15 @@
       "id": 34,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        1540
+        9532,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 54,
+      "order": 138,
       "mode": 0,
       "inputs": [
         {
@@ -2605,15 +2605,15 @@
       "id": 35,
       "type": "ComfySwitchNode",
       "pos": [
-        1240,
-        1740
+        9992,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 55,
+      "order": 146,
       "mode": 0,
       "inputs": [
         {
@@ -2671,15 +2671,15 @@
       "id": 36,
       "type": "UPAIModel",
       "pos": [
-        2600,
-        0
+        6312,
+        348
       ],
       "size": [
-        260,
-        260
+        260.0,
+        288.0
       ],
       "flags": {},
-      "order": 33,
+      "order": 39,
       "mode": 0,
       "inputs": [
         {
@@ -2786,10 +2786,11 @@
       "widgets_values": [
         "qwen-2-1",
         "Qwen 2.1",
-        "Text-to-image / image-to-image with up to 10 references.",
+        "Qwen image model for text-to-image and edits with up to 10 references.",
         "image",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -2800,15 +2801,15 @@
       "id": 37,
       "type": "UPAILimits",
       "pos": [
-        2940,
-        0
+        5972,
+        288
       ],
       "size": [
-        260,
-        240
+        260.0,
+        314.0
       ],
       "flags": {},
-      "order": 15,
+      "order": 3,
       "mode": 0,
       "inputs": [
         {
@@ -2933,15 +2934,15 @@
       "id": 43,
       "type": "LoraLoader",
       "pos": [
-        1700,
-        0
+        944,
+        1728
       ],
       "size": [
-        360,
-        180
+        360.0,
+        180.0
       ],
       "flags": {},
-      "order": 34,
+      "order": 50,
       "mode": 0,
       "inputs": [
         {
@@ -3032,15 +3033,15 @@
       "id": 44,
       "type": "Power Lora Loader (rgthree)",
       "pos": [
-        1700,
-        220
+        9992,
+        348
       ],
       "size": [
-        360,
-        340
+        360.0,
+        340.0
       ],
       "flags": {},
-      "order": 35,
+      "order": 40,
       "mode": 0,
       "inputs": [
         {
@@ -3118,7 +3119,7 @@
           "strengthTwo": null
         },
         "divider#1": {},
-        "\u2795 Add Lora": ""
+        "➕ Add Lora": ""
       },
       "title": "REF LORAs",
       "color": "#323",
@@ -3128,15 +3129,15 @@
       "id": 45,
       "type": "ComfySwitchNode",
       "pos": [
-        2140,
-        0
+        10452,
+        118
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 56,
+      "order": 149,
       "mode": 0,
       "inputs": [
         {
@@ -3193,15 +3194,15 @@
       "id": 46,
       "type": "ComfySwitchNode",
       "pos": [
-        2140,
-        200
+        10452,
+        348
       ],
       "size": [
-        380,
-        160
+        380.0,
+        160.0
       ],
       "flags": {},
-      "order": 57,
+      "order": 150,
       "mode": 0,
       "inputs": [
         {
@@ -3258,15 +3259,15 @@
       "id": 38,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        3280,
-        0
+        10912,
+        118
       ],
       "size": [
-        400,
-        560
+        400.0,
+        560.0
       ],
       "flags": {},
-      "order": 58,
+      "order": 154,
       "mode": 0,
       "inputs": [
         {
@@ -3413,15 +3414,15 @@
       "id": 39,
       "type": "KSampler",
       "pos": [
-        3760,
-        0
+        11392,
+        118
       ],
       "size": [
-        380,
-        340
+        380.0,
+        340.0
       ],
       "flags": {},
-      "order": 59,
+      "order": 157,
       "mode": 0,
       "inputs": [
         {
@@ -3495,15 +3496,15 @@
       "id": 40,
       "type": "VAEDecode",
       "pos": [
-        4220,
-        0
+        11852,
+        118
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 60,
+      "order": 162,
       "mode": 0,
       "inputs": [
         {
@@ -3542,15 +3543,15 @@
       "id": 41,
       "type": "UPAIOutput",
       "pos": [
-        4580,
-        0
+        12212,
+        118
       ],
       "size": [
-        260,
-        260
+        260.0,
+        260.0
       ],
       "flags": {},
-      "order": 61,
+      "order": 165,
       "mode": 0,
       "inputs": [
         {
@@ -3622,22 +3623,24 @@
         "png",
         0,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {
       "id": 42,
       "type": "UPAIPrompt",
       "pos": [
-        2600,
-        300
+        10452,
+        578
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 16,
+      "order": 151,
       "mode": 0,
       "inputs": [
         {
@@ -3704,15 +3707,15 @@
       "id": 47,
       "type": "UPAIModel",
       "pos": [
-        2600,
-        800
+        6412,
+        2422
       ],
       "size": [
-        260,
-        260
+        260.0,
+        288.0
       ],
       "flags": {},
-      "order": 36,
+      "order": 53,
       "mode": 0,
       "inputs": [
         {
@@ -3819,10 +3822,11 @@
       "widgets_values": [
         "qwen-2-1-head-swap",
         "Qwen 2.1 Head Swap",
-        "Image-to-image with 2 references. No prompt.",
+        "Puts the head from image 2 onto the person in image 1. No prompt.",
         "image",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -3833,15 +3837,15 @@
       "id": 48,
       "type": "UPAILimits",
       "pos": [
-        2940,
-        800
+        5972,
+        2702
       ],
       "size": [
-        260,
-        240
+        260.0,
+        314.0
       ],
       "flags": {},
-      "order": 17,
+      "order": 18,
       "mode": 0,
       "inputs": [
         {
@@ -3966,15 +3970,15 @@
       "id": 54,
       "type": "LoraLoader",
       "pos": [
-        1700,
-        600
+        5972,
+        1602
       ],
       "size": [
-        360,
-        180
+        360.0,
+        180.0
       ],
       "flags": {},
-      "order": 37,
+      "order": 48,
       "mode": 0,
       "inputs": [
         {
@@ -4062,15 +4066,15 @@
       "id": 49,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        3280,
-        800
+        6412,
+        1792
       ],
       "size": [
-        400,
-        560
+        400.0,
+        560.0
       ],
       "flags": {},
-      "order": 41,
+      "order": 80,
       "mode": 0,
       "inputs": [
         {
@@ -4217,15 +4221,15 @@
       "id": 50,
       "type": "KSampler",
       "pos": [
-        3760,
-        800
+        7692,
+        1602
       ],
       "size": [
-        380,
-        340
+        380.0,
+        340.0
       ],
       "flags": {},
-      "order": 44,
+      "order": 105,
       "mode": 0,
       "inputs": [
         {
@@ -4299,15 +4303,15 @@
       "id": 51,
       "type": "VAEDecode",
       "pos": [
-        4220,
-        800
+        8152,
+        1602
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 47,
+      "order": 113,
       "mode": 0,
       "inputs": [
         {
@@ -4346,15 +4350,15 @@
       "id": 52,
       "type": "UPAIOutput",
       "pos": [
-        4580,
-        800
+        8512,
+        1602
       ],
       "size": [
-        260,
-        260
+        260.0,
+        260.0
       ],
       "flags": {},
-      "order": 50,
+      "order": 120,
       "mode": 0,
       "inputs": [
         {
@@ -4426,22 +4430,24 @@
         "png",
         0,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {
       "id": 53,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        2600,
-        1100
+        5972,
+        3086
       ],
       "size": [
-        260,
-        220
+        260.0,
+        220.0
       ],
       "flags": {},
-      "order": 18,
+      "order": 57,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -4475,15 +4481,15 @@
       "id": 55,
       "type": "UPAIModel",
       "pos": [
-        2600,
-        1600
+        6412,
+        4276
       ],
       "size": [
-        260,
-        260
+        260.0,
+        288.0
       ],
       "flags": {},
-      "order": 38,
+      "order": 65,
       "mode": 0,
       "inputs": [
         {
@@ -4590,10 +4596,11 @@
       "widgets_values": [
         "qwen-2-1-body-swap",
         "Qwen 2.1 Body Swap",
-        "Image-to-image with 2 references. No prompt.",
+        "Puts the body and outfit from image 2 into the scene of image 1. No prompt.",
         "image",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -4604,15 +4611,15 @@
       "id": 56,
       "type": "UPAILimits",
       "pos": [
-        2940,
-        1600
+        5972,
+        4556
       ],
       "size": [
-        260,
-        240
+        260.0,
+        314.0
       ],
       "flags": {},
-      "order": 19,
+      "order": 24,
       "mode": 0,
       "inputs": [
         {
@@ -4737,15 +4744,15 @@
       "id": 62,
       "type": "LoraLoader",
       "pos": [
-        1700,
-        820
+        5972,
+        3456
       ],
       "size": [
-        360,
-        180
+        360.0,
+        180.0
       ],
       "flags": {},
-      "order": 39,
+      "order": 59,
       "mode": 0,
       "inputs": [
         {
@@ -4833,15 +4840,15 @@
       "id": 57,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        3280,
-        1600
+        6412,
+        3646
       ],
       "size": [
-        400,
-        560
+        400.0,
+        560.0
       ],
       "flags": {},
-      "order": 42,
+      "order": 84,
       "mode": 0,
       "inputs": [
         {
@@ -4988,15 +4995,15 @@
       "id": 58,
       "type": "KSampler",
       "pos": [
-        3760,
-        1600
+        7692,
+        3456
       ],
       "size": [
-        380,
-        340
+        380.0,
+        340.0
       ],
       "flags": {},
-      "order": 45,
+      "order": 107,
       "mode": 0,
       "inputs": [
         {
@@ -5070,15 +5077,15 @@
       "id": 59,
       "type": "VAEDecode",
       "pos": [
-        4220,
-        1600
+        8152,
+        3456
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 48,
+      "order": 115,
       "mode": 0,
       "inputs": [
         {
@@ -5117,15 +5124,15 @@
       "id": 60,
       "type": "UPAIOutput",
       "pos": [
-        4580,
-        1600
+        8512,
+        3456
       ],
       "size": [
-        260,
-        260
+        260.0,
+        260.0
       ],
       "flags": {},
-      "order": 51,
+      "order": 123,
       "mode": 0,
       "inputs": [
         {
@@ -5197,22 +5204,24 @@
         "png",
         0,
         true,
-        ""
+        "",
+        false,
+        24.0
       ]
     },
     {
       "id": 61,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        2600,
-        1900
+        5972,
+        4940
       ],
       "size": [
-        260,
-        220
+        260.0,
+        220.0
       ],
       "flags": {},
-      "order": 20,
+      "order": 68,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -5246,15 +5255,15 @@
       "id": 63,
       "type": "UPAISettings",
       "pos": [
-        5000,
-        680
+        5972,
+        1852
       ],
       "size": [
-        260,
-        780
+        260.0,
+        780.0
       ],
       "flags": {},
-      "order": 62,
+      "order": 14,
       "mode": 0,
       "inputs": [
         {
@@ -5495,15 +5504,15 @@
       "id": 64,
       "type": "ResizeImagesByShorterEdge",
       "pos": [
-        5300,
-        680
+        6412,
+        1602
       ],
       "size": [
-        320,
-        120
+        320.0,
+        120.0
       ],
       "flags": {},
-      "order": 63,
+      "order": 49,
       "mode": 0,
       "inputs": [
         {
@@ -5551,15 +5560,15 @@
       "id": 65,
       "type": "GetImageSize",
       "pos": [
-        5660,
-        680
+        6892,
+        1602
       ],
       "size": [
-        300,
-        100
+        300.0,
+        100.0
       ],
       "flags": {},
-      "order": 64,
+      "order": 79,
       "mode": 0,
       "inputs": [
         {
@@ -5605,15 +5614,15 @@
       "id": 66,
       "type": "EmptyLatentImage",
       "pos": [
-        6000,
-        680
+        7272,
+        1602
       ],
       "size": [
-        340,
-        160
+        340.0,
+        160.0
       ],
       "flags": {},
-      "order": 65,
+      "order": 94,
       "mode": 0,
       "inputs": [
         {
@@ -5676,15 +5685,15 @@
       "id": 67,
       "type": "UPAISettings",
       "pos": [
-        5000,
-        1520
+        5972,
+        3706
       ],
       "size": [
-        260,
-        780
+        260.0,
+        780.0
       ],
       "flags": {},
-      "order": 66,
+      "order": 21,
       "mode": 0,
       "inputs": [
         {
@@ -5925,15 +5934,15 @@
       "id": 68,
       "type": "ResizeImagesByShorterEdge",
       "pos": [
-        5300,
-        1520
+        6412,
+        3456
       ],
       "size": [
-        320,
-        120
+        320.0,
+        120.0
       ],
       "flags": {},
-      "order": 67,
+      "order": 60,
       "mode": 0,
       "inputs": [
         {
@@ -5981,15 +5990,15 @@
       "id": 69,
       "type": "GetImageSize",
       "pos": [
-        5660,
-        1520
+        6892,
+        3456
       ],
       "size": [
-        300,
-        100
+        300.0,
+        100.0
       ],
       "flags": {},
-      "order": 68,
+      "order": 83,
       "mode": 0,
       "inputs": [
         {
@@ -6035,15 +6044,15 @@
       "id": 70,
       "type": "EmptyLatentImage",
       "pos": [
-        6000,
-        1520
+        7272,
+        3456
       ],
       "size": [
-        340,
-        160
+        340.0,
+        160.0
       ],
       "flags": {},
-      "order": 69,
+      "order": 98,
       "mode": 0,
       "inputs": [
         {
@@ -6106,15 +6115,15 @@
       "id": 71,
       "type": "UPAIModel",
       "pos": [
-        24,
-        3000
+        6312,
+        5310
       ],
       "size": [
-        260,
-        260
+        260.0,
+        288.0
       ],
       "flags": {},
-      "order": 70,
+      "order": 69,
       "mode": 0,
       "inputs": [
         {
@@ -6221,10 +6230,11 @@
       "widgets_values": [
         "qwen-2-1-outpaint",
         "Qwen 2.1 Outpaint",
-        "Image-to-image outpaint to the selected resolution and aspect. No prompt.",
+        "Extends image 1 to the chosen size and aspect. No prompt.",
         "image",
         true,
         0.0,
+        "generate",
         "",
         "<image{n}>",
         "",
@@ -6236,15 +6246,15 @@
       "id": 72,
       "type": "UPAILimits",
       "pos": [
-        24,
-        3320
+        5972,
+        5310
       ],
       "size": [
-        260,
-        298
+        260.0,
+        314.0
       ],
       "flags": {},
-      "order": 71,
+      "order": 27,
       "mode": 0,
       "inputs": [
         {
@@ -6370,15 +6380,15 @@
       "id": 73,
       "type": "UPAISettings",
       "pos": [
-        24,
-        3620
+        5972,
+        5694
       ],
       "size": [
-        260,
-        780
+        260.0,
+        780.0
       ],
       "flags": {},
-      "order": 72,
+      "order": 30,
       "mode": 0,
       "inputs": [
         {
@@ -6623,15 +6633,15 @@
       "id": 74,
       "type": "UPAIImageRef",
       "pos": [
-        24,
-        4460
+        5972,
+        6544
       ],
       "size": [
-        260,
-        240
+        260.0,
+        240.0
       ],
       "flags": {},
-      "order": 73,
+      "order": 32,
       "mode": 0,
       "inputs": [
         {
@@ -6707,15 +6717,15 @@
       "id": 75,
       "type": "UPAIOutput",
       "pos": [
-        1260,
-        3840
+        9272,
+        5310
       ],
       "size": [
-        260,
-        260
+        260.0,
+        260.0
       ],
       "flags": {},
-      "order": 74,
+      "order": 142,
       "mode": 0,
       "inputs": [
         {
@@ -6787,7 +6797,9 @@
         "png",
         0,
         true,
-        ""
+        "",
+        false,
+        24.0
       ],
       "title": "Outpaint Output"
     },
@@ -6795,15 +6807,15 @@
       "id": 76,
       "type": "LoraLoader",
       "pos": [
-        344,
-        3000
+        7072,
+        5770
       ],
       "size": [
-        360,
-        180
+        360.0,
+        180.0
       ],
       "flags": {},
-      "order": 75,
+      "order": 92,
       "mode": 0,
       "inputs": [
         {
@@ -6887,15 +6899,15 @@
       "id": 77,
       "type": "PrimitiveStringMultiline",
       "pos": [
-        344,
-        3240
+        7072,
+        6020
       ],
       "size": [
-        420,
-        180
+        420.0,
+        180.0
       ],
       "flags": {},
-      "order": 76,
+      "order": 103,
       "mode": 0,
       "inputs": [],
       "outputs": [
@@ -6926,15 +6938,15 @@
       "id": 78,
       "type": "GetImageSize",
       "pos": [
-        344,
-        3480
+        6312,
+        6108
       ],
       "size": [
-        300,
-        100
+        300.0,
+        100.0
       ],
       "flags": {},
-      "order": 77,
+      "order": 75,
       "mode": 0,
       "inputs": [
         {
@@ -6983,15 +6995,15 @@
       "id": 80,
       "type": "EmptyImage",
       "pos": [
-        344,
-        3820
+        6312,
+        5878
       ],
       "size": [
-        300,
-        160
+        300.0,
+        160.0
       ],
       "flags": {},
-      "order": 79,
+      "order": 73,
       "mode": 0,
       "inputs": [
         {
@@ -7058,15 +7070,15 @@
       "id": 83,
       "type": "ComfyMathExpression",
       "pos": [
-        344,
-        4380
+        6692,
+        5310
       ],
       "size": [
-        300,
-        120
+        300.0,
+        120.0
       ],
       "flags": {},
-      "order": 82,
+      "order": 87,
       "mode": 0,
       "inputs": [
         {
@@ -7120,15 +7132,15 @@
       "id": 84,
       "type": "ComfyMathExpression",
       "pos": [
-        344,
-        4560
+        6692,
+        5500
       ],
       "size": [
-        300,
-        120
+        300.0,
+        120.0
       ],
       "flags": {},
-      "order": 83,
+      "order": 88,
       "mode": 0,
       "inputs": [
         {
@@ -7182,15 +7194,15 @@
       "id": 85,
       "type": "ImageCompositeMasked",
       "pos": [
-        812,
-        3000
+        7072,
+        5540
       ],
       "size": [
-        320,
-        160
+        320.0,
+        160.0
       ],
       "flags": {},
-      "order": 84,
+      "order": 102,
       "mode": 0,
       "inputs": [
         {
@@ -7264,15 +7276,15 @@
       "id": 86,
       "type": "TextEncodeQwenImage21",
       "pos": [
-        812,
-        3220
+        7572,
+        5590
       ],
       "size": [
-        400,
-        560
+        400.0,
+        560.0
       ],
       "flags": {},
-      "order": 85,
+      "order": 111,
       "mode": 0,
       "inputs": [
         {
@@ -7415,15 +7427,15 @@
       "id": 87,
       "type": "KSampler",
       "pos": [
-        812,
-        3840
+        8052,
+        5310
       ],
       "size": [
-        380,
-        340
+        380.0,
+        340.0
       ],
       "flags": {},
-      "order": 86,
+      "order": 117,
       "mode": 0,
       "inputs": [
         {
@@ -7489,15 +7501,15 @@
       "id": 88,
       "type": "VAEDecode",
       "pos": [
-        812,
-        4240
+        8512,
+        5310
       ],
       "size": [
-        280,
-        120
+        280.0,
+        120.0
       ],
       "flags": {},
-      "order": 87,
+      "order": 126,
       "mode": 0,
       "inputs": [
         {
@@ -7537,15 +7549,15 @@
       "id": 89,
       "type": "SolidMask",
       "pos": [
-        812,
-        4420
+        6692,
+        5690
       ],
       "size": [
-        300,
-        140
+        300.0,
+        140.0
       ],
       "flags": {},
-      "order": 88,
+      "order": 90,
       "mode": 0,
       "inputs": [
         {
@@ -7603,15 +7615,15 @@
       "id": 90,
       "type": "SolidMask",
       "pos": [
-        1260,
-        3000
+        6312,
+        5668
       ],
       "size": [
-        300,
-        140
+        300.0,
+        140.0
       ],
       "flags": {},
-      "order": 89,
+      "order": 71,
       "mode": 0,
       "inputs": [
         {
@@ -7669,15 +7681,15 @@
       "id": 91,
       "type": "MaskComposite",
       "pos": [
-        1260,
-        3200
+        7072,
+        5310
       ],
       "size": [
-        320,
-        160
+        320.0,
+        160.0
       ],
       "flags": {},
-      "order": 90,
+      "order": 100,
       "mode": 0,
       "inputs": [
         {
@@ -7743,15 +7755,15 @@
       "id": 92,
       "type": "GrowMaskWithBlur",
       "pos": [
-        1260,
-        3420
+        7572,
+        5310
       ],
       "size": [
-        300,
-        140
+        300.0,
+        210.0
       ],
       "flags": {},
-      "order": 91,
+      "order": 109,
       "mode": 0,
       "inputs": [
         {
@@ -7789,15 +7801,15 @@
       "id": 93,
       "type": "ImageCompositeMasked",
       "pos": [
-        1260,
-        3620
+        8872,
+        5310
       ],
       "size": [
-        320,
-        160
+        320.0,
+        160.0
       ],
       "flags": {},
-      "order": 92,
+      "order": 134,
       "mode": 0,
       "inputs": [
         {
@@ -7866,6 +7878,1690 @@
         false
       ],
       "title": "STITCH IMAGE"
+    },
+    {
+      "id": 94,
+      "type": "UPAIModel",
+      "pos": [
+        2464,
+        2604
+      ],
+      "size": [
+        320.0,
+        388.0
+      ],
+      "flags": {},
+      "order": 122,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "id",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "id"
+          }
+        },
+        {
+          "name": "name",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "name"
+          }
+        },
+        {
+          "name": "description",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "description"
+          }
+        },
+        {
+          "name": "kind",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "kind"
+          }
+        },
+        {
+          "name": "role",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "role"
+          }
+        },
+        {
+          "name": "enabled",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "enabled"
+          }
+        },
+        {
+          "name": "price_per_run_usd",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "price_per_run_usd"
+          }
+        },
+        {
+          "name": "prompt_reference_label",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt_reference_label"
+          }
+        },
+        {
+          "name": "prompt_reference_label_image",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt_reference_label_image"
+          }
+        },
+        {
+          "name": "prompt_reference_label_video",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt_reference_label_video"
+          }
+        },
+        {
+          "name": "prompt_reference_label_audio",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "prompt_reference_label_audio"
+          }
+        },
+        {
+          "name": "limits",
+          "type": "UPAI_LIMITS",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model",
+          "type": "UPAI_MODEL",
+          "links": [
+            227
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UPAIModel"
+      },
+      "widgets_values": [
+        "qwen-2-1-mask-areas",
+        "Qwen 2.1 Mask Areas",
+        "Edits image 1 inside painted areas, each area with its own prompt.",
+        "image",
+        true,
+        0.0,
+        "generate",
+        "",
+        "<image{n}>",
+        "",
+        ""
+      ]
+    },
+    {
+      "id": 95,
+      "type": "UPAIImageRef",
+      "pos": [
+        864,
+        2598
+      ],
+      "size": [
+        320.0,
+        212.0
+      ],
+      "flags": {},
+      "order": 82,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "index",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "index"
+          }
+        },
+        {
+          "name": "required",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "required"
+          }
+        },
+        {
+          "name": "image",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "image"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": [
+            196,
+            223
+          ]
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "name": "present",
+          "type": "BOOLEAN",
+          "links": []
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UPAIImageRef"
+      },
+      "widgets_values": [
+        1,
+        true,
+        "",
+        "image"
+      ]
+    },
+    {
+      "id": 96,
+      "type": "UPAIPrompt",
+      "pos": [
+        64,
+        2388
+      ],
+      "size": [
+        320.0,
+        152.0
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "text",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "text"
+          }
+        },
+        {
+          "name": "negative",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "negative"
+          }
+        },
+        {
+          "name": "required",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "required"
+          }
+        },
+        {
+          "name": "max_chars",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "max_chars"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "links": [
+            197
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "STRING",
+          "links": [
+            200
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UPAIPrompt"
+      },
+      "widgets_values": [
+        "",
+        "",
+        true,
+        2000
+      ]
+    },
+    {
+      "id": 97,
+      "type": "UPAIMask",
+      "pos": [
+        64,
+        2610
+      ],
+      "size": [
+        320.0,
+        520.0
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": null
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            213
+          ]
+        },
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "links": []
+        },
+        {
+          "name": "present",
+          "type": "BOOLEAN",
+          "links": []
+        },
+        {
+          "name": "area_masks",
+          "type": "MASK",
+          "links": []
+        },
+        {
+          "name": "area_count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "area_prompt",
+          "type": "STRING",
+          "links": [
+            198
+          ]
+        },
+        {
+          "name": "area_refs",
+          "type": "IMAGE",
+          "links": [
+            207,
+            208,
+            209
+          ]
+        },
+        {
+          "name": "area_ref_present",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "area_ref_slots",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UPAIMask"
+      },
+      "widgets_values": [
+        1,
+        1,
+        true,
+        false,
+        0,
+        0,
+        "",
+        "areas",
+        1024,
+        1.0,
+        "default",
+        "",
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "id": 98,
+      "type": "StringConcatenate",
+      "pos": [
+        464,
+        2388
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 52,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "string_a",
+          "type": "STRING",
+          "link": 197,
+          "widget": {
+            "name": "string_a"
+          }
+        },
+        {
+          "name": "string_b",
+          "type": "STRING",
+          "link": 198,
+          "widget": {
+            "name": "string_b"
+          }
+        },
+        {
+          "name": "delimiter",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "delimiter"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            199
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "StringConcatenate"
+      },
+      "widgets_values": [
+        "",
+        "",
+        " "
+      ],
+      "title": "PROMPT + AREAS"
+    },
+    {
+      "id": 99,
+      "type": "ImageFromBatch",
+      "pos": [
+        464,
+        2598
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 54,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 207
+        },
+        {
+          "name": "batch_index",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "batch_index"
+          }
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "length"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            210
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch"
+      },
+      "widgets_values": [
+        0,
+        1
+      ],
+      "title": "AREA REF 1"
+    },
+    {
+      "id": 100,
+      "type": "ImageFromBatch",
+      "pos": [
+        464,
+        2808
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 55,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 208
+        },
+        {
+          "name": "batch_index",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "batch_index"
+          }
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "length"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            211
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch"
+      },
+      "widgets_values": [
+        1,
+        1
+      ],
+      "title": "AREA REF 2"
+    },
+    {
+      "id": 101,
+      "type": "ImageFromBatch",
+      "pos": [
+        464,
+        3018
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 56,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 209
+        },
+        {
+          "name": "batch_index",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "batch_index"
+          }
+        },
+        {
+          "name": "length",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "length"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            212
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageFromBatch"
+      },
+      "widgets_values": [
+        2,
+        1
+      ],
+      "title": "AREA REF 3"
+    },
+    {
+      "id": 102,
+      "type": "UNETLoader",
+      "pos": [
+        1264,
+        2598
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 96,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "unet_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "unet_name"
+          }
+        },
+        {
+          "name": "weight_dtype",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "weight_dtype"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            220
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "qwen_image_2.1_int8_convrot.safetensors",
+        "default"
+      ],
+      "title": "Qwen 2.1 UNET"
+    },
+    {
+      "id": 103,
+      "type": "CLIPLoader",
+      "pos": [
+        64,
+        3200
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "clip_name"
+          }
+        },
+        {
+          "name": "type",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "type"
+          }
+        },
+        {
+          "name": "device",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "device"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            201,
+            202
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_8b_int8_convrot.safetensors",
+        "qwen_image",
+        "default"
+      ],
+      "title": "Qwen 2.1 CLIP"
+    },
+    {
+      "id": 104,
+      "type": "VAELoader",
+      "pos": [
+        64,
+        3410
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "vae_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "vae_name"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            203,
+            204,
+            205,
+            206
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "texture_fix_vae_for_qwen_image_2.1_bf16.safetensors"
+      ],
+      "title": "Qwen 2.1 VAE"
+    },
+    {
+      "id": 105,
+      "type": "TextEncodeQwenImageEditPlus",
+      "pos": [
+        864,
+        2388
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 81,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 201
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 199,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 203,
+          "shape": 7
+        },
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": 210,
+          "shape": 7
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": 211,
+          "shape": 7
+        },
+        {
+          "name": "image3",
+          "type": "IMAGE",
+          "link": 212,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            215
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TextEncodeQwenImageEditPlus"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "title": "POSITIVE ENCODE"
+    },
+    {
+      "id": 106,
+      "type": "TextEncodeQwenImageEditPlus",
+      "pos": [
+        464,
+        3554
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 61,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 202
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "link": 200,
+          "widget": {
+            "name": "prompt"
+          }
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 204,
+          "shape": 7
+        },
+        {
+          "name": "image1",
+          "type": "IMAGE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "image2",
+          "type": "IMAGE",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "image3",
+          "type": "IMAGE",
+          "link": null,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            216
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "TextEncodeQwenImageEditPlus"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "title": "NEGATIVE ENCODE"
+    },
+    {
+      "id": 107,
+      "type": "GrowMaskWithBlur",
+      "pos": [
+        464,
+        3228
+      ],
+      "size": [
+        320.0,
+        256.0
+      ],
+      "flags": {},
+      "order": 58,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 213
+        },
+        {
+          "name": "expand",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "expand"
+          }
+        },
+        {
+          "name": "incremental_expandrate",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "incremental_expandrate"
+          }
+        },
+        {
+          "name": "tapered_corners",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "tapered_corners"
+          }
+        },
+        {
+          "name": "flip_input",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "flip_input"
+          }
+        },
+        {
+          "name": "blur_radius",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "blur_radius"
+          }
+        },
+        {
+          "name": "lerp_alpha",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "lerp_alpha"
+          }
+        },
+        {
+          "name": "decay_factor",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "decay_factor"
+          }
+        },
+        {
+          "name": "fill_holes",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "fill_holes"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "links": [
+            214,
+            225
+          ]
+        },
+        {
+          "name": "mask_inverted",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GrowMaskWithBlur"
+      },
+      "widgets_values": [
+        0,
+        0.0,
+        true,
+        false,
+        4.0,
+        1.0,
+        1.0,
+        false
+      ],
+      "title": "MASK FEATHER"
+    },
+    {
+      "id": 108,
+      "type": "InpaintModelConditioning",
+      "pos": [
+        1264,
+        2388
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 95,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 215
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 216
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 205
+        },
+        {
+          "name": "pixels",
+          "type": "IMAGE",
+          "link": 196
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 214
+        },
+        {
+          "name": "noise_mask",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "noise_mask"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            217
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            218
+          ]
+        },
+        {
+          "name": "latent",
+          "type": "LATENT",
+          "links": [
+            219
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "InpaintModelConditioning"
+      },
+      "widgets_values": [
+        true
+      ],
+      "title": "INPAINT CONDITIONING"
+    },
+    {
+      "id": 109,
+      "type": "KSampler",
+      "pos": [
+        1664,
+        2388
+      ],
+      "size": [
+        320.0,
+        270.0
+      ],
+      "flags": {},
+      "order": 106,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 220
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "link": 221,
+          "widget": {
+            "name": "seed"
+          }
+        },
+        {
+          "name": "steps",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "steps"
+          }
+        },
+        {
+          "name": "cfg",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "cfg"
+          }
+        },
+        {
+          "name": "sampler_name",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "sampler_name"
+          }
+        },
+        {
+          "name": "scheduler",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "scheduler"
+          }
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 217
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 218
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 219
+        },
+        {
+          "name": "denoise",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "denoise"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            222
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        0,
+        "fixed",
+        25,
+        1,
+        "euler",
+        "simple",
+        1.0
+      ],
+      "title": "SAMPLE"
+    },
+    {
+      "id": 110,
+      "type": "VAEDecode",
+      "pos": [
+        2064,
+        2388
+      ],
+      "size": [
+        320.0,
+        140.0
+      ],
+      "flags": {},
+      "order": 114,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 222
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 206
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            224
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": [],
+      "title": "DECODE"
+    },
+    {
+      "id": 111,
+      "type": "ImageCompositeMasked",
+      "pos": [
+        2464,
+        2388
+      ],
+      "size": [
+        320.0,
+        146.0
+      ],
+      "flags": {},
+      "order": 121,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "destination",
+          "type": "IMAGE",
+          "link": 223
+        },
+        {
+          "name": "source",
+          "type": "IMAGE",
+          "link": 224
+        },
+        {
+          "name": "x",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "x"
+          }
+        },
+        {
+          "name": "y",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "y"
+          }
+        },
+        {
+          "name": "resize_source",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "resize_source"
+          }
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 225,
+          "shape": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            226
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ImageCompositeMasked"
+      },
+      "widgets_values": [
+        0,
+        0,
+        false
+      ],
+      "title": "STITCH IMAGE"
+    },
+    {
+      "id": 112,
+      "type": "UPAIOutput",
+      "pos": [
+        2864,
+        2388
+      ],
+      "size": [
+        320.0,
+        264.0
+      ],
+      "flags": {},
+      "order": 130,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "UPAI_MODEL",
+          "link": 227
+        },
+        {
+          "name": "mask_output",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "mask_output"
+          }
+        },
+        {
+          "name": "format",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "format"
+          }
+        },
+        {
+          "name": "crf",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "crf"
+          }
+        },
+        {
+          "name": "preview",
+          "type": "BOOLEAN",
+          "link": null,
+          "widget": {
+            "name": "preview"
+          }
+        },
+        {
+          "name": "upai_job",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "upai_job"
+          }
+        },
+        {
+          "name": "images",
+          "type": "IMAGE,VIDEO",
+          "link": 226,
+          "shape": 7
+        },
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": null,
+          "shape": 7
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "fps"
+          }
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "UPAIOutput"
+      },
+      "widgets_values": [
+        "png",
+        18,
+        true,
+        "",
+        false,
+        24.0
+      ]
+    },
+    {
+      "id": 113,
+      "type": "UPAISettings",
+      "pos": [
+        1264,
+        2808
+      ],
+      "size": [
+        320.0,
+        668.0
+      ],
+      "flags": {},
+      "order": 97,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "resolutions",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "resolutions"
+          }
+        },
+        {
+          "name": "aspect_ratios",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "aspect_ratios"
+          }
+        },
+        {
+          "name": "default_resolution",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "default_resolution"
+          }
+        },
+        {
+          "name": "default_aspect_ratio",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "default_aspect_ratio"
+          }
+        },
+        {
+          "name": "align",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "align"
+          }
+        },
+        {
+          "name": "size_overrides",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "size_overrides"
+          }
+        },
+        {
+          "name": "duration_min",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "duration_min"
+          }
+        },
+        {
+          "name": "duration_max",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "duration_max"
+          }
+        },
+        {
+          "name": "duration_default",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "duration_default"
+          }
+        },
+        {
+          "name": "duration_step",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "duration_step"
+          }
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "fps"
+          }
+        },
+        {
+          "name": "frame_mod",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "frame_mod"
+          }
+        },
+        {
+          "name": "frame_add",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "frame_add"
+          }
+        },
+        {
+          "name": "count_max",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "count_max"
+          }
+        },
+        {
+          "name": "count_mode",
+          "type": "COMBO",
+          "link": null,
+          "widget": {
+            "name": "count_mode"
+          }
+        },
+        {
+          "name": "test_resolution",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "test_resolution"
+          }
+        },
+        {
+          "name": "test_aspect_ratio",
+          "type": "STRING",
+          "link": null,
+          "widget": {
+            "name": "test_aspect_ratio"
+          }
+        },
+        {
+          "name": "test_duration",
+          "type": "FLOAT",
+          "link": null,
+          "widget": {
+            "name": "test_duration"
+          }
+        },
+        {
+          "name": "test_count",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "test_count"
+          }
+        },
+        {
+          "name": "test_seed",
+          "type": "INT",
+          "link": null,
+          "widget": {
+            "name": "test_seed"
+          }
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "frames",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "fps",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "links": []
+        },
+        {
+          "name": "count",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "seed",
+          "type": "INT",
+          "links": [
+            221
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UPAISettings"
+      },
+      "widgets_values": [
+        "1K",
+        "1:1",
+        "1K",
+        "1:1",
+        16,
+        "",
+        1.0,
+        10.0,
+        5.0,
+        0.5,
+        16.0,
+        4,
+        1,
+        4,
+        "batch",
+        "1K",
+        "16:9",
+        5.0,
+        1,
+        0
+      ]
     }
   ],
   "links": [
@@ -9356,9 +11052,338 @@
       75,
       1,
       "IMAGE"
+    ],
+    [
+      196,
+      95,
+      0,
+      108,
+      3,
+      "IMAGE"
+    ],
+    [
+      197,
+      96,
+      0,
+      98,
+      0,
+      "STRING"
+    ],
+    [
+      198,
+      97,
+      5,
+      98,
+      1,
+      "STRING"
+    ],
+    [
+      199,
+      98,
+      0,
+      105,
+      1,
+      "STRING"
+    ],
+    [
+      200,
+      96,
+      1,
+      106,
+      1,
+      "STRING"
+    ],
+    [
+      201,
+      103,
+      0,
+      105,
+      0,
+      "CLIP"
+    ],
+    [
+      202,
+      103,
+      0,
+      106,
+      0,
+      "CLIP"
+    ],
+    [
+      203,
+      104,
+      0,
+      105,
+      2,
+      "VAE"
+    ],
+    [
+      204,
+      104,
+      0,
+      106,
+      2,
+      "VAE"
+    ],
+    [
+      205,
+      104,
+      0,
+      108,
+      2,
+      "VAE"
+    ],
+    [
+      206,
+      104,
+      0,
+      110,
+      1,
+      "VAE"
+    ],
+    [
+      207,
+      97,
+      6,
+      99,
+      0,
+      "IMAGE"
+    ],
+    [
+      208,
+      97,
+      6,
+      100,
+      0,
+      "IMAGE"
+    ],
+    [
+      209,
+      97,
+      6,
+      101,
+      0,
+      "IMAGE"
+    ],
+    [
+      210,
+      99,
+      0,
+      105,
+      3,
+      "IMAGE"
+    ],
+    [
+      211,
+      100,
+      0,
+      105,
+      4,
+      "IMAGE"
+    ],
+    [
+      212,
+      101,
+      0,
+      105,
+      5,
+      "IMAGE"
+    ],
+    [
+      213,
+      97,
+      0,
+      107,
+      0,
+      "MASK"
+    ],
+    [
+      214,
+      107,
+      0,
+      108,
+      4,
+      "MASK"
+    ],
+    [
+      215,
+      105,
+      0,
+      108,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      216,
+      106,
+      0,
+      108,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      217,
+      108,
+      0,
+      109,
+      6,
+      "CONDITIONING"
+    ],
+    [
+      218,
+      108,
+      1,
+      109,
+      7,
+      "CONDITIONING"
+    ],
+    [
+      219,
+      108,
+      2,
+      109,
+      8,
+      "LATENT"
+    ],
+    [
+      220,
+      102,
+      0,
+      109,
+      0,
+      "MODEL"
+    ],
+    [
+      221,
+      113,
+      6,
+      109,
+      1,
+      "INT"
+    ],
+    [
+      222,
+      109,
+      0,
+      110,
+      0,
+      "LATENT"
+    ],
+    [
+      223,
+      95,
+      0,
+      111,
+      0,
+      "IMAGE"
+    ],
+    [
+      224,
+      110,
+      0,
+      111,
+      1,
+      "IMAGE"
+    ],
+    [
+      225,
+      107,
+      0,
+      111,
+      5,
+      "MASK"
+    ],
+    [
+      226,
+      111,
+      0,
+      112,
+      6,
+      "IMAGE"
+    ],
+    [
+      227,
+      94,
+      0,
+      112,
+      0,
+      "UPAI_MODEL"
     ]
   ],
-  "groups": [],
+  "groups": [
+    {
+      "title": "SHARED",
+      "bounding": [
+        40.0,
+        40.0,
+        1768.0,
+        2222.0
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "qwen-2-1",
+      "bounding": [
+        5948.0,
+        40.0,
+        6548.0,
+        1436.0
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "qwen-2-1-head-swap",
+      "bounding": [
+        5948.0,
+        1524.0,
+        2848.0,
+        1806.0
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "qwen-2-1-body-swap",
+      "bounding": [
+        5948.0,
+        3378.0,
+        2848.0,
+        1806.0
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "qwen-2-1-outpaint",
+      "bounding": [
+        5948.0,
+        5232.0,
+        3608.0,
+        1576.0
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "title": "qwen-2-1-mask-areas",
+      "bounding": [
+        40.0,
+        2310.0,
+        3168.0,
+        1408.0
+      ],
+      "color": "#3f789e",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
   "definitions": {
     "subgraphs": []
   },

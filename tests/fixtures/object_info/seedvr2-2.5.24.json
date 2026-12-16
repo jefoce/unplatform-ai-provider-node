@@ -1,0 +1,155 @@
+{
+  "_provenance": "numz/ComfyUI-SeedVR2_VideoUpscaler v2.5.24, required-first object_info order derived from src/interfaces/video_upscaler.py:39-224 at commit 4490bd1f482e. SeedVR2LoadDiTModel and SeedVR2LoadVAEModel are partial: their input lists and combo options were not verified from source, so layout checks are skipped.",
+  "SeedVR2VideoUpscaler": {
+    "name": "SeedVR2VideoUpscaler",
+    "input": {
+      "required": {
+        "image": [
+          "IMAGE"
+        ],
+        "dit": [
+          "SEEDVR2_DIT"
+        ],
+        "vae": [
+          "SEEDVR2_VAE"
+        ],
+        "seed": [
+          "INT",
+          {
+            "min": 0,
+            "max": 4294967295,
+            "default": 42
+          }
+        ],
+        "resolution": [
+          "INT",
+          {
+            "min": 16,
+            "max": 16384,
+            "default": 1080
+          }
+        ],
+        "max_resolution": [
+          "INT",
+          {
+            "min": 0,
+            "max": 16384
+          }
+        ],
+        "batch_size": [
+          "INT",
+          {
+            "min": 1,
+            "default": 5,
+            "step": 4
+          }
+        ],
+        "uniform_batch_size": [
+          "BOOLEAN",
+          {}
+        ],
+        "color_correction": [
+          "COMBO",
+          {
+            "options": [
+              "lab",
+              "wavelet",
+              "wavelet_adaptive",
+              "hsv",
+              "adain",
+              "none"
+            ]
+          }
+        ]
+      },
+      "optional": {
+        "temporal_overlap": [
+          "INT",
+          {
+            "min": 0,
+            "max": 16
+          }
+        ],
+        "prepend_frames": [
+          "INT",
+          {
+            "min": 0,
+            "max": 32
+          }
+        ],
+        "input_noise_scale": [
+          "FLOAT",
+          {
+            "min": 0.0,
+            "max": 1.0
+          }
+        ],
+        "latent_noise_scale": [
+          "FLOAT",
+          {
+            "min": 0.0,
+            "max": 1.0
+          }
+        ],
+        "offload_device": [
+          "COMBO",
+          {
+            "options": [
+              "none",
+              "cpu"
+            ]
+          }
+        ],
+        "enable_debug": [
+          "BOOLEAN",
+          {}
+        ]
+      }
+    },
+    "input_order": {
+      "required": [
+        "image",
+        "dit",
+        "vae",
+        "seed",
+        "resolution",
+        "max_resolution",
+        "batch_size",
+        "uniform_batch_size",
+        "color_correction"
+      ],
+      "optional": [
+        "temporal_overlap",
+        "prepend_frames",
+        "input_noise_scale",
+        "latent_noise_scale",
+        "offload_device",
+        "enable_debug"
+      ]
+    }
+  },
+  "SeedVR2LoadDiTModel": {
+    "name": "SeedVR2LoadDiTModel",
+    "partial": true,
+    "input": {
+      "required": {},
+      "optional": {}
+    },
+    "input_order": {
+      "required": [],
+      "optional": []
+    }
+  },
+  "SeedVR2LoadVAEModel": {
+    "name": "SeedVR2LoadVAEModel",
+    "partial": true,
+    "input": {
+      "required": {},
+      "optional": {}
+    },
+    "input_order": {
+      "required": [],
+      "optional": []
+    }
+  }
+}

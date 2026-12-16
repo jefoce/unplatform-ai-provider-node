@@ -17,17 +17,7 @@ LOGGER = logging.getLogger("make_shots")
 
 IMAGES_DIR = Path(__file__).resolve().parent.parent / "docs" / "images"
 SOURCE_DIR = IMAGES_DIR / "src" / "shots"
-SLUGS = (
-    "flux-2-klein",
-    "ideogram-4",
-    "krea-2",
-    "ltx-2-5",
-    "minimax-h3",
-    "moss-image",
-    "qwen-2-1",
-    "wan-2-2",
-    "z-image",
-)
+WORKFLOW_DIR = Path(__file__).resolve().parent.parent / "workflows"
 CONTENT_WIDTH = 1600
 CROP_MARGIN = 48
 BG_DIFF_THRESHOLD = 64  # clears the 1 px frame and canvas grid, keeps node text
@@ -88,6 +78,23 @@ def _shadow_mask(size: tuple[int, int]) -> Image.Image:
     return mask.filter(ImageFilter.GaussianBlur(SHADOW_BLUR))
 
 
+def workflow_slugs() -> tuple[str, ...]:
+    """Every saved workflow stem, so a new file needs no edit here."""
+    return tuple(
+        sorted(path.name[: -len("-upai.json")] for path in WORKFLOW_DIR.glob("*-upai.json"))
+    )
+
+
+def _base_source(slug: str) -> Path | None:
+    """Prefer the capture output and fall back to the older source name."""
+    for name in (f"{slug}.png", f"{slug}-workflow.png"):
+        candidate = SOURCE_DIR / name
+        if candidate.exists():
+            return candidate
+
+    return None
+
+
 def render(source: Path, destination: Path) -> tuple[tuple[int, int], tuple[int, int]]:
     """Process one screenshot, return its crop and output size."""
     cropped = _crop(Image.open(source).convert("RGB"))
@@ -107,24 +114,33 @@ def render(source: Path, destination: Path) -> tuple[tuple[int, int], tuple[int,
     return cropped.size, canvas.size
 
 
+def _render_logged(source: Path, destination: Path) -> None:
+    crop_size, output_size = render(source, destination)
+    LOGGER.info(
+        "%s crop %dx%d output %dx%d",
+        destination.name,
+        crop_size[0],
+        crop_size[1],
+        output_size[0],
+        output_size[1],
+    )
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
+    slugs = workflow_slugs()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--slug", action="append", choices=SLUGS, help="limit to one slug")
+    parser.add_argument("--slug", action="append", choices=slugs, help="limit to one slug")
     args = parser.parse_args()
 
-    for slug in args.slug or SLUGS:
-        source = SOURCE_DIR / f"{slug}-workflow.png"
-        destination = IMAGES_DIR / f"{slug}-workflow.png"
-        crop_size, output_size = render(source, destination)
-        LOGGER.info(
-            "%s crop %dx%d output %dx%d",
-            destination.name,
-            crop_size[0],
-            crop_size[1],
-            output_size[0],
-            output_size[1],
-        )
+    for slug in args.slug or slugs:
+        source = _base_source(slug)
+        if source is None:
+            LOGGER.info("skip %s: no source in %s", slug, SOURCE_DIR)
+        else:
+            _render_logged(source, IMAGES_DIR / f"{slug}-workflow.png")
+        for group_source in sorted(SOURCE_DIR.glob(f"{slug}--*.png")):
+            _render_logged(group_source, IMAGES_DIR / f"{group_source.stem}-workflow.png")
 
 
 if __name__ == "__main__":

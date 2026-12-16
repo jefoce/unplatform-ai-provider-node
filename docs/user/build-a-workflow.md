@@ -36,6 +36,12 @@ pair becomes one model.
 - The display name is the UPAI Model `name`.
 - One invalid model does not hide the others in the same file.
 
+## Turn models off
+
+Set the **enabled** toggle on a **UPAI Model** node to off to turn that model off. The editor bypasses the nodes inside the model group, or only the model ancestors when the file has no group. Bypassed nodes are skipped by the missing-model scan, so their weights are not requested. The toggle state syncs when a workflow loads, and shared loaders stay active while any enabled model needs them. Set the toggle back to on to restore the nodes the toggle changed.
+
+When this ComfyUI build supports it, the toggle refreshes the missing-model panel. Otherwise reload the workflow to refresh the panel.
+
 ## Test in the editor
 
 1. Pick a size and write a prompt in the editor.
@@ -53,6 +59,29 @@ Saving the workflow publishes it. To publish again without saving, click
 
 After a change to the nodes or the extension, hard reload the ComfyUI tab.
 Cached extension JavaScript hides changes.
+
+### Re-export all workflows
+
+Stale models mean the saved files changed but their exports did not. Export
+every saved workflow again without opening each one.
+
+1. Open the command palette and run "Unplatform: Re-export all workflows", or
+   click the same button under **Unplatform AI** in the settings page.
+2. Wait for the summary toast: `Exported N, invalid M, failed K`.
+3. Fix the files named in the toast, then run it again.
+
+The extension lists `.json` files under `workflows/`, loads each file, turns the
+graph into an API prompt, and posts it. It restores your open workflow when it
+finishes. Use the command again after adding or renaming a workflow.
+
+Raw call, one request per file, same-origin only:
+
+```http
+POST /upai/internal/export
+Content-Type: application/json
+
+{"source": "workflows/<file>.json", "prompt": <API-format prompt>, "saved_at": <epoch seconds>}
+```
 
 ## Model status
 

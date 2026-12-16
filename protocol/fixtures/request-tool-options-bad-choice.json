@@ -1,0 +1,7 @@
+{
+  "model": "interpolate-video",
+  "prompt": "smooth the motion",
+  "tool_options": {
+    "mode": "x8"
+  }
+}

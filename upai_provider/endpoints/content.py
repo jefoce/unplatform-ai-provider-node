@@ -16,6 +16,7 @@ from ..uploads import content_type_for
 from .uploads import _parse_index
 
 _READ_BYTES = 64 * 1024
+_RANGE_DIGITS = 18
 _OPEN_FLAGS = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
 
 
@@ -78,24 +79,92 @@ async def _open_result(path: Path) -> int:
     return fd
 
 
+def _parse_range(header: str | None, size: int) -> tuple[int, int] | None:
+    """Return inclusive byte bounds for one range, or None for the whole file."""
+    if header is None:
+        return None
+
+    unit, sep, spec = header.partition("=")
+    if not sep or unit.strip().lower() != "bytes" or "," in spec:
+        return None
+
+    first, dash, last = spec.strip().partition("-")
+    if not dash:
+        return None
+
+    first, last = first.strip(), last.strip()
+    if not first:
+        if not last.isdigit() or len(last) > _RANGE_DIGITS:
+            return None
+        length = int(last)
+        if length == 0:
+            return (size, size - 1)
+        return (max(size - length, 0), size - 1)
+
+    if not first.isdigit() or len(first) > _RANGE_DIGITS:
+        return None
+    start = int(first)
+    if not last:
+        return (start, size - 1)
+    if not last.isdigit() or len(last) > _RANGE_DIGITS:
+        return None
+    end = int(last)
+    if end < start:
+        return None
+    return (start, end)
+
+
 async def stream_result(
     request: web.Request,
     path: Path,
     headers: Mapping[str, str],
 ) -> web.StreamResponse:
-    """Stream one result file from an already checked descriptor."""
+    """Stream one result file, honouring one byte range when asked."""
     fd = await _open_result(path)
     try:
         size = (await asyncio.to_thread(os.fstat, fd)).st_size
+        bounds = _parse_range(request.headers.get("Range"), size)
+        if bounds is not None and (bounds[0] >= size or bounds[1] < bounds[0]):
+            response = web.StreamResponse(
+                status=416,
+                headers={
+                    **headers,
+                    "Accept-Ranges": "bytes",
+                    "Content-Range": f"bytes */{size}",
+                    "Content-Length": "0",
+                },
+            )
+            await response.prepare(request)
+            await response.write_eof()
+            return response
+
+        if bounds is None:
+            status = 200
+            start, end = 0, size - 1
+            range_headers: dict[str, str] = {}
+        else:
+            status = 206
+            start, end = bounds[0], min(bounds[1], size - 1)
+            range_headers = {"Content-Range": f"bytes {start}-{end}/{size}"}
+
+        length = max(end - start + 1, 0)
         response = web.StreamResponse(
-            status=200,
-            headers={**headers, "Content-Length": str(size)},
+            status=status,
+            headers={
+                **headers,
+                "Accept-Ranges": "bytes",
+                "Content-Length": str(length),
+                **range_headers,
+            },
         )
         await response.prepare(request)
-        while True:
-            chunk = await asyncio.to_thread(os.read, fd, _READ_BYTES)
+        await asyncio.to_thread(os.lseek, fd, start, os.SEEK_SET)
+        remaining = length
+        while remaining > 0:
+            chunk = await asyncio.to_thread(os.read, fd, min(_READ_BYTES, remaining))
             if not chunk:
                 break
+            remaining -= len(chunk)
             await response.write(chunk)
         await response.write_eof()
         return response

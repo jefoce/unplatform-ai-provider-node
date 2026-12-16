@@ -4,6 +4,7 @@ import asyncio
 import atexit
 import logging
 import os
+import sys
 import time
 from pathlib import Path
 from typing import cast
@@ -12,7 +13,7 @@ import aiohttp
 import comfyui_version  # pyright: ignore[reportMissingImports]
 import folder_paths  # pyright: ignore[reportMissingImports]
 import nodes as comfy_nodes  # pyright: ignore[reportMissingImports]
-from comfy_api.latest import ComfyExtension  # pyright: ignore[reportMissingImports]
+from comfy_api.latest import ComfyExtension, io  # pyright: ignore[reportMissingImports]
 from server import PromptServer  # pyright: ignore[reportMissingImports]
 
 try:
@@ -29,7 +30,7 @@ from .upai_provider.instance import load_instance_id
 from .upai_provider.jobs import JobStore
 from .upai_provider.materialize import HttpSession
 from .upai_provider.mock import MockTimings
-from .upai_provider.nodes.extension import UPaiExtension
+from .upai_provider.nodes.extension import NODE_CLASSES, UPaiExtension
 from .upai_provider.protocol import (
     FINAL_JOB_STATUSES,
     ProtocolError,
@@ -41,6 +42,7 @@ from .upai_provider.runtime import Runtime
 from .upai_provider.scheduler import Scheduler
 from .upai_provider.tracker import Tracker
 from .upai_provider.uploads import UploadStore
+from .upai_provider.version import comfyui_warning
 
 WEB_DIRECTORY = "./web"
 
@@ -48,6 +50,8 @@ logger = logging.getLogger(__name__)
 
 runtime: Runtime | None = None
 _is_registered = False
+_did_log_middleware = False
+_reported_duplicates: set[tuple[str, str, str]] = set()
 
 
 async def _shutdown_async() -> None:
@@ -138,6 +142,11 @@ def _build_runtime() -> Runtime:
         source_root=user_root,
         known_classes=lambda: set(comfy_nodes.NODE_CLASS_MAPPINGS),
     )
+    server_version = comfyui_version.__version__
+    version_warning = comfyui_warning(server_version)
+    if version_warning is not None:
+        logger.warning(version_warning)
+
     return Runtime(
         config=config,
         store=store,
@@ -146,7 +155,7 @@ def _build_runtime() -> Runtime:
         is_mock=os.environ.get("UPAI_MOCK") == "1",
         tls_enabled=_is_tls(),
         server_name="comfyui",
-        server_version=comfyui_version.__version__,
+        server_version=server_version,
         timings=MockTimings(),
         clock=clock,
         instance_id=load_instance_id(user_dir / "instance.json"),
@@ -285,16 +294,92 @@ async def _scheduler_loop(runtime: Runtime) -> None:
             logger.exception("scheduler tick failed")
 
 
+def _module_path(value: object) -> str:
+    module_name = getattr(value, "__module__", "")
+    module = sys.modules.get(module_name)
+    path = str(getattr(module, "__file__", module_name))
+    return os.path.normcase(os.path.realpath(path))
+
+
+def _foreign_node() -> tuple[str, str, str] | None:
+    for cls in NODE_CLASSES:
+        node_id = cls.define_schema().node_id
+        existing = comfy_nodes.NODE_CLASS_MAPPINGS.get(node_id)
+        if existing is None:
+            continue
+        ours = _module_path(cls)
+        theirs = _module_path(existing)
+        if ours == theirs:
+            continue
+
+        return node_id, ours, theirs
+
+    return None
+
+
+def _foreign_health_route() -> tuple[str, str] | None:
+    ours = _module_path(upai_middleware)
+    for route in PromptServer.instance.routes:
+        if getattr(route, "method", None) != "GET":
+            continue
+        if getattr(route, "path", None) != "/upai/api/v1/health":
+            continue
+        handler = getattr(route, "handler", None)
+        theirs = _module_path(handler)
+        if theirs == ours:
+            continue
+
+        return ours, theirs
+
+    return None
+
+
+def _report_duplicate(key: tuple[str, str, str], message: str, *args: object) -> None:
+    if key in _reported_duplicates:
+        return
+    _reported_duplicates.add(key)
+    logger.error(message, *args)
+
+
+def _detect_duplicate_install() -> None:
+    node = _foreign_node()
+    if node is not None:
+        node_id, ours, theirs = node
+        _report_duplicate(
+            (node_id, ours, theirs),
+            "node %s is already registered from %s, ours is %s. "
+            "Remove the duplicate custom_nodes folder",
+            node_id,
+            theirs,
+            ours,
+        )
+
+    route = _foreign_health_route()
+    if route is not None:
+        ours, theirs = route
+        _report_duplicate(
+            ("health", ours, theirs),
+            "health route is already registered from %s. Remove the duplicate custom_nodes folder",
+            theirs,
+        )
+
+
 def _ensure_runtime() -> Runtime:
     """Build the runtime and register the protocol surface once."""
-    global runtime, _is_registered
+    global runtime, _is_registered, _did_log_middleware
 
     if runtime is None:
         runtime = _build_runtime()
 
     if not _is_registered:
+        _detect_duplicate_install()
         _is_registered = True
-        PromptServer.instance.app.middlewares.append(upai_middleware)
+        try:
+            PromptServer.instance.app.middlewares.append(upai_middleware)
+        except ValueError:
+            if not _did_log_middleware:
+                _did_log_middleware = True
+                logger.warning("middleware already registered, keeping the existing one")
         register_routes(PromptServer.instance.routes, runtime)
 
     return runtime
@@ -303,8 +388,13 @@ def _ensure_runtime() -> Runtime:
 class UPAIExtension(UPaiExtension):
     """Register the nodes and start the real execution loop."""
 
+    async def get_node_list(self) -> list[type[io.ComfyNode]]:
+        _detect_duplicate_install()
+        return await super().get_node_list()
+
     async def on_load(self) -> None:
         current = _ensure_runtime()
+
         await current.store.load()
         jobs_output.configure_output(current.store, asyncio.get_running_loop())
         if current.tls_enabled:
@@ -353,4 +443,5 @@ class UPAIExtension(UPaiExtension):
 
 
 async def comfy_entrypoint() -> ComfyExtension:
+    _detect_duplicate_install()
     return UPAIExtension()

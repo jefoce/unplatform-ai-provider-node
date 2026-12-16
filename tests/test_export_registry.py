@@ -10,8 +10,13 @@ import pytest
 from conftest import make_client, make_runtime
 from helpers import assert_error, json_body
 from test_export_support import (
+    blur_background_prompt,
+    clean_up_prompt,
     copy_prompt,
+    image_prompt,
+    interpolate_prompt,
     node,
+    restore_prompt,
     two_model_prompt,
     video_prompt,
     workflow_fixture,
@@ -47,6 +52,7 @@ def known_classes() -> set[str]:
         "UPAIPrompt",
         "UPAIStartFrame",
         "UPAIImageRef",
+        "UPAIVideoRef",
         "UPAISettings",
         "UPAIOutput",
         "CLIPTextEncode",
@@ -468,6 +474,22 @@ def test_registry_skips_disabled_models(tmp_path: Path) -> None:
     assert ExportRegistry(exports, source_root=tmp_path).catalog("video") == ()
 
 
+def test_registry_keeps_tools_out_of_the_model_list(tmp_path: Path) -> None:
+    prompt = copy_prompt(image_prompt())
+    prompt["1"]["inputs"]["role"] = "upscale"
+    registry, _ = _registry(tmp_path, prompt=prompt)
+
+    assert registry.catalog("image") == ()
+    assert [model.id for model in registry.tools()] == ["demo.sdxl"]
+
+
+def test_registry_tools_excludes_generate(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path)
+
+    assert [model.id for model in registry.catalog("video")] == ["demo.wan"]
+    assert registry.tools() == ()
+
+
 def test_registry_skips_broken_export_file(tmp_path: Path) -> None:
     registry, _ = _registry(tmp_path)
     (registry.exports_dir / "bad.json").write_text("{not json", encoding="utf-8")
@@ -480,3 +502,136 @@ def test_registry_skips_dangling_export_file(tmp_path: Path) -> None:
     (registry.exports_dir / "dangling.json").symlink_to(registry.exports_dir / "missing.json")
 
     assert [model.id for model in registry.catalog("video")] == ["demo.wan"]
+
+
+def test_registry_tools_include_clean_up_kinds(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path, prompt=clean_up_prompt())
+
+    [model] = registry.tools()
+    assert model.id == "demo.sdxl"
+    assert model.role == "clean_up"
+    assert model.input_kind == "image"
+    assert model.output_kind == "image"
+
+
+def test_registry_tools_include_restore_kinds(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path, prompt=restore_prompt())
+
+    [model] = registry.tools()
+    assert model.role == "restore"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+
+
+def test_registry_tools_include_blur_background_kinds(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path, prompt=blur_background_prompt())
+
+    [model] = registry.tools()
+    assert model.role == "blur_background"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+
+
+def test_registry_tools_include_upscale_kinds(tmp_path: Path) -> None:
+    image = copy_prompt(image_prompt())
+    image["1"]["inputs"]["role"] = "upscale"
+    image_registry, _ = _registry(tmp_path / "image", prompt=image)
+
+    [image_model] = image_registry.tools()
+    assert image_model.role == "upscale"
+    assert (image_model.input_kind, image_model.output_kind) == ("image", "image")
+
+    video = copy_prompt(video_prompt())
+    video["1"]["inputs"]["role"] = "upscale"
+    video_registry, _ = _registry(tmp_path / "video", prompt=video)
+
+    [video_model] = video_registry.tools()
+    assert video_model.role == "upscale"
+    assert (video_model.input_kind, video_model.output_kind) == ("video", "video")
+
+
+def test_registry_tools_include_interpolate_kinds(tmp_path: Path) -> None:
+    registry, _ = _registry(tmp_path, prompt=interpolate_prompt())
+
+    [model] = registry.tools()
+    assert model.role == "interpolate"
+    assert (model.input_kind, model.output_kind) == ("video", "video")
+
+
+def test_registry_tools_include_segment_image_kinds(tmp_path: Path) -> None:
+    prompt = copy_prompt(image_prompt())
+    prompt["1"]["inputs"]["role"] = "segment"
+    registry, _ = _registry(tmp_path, prompt=prompt)
+
+    [model] = registry.tools()
+    assert model.role == "segment"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+
+
+def test_registry_marks_video_segment_invalid(tmp_path: Path) -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["1"]["inputs"]["role"] = "segment"
+    registry, _ = _registry(tmp_path, prompt=prompt)
+
+    [model] = registry.tools()
+    assert model.status == "invalid"
+    assert model.status_reason == "segment models must be image kind"
+
+
+def test_registry_tools_include_remove_background_video_kinds(tmp_path: Path) -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["1"]["inputs"]["role"] = "remove_background"
+    registry, _ = _registry(tmp_path, prompt=prompt)
+
+    [model] = registry.tools()
+    assert model.role == "remove_background"
+    assert (model.input_kind, model.output_kind) == ("video", "video")
+
+
+def test_export_file_roundtrip_keeps_restore_block(tmp_path: Path) -> None:
+    build = derive(restore_prompt(label="Heal", description="Fix scratches"))
+    path = tmp_path / "exports" / "demo.json"
+    write_build(path, build)
+
+    loaded = load_export(path)
+    assert loaded is not None
+    restore = loaded.export.models[0].capabilities.restore
+    assert restore is not None
+    assert restore.label == "Heal"
+    assert restore.description == "Fix scratches"
+
+
+def test_export_file_emits_model_description_for_empty_restore_description() -> None:
+    build = derive(restore_prompt())
+    data = json.loads(json.dumps(export_to_data(build.export, {}, ())))
+
+    assert data["models"][0]["capabilities"]["restore"] == {
+        "label": "SDXL",
+        "description": "local",
+    }
+
+
+def test_restore_description_falls_back_to_label_and_caps_length() -> None:
+    prompt = restore_prompt()
+    prompt["1"]["inputs"]["description"] = ""
+    build = derive(prompt)
+    restore = build.export.models[0].capabilities.restore
+    assert restore is not None
+    assert restore.description == "SDXL"
+
+    prompt = restore_prompt()
+    prompt["1"]["inputs"]["description"] = "x" * 120
+    build = derive(prompt)
+    restore = build.export.models[0].capabilities.restore
+    assert restore is not None
+    assert restore.description == "x" * 80
+
+
+def test_stored_model_without_restore_block_loads(tmp_path: Path) -> None:
+    build = derive(restore_prompt())
+    data = json.loads(json.dumps(export_to_data(build.export, {}, ())))
+    del data["models"][0]["capabilities"]["restore"]
+    path = tmp_path / "demo.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    loaded = load_export(path)
+    assert loaded is not None
+    assert loaded.export.models[0].capabilities.restore is None

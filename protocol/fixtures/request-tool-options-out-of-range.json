@@ -1,0 +1,7 @@
+{
+  "model": "blur-background-image",
+  "prompt": "soften the background",
+  "tool_options": {
+    "strength": 250
+  }
+}

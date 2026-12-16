@@ -1,0 +1,132 @@
+{
+  "1": {
+    "inputs": {
+      "id": "mask-areas",
+      "name": "Mask Areas",
+      "description": "One mask in areas mode.",
+      "kind": "image",
+      "enabled": true,
+      "price_per_run_usd": 0.0
+    },
+    "class_type": "UPAIModel",
+    "_meta": {
+      "title": "UPAIModel"
+    }
+  },
+  "2": {
+    "inputs": {
+      "mode": "areas",
+      "index": 1,
+      "image_index": 1,
+      "required": true,
+      "invert": false,
+      "grow": 0,
+      "blur": 0,
+      "mask": "",
+      "clip": [
+        "7",
+        0
+      ],
+      "conditioning": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "UPAIMask",
+    "_meta": {
+      "title": "UPAIMask"
+    }
+  },
+  "3": {
+    "inputs": {
+      "resolutions": "512,768",
+      "aspect_ratios": "1:1,16:9",
+      "default_resolution": "512",
+      "default_aspect_ratio": "1:1",
+      "align": 16,
+      "size_overrides": "",
+      "count_max": 4,
+      "count_mode": "batch"
+    },
+    "class_type": "UPAISettings",
+    "_meta": {
+      "title": "UPAISettings"
+    }
+  },
+  "4": {
+    "inputs": {
+      "width": [
+        "3",
+        0
+      ],
+      "height": 64,
+      "batch_size": [
+        "3",
+        5
+      ],
+      "color": 0
+    },
+    "class_type": "EmptyImage",
+    "_meta": {
+      "title": "EmptyImage"
+    }
+  },
+  "5": {
+    "inputs": {
+      "image": [
+        "4",
+        0
+      ]
+    },
+    "class_type": "ImageInvert",
+    "_meta": {
+      "title": "ImageInvert"
+    }
+  },
+  "6": {
+    "inputs": {
+      "format": "png",
+      "crf": 0,
+      "preview": true,
+      "upai_job": "",
+      "model": [
+        "1",
+        0
+      ],
+      "images": [
+        "5",
+        0
+      ],
+      "mask": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "UPAIOutput",
+    "_meta": {
+      "title": "UPAIOutput"
+    }
+  },
+  "7": {
+    "inputs": {
+      "stop_at_clip_layer": -1
+    },
+    "class_type": "CLIPSetLastLayer",
+    "_meta": {
+      "title": "CLIPSetLastLayer"
+    }
+  },
+  "8": {
+    "inputs": {
+      "text": "One area.",
+      "clip": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIPTextEncode"
+    }
+  }
+}

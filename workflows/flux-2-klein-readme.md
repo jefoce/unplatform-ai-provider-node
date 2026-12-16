@@ -83,6 +83,8 @@ Licenses:
 - `flux2-vae.safetensors`: License: FLUX Non-Commercial License. Source: https://huggingface.co/black-forest-labs/FLUX.2-klein-9B
 - `lenovo_flux_klein9b.safetensors`: License: MIT. Source: https://huggingface.co/Danrisi/Lenovo_FluxKlein9b_base
 - `flux-2-klein-9b-Q4_K_S.gguf`, `flux-2-klein-9b-Q5_K_S.gguf`, `flux-2-klein-9b-Q8_0.gguf`: License: FLUX Non-Commercial License. Source: https://huggingface.co/black-forest-labs/FLUX.2-klein-9B
+- `rgthree-comfy` pack: MIT. Source: https://github.com/rgthree/rgthree-comfy/blob/main/LICENSE
+- `ComfyUI-GGUF` pack: Apache-2.0. Source: https://github.com/city96/ComfyUI-GGUF/blob/main/LICENSE
 
 The default flow is safetensors and GGUF-free. To use GGUF, install `ComfyUI-GGUF`, put one file in `models/unet`, and replace `UNETLoader` with `UnetLoaderGGUF`.
 

@@ -6,6 +6,8 @@
 
 Text-to-image, single-image img2img and depth-controlled pose with MOSS Image base at 50 steps. Img2img and pose scale the reference to the UPAI Settings size with a center crop, so the output follows the settings size in every mode.
 
+To turn a model off and skip its nodes, see [Turn models off](../docs/user/build-a-workflow.md#turn-models-off).
+
 ## Modes
 
 | Mode | Input | Output |
@@ -84,6 +86,7 @@ Licenses:
 - `moss_image_sft.safetensors`: License: Apache-2.0. Source: https://huggingface.co/OpenMOSS-Team/MOSS-Image-SFT
 - `moss-control.safetensors`: Author: darask0. License: Apache-2.0. Base models: OpenMOSS-Team MOSS-Image-Base and MOSS-Image-SFT. Source: https://huggingface.co/darask0/MOSS-Image-color-depth-control
 - `depth_anything_v2_vits.pth`: Author: Depth Anything V2 team. License: Apache-2.0. Source: https://huggingface.co/depth-anything/Depth-Anything-V2-Small. Downloaded automatically by `comfyui_controlnet_aux`.
+- `comfyui_controlnet_aux` pack: Apache-2.0. Source: https://github.com/Fannovel16/comfyui_controlnet_aux/blob/main/LICENSE.txt
 
 ## Settings
 

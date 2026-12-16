@@ -12,7 +12,7 @@ from .protocol import (
     ReferenceLimits,
     ReferencesCapability,
 )
-from .protocol.export import Export, ExportModel, RefBinding
+from .protocol.export import Export, ExportModel, MaskBinding, RefBinding
 from .protocol.shapes import ModelKind, ModelStatus
 
 NodeMap = Mapping[str, Mapping[str, object]]
@@ -33,6 +33,8 @@ class ModelGraph:
     refs: Mapping[str, tuple[RefBinding, ...]]
     prompt_negative_used: bool
     nodes: NodeMap
+    masks: tuple[MaskBinding, ...] = ()
+    tool_nodes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

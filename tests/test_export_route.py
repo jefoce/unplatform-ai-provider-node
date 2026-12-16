@@ -141,6 +141,26 @@ def test_export_source_accepts_relative_json() -> None:
     assert _source("workflows/demo.json") == "workflows/demo.json"
 
 
+def test_export_source_rejects_move_route() -> None:
+    with pytest.raises(ProtocolError):
+        _source("workflows/a.json/move/workflows/b.json")
+
+
+async def test_export_route_rejects_move_source(aiohttp_client: Any, tmp_path: Path) -> None:
+    client, _ = await make_export_client(aiohttp_client, tmp_path)
+    origin = str(client.make_url("/")).rstrip("/")
+
+    response = await client.post(
+        "/upai/internal/export",
+        json=payload(video_prompt(), source="workflows/a.json/move/workflows/b.json"),
+        headers={"Origin": origin},
+    )
+    body = cast(dict[str, Any], await response.json())
+
+    assert response.status == 400
+    assert body["error"]["code"] == "invalid_request"
+
+
 async def test_export_route_rejects_bad_saved_at(aiohttp_client: Any, tmp_path: Path) -> None:
     client, _ = await make_export_client(aiohttp_client, tmp_path)
     origin = str(client.make_url("/")).rstrip("/")

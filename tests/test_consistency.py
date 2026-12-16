@@ -2,21 +2,25 @@
 
 import json
 import re
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any, cast
 
 from conftest import FIXTURE_DIR, SCHEMA_DIR, assert_schema, load_fixture
-from test_schema import _FIXTURE_SCHEMAS
+from test_nodes_support import install
+from test_schema import _FIXTURE_SCHEMAS, _INVALID_FIXTURE_SCHEMAS
 
 import upai_provider.protocol.constants as protocol_constants
 from upai_provider.config import Config
 from upai_provider.constants import (
+    CONTENT_TYPES,
     DISK_FREE_REFRESH_SEC,
     ERROR_TEXT_MAX_CHARS,
     INLINE_JSON_MARGIN,
     MAX_JOBS_STORED,
     MAX_UPLOAD_BYTES_DEFAULT,
+    MAX_VIDEO_UPLOAD_BYTES,
     MIN_FREE_DISK_BYTES,
     MISSING_POLL_LIMIT,
     MOCK_COMPLETE_SEC,
@@ -44,6 +48,8 @@ from upai_provider.protocol.shapes import (
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE = ROOT / "docs" / "ARCHITECTURE.md"
+MASK_DOC = ROOT / "docs" / "user" / "nodes" / "upai-mask.md"
+FIXTURE_README = FIXTURE_DIR / "README.md"
 
 _BOUND_ROWS: dict[str, float] = {
     "Max pending jobs": MAX_PENDING_DEFAULT,
@@ -63,6 +69,7 @@ _BOUND_ROWS: dict[str, float] = {
     "Error text": ERROR_TEXT_MAX_CHARS,
     "Missing poll": MISSING_POLL_LIMIT,
     "Reference max": REFERENCE_MAX_BYTES,
+    "Video and audio reference max": MAX_VIDEO_UPLOAD_BYTES,
     "Mock complete": MOCK_COMPLETE_SEC,
     "Mock fail": MOCK_FAIL_SEC,
     "Mock slow": MOCK_SLOW_SEC,
@@ -118,14 +125,41 @@ def test_error_codes_match_schema_and_fixtures() -> None:
 
 
 def test_every_fixture_is_mapped() -> None:
-    fixtures = {path.name for path in FIXTURE_DIR.glob("*.json")}
-    mapped = set(_FIXTURE_SCHEMAS)
+    # forward-* fixtures are client tolerance documents and have no schema.
+    fixtures = {
+        path.name for path in FIXTURE_DIR.glob("*.json") if not path.name.startswith("forward-")
+    }
+    mapped = set(_FIXTURE_SCHEMAS) | set(_INVALID_FIXTURE_SCHEMAS)
 
     unmapped = sorted(fixtures - mapped)
     assert not unmapped, f"fixtures without a schema mapping: {unmapped}"
 
     missing = sorted(mapped - fixtures)
     assert not missing, f"schema mappings without a fixture: {missing}"
+
+
+def _fixture_readme_names() -> list[str]:
+    """Return the fixture names listed as table rows in the fixtures README."""
+    names: list[str] = []
+    for line in FIXTURE_README.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\| `([^`]+\.json)` \|", line)
+        if match is not None:
+            names.append(match.group(1))
+    return names
+
+
+def test_fixture_readme_lists_every_fixture() -> None:
+    fixtures = {path.name for path in FIXTURE_DIR.glob("*.json")}
+    counts = Counter(_fixture_readme_names())
+
+    duplicates = sorted(name for name, count in counts.items() if count > 1)
+    assert not duplicates, f"fixtures listed more than once: {duplicates}"
+
+    missing = sorted(fixtures - set(counts))
+    assert not missing, f"fixtures missing from README: {missing}"
+
+    extra = sorted(set(counts) - fixtures)
+    assert not extra, f"README lists missing fixtures: {extra}"
 
 
 def test_architecture_bounds_match_constants() -> None:
@@ -139,9 +173,98 @@ def test_architecture_bounds_match_constants() -> None:
         )
 
 
+_MASK_BOUNDS: dict[str, tuple[float, float]] = {
+    "index": (protocol_constants.MASK_INDEX_MIN, protocol_constants.MASK_INDEX_MAX),
+    "image_index": (
+        protocol_constants.MASK_IMAGE_INDEX_MIN,
+        protocol_constants.MASK_IMAGE_INDEX_MAX,
+    ),
+    "grow": (protocol_constants.MASK_GROW_MIN, protocol_constants.MASK_GROW_MAX),
+    "blur": (protocol_constants.MASK_BLUR_MIN, protocol_constants.MASK_BLUR_MAX),
+    "ref_size": (protocol_constants.MASK_REF_SIZE_MIN, protocol_constants.MASK_REF_SIZE_MAX),
+    "area_strength": (
+        protocol_constants.MASK_AREA_STRENGTH_MIN,
+        protocol_constants.MASK_AREA_STRENGTH_MAX,
+    ),
+}
+
+
+def _mask_doc_rows() -> dict[str, tuple[float, float]]:
+    """Map UPAI Mask input rows to their Range cells."""
+    text = MASK_DOC.read_text(encoding="utf-8")
+    section = text.split("## Inputs", 1)[1].split("\n## ", 1)[0]
+    rows: dict[str, tuple[float, float]] = {}
+    for line in section.splitlines():
+        if not line.startswith("|"):
+            continue
+
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) != 5 or not cells[0].startswith("`"):
+            continue
+
+        match = re.match(r"(-?\d+(?:\.\d+)?) to (-?\d+(?:\.\d+)?)", cells[4])
+        if match is None:
+            continue
+
+        rows[cells[0].strip("`")] = (float(match.group(1)), float(match.group(2)))
+
+    return rows
+
+
+def test_mask_bounds_match_docs_schema_and_constants() -> None:
+    rows = _mask_doc_rows()
+    assert set(rows) == set(_MASK_BOUNDS)
+    for name, expected in _MASK_BOUNDS.items():
+        assert rows[name] == expected, f"mask row {name!r} says {rows[name]}, constant {expected}"
+
+    schema = cast(
+        dict[str, Any],
+        json.loads((SCHEMA_DIR / "create-job-request.schema.json").read_text(encoding="utf-8")),
+    )
+    mask_schema = schema["properties"]["masks"]["items"]["properties"]
+    for name in ("index", "image_index"):
+        low, high = _MASK_BOUNDS[name]
+        assert (mask_schema[name]["minimum"], mask_schema[name]["maximum"]) == (low, high), (
+            f"schema {name} bounds differ from the mask constants"
+        )
+
+    install()
+    from upai_provider.nodes.mask import UPaiMask
+
+    inputs = {item.id: item for item in UPaiMask.define_schema().inputs}
+    node_ranges: dict[str, tuple[float, float]] = {
+        "index": (inputs["index"].kwargs["min"], inputs["index"].kwargs["max"]),
+        "image_index": (inputs["image_index"].kwargs["min"], inputs["image_index"].kwargs["max"]),
+        "grow": (inputs["grow"].kwargs["min"], inputs["grow"].kwargs["max"]),
+        "blur": (inputs["blur"].kwargs["min"], inputs["blur"].kwargs["max"]),
+        "ref_size": (inputs["ref_size"].kwargs["min"], inputs["ref_size"].kwargs["max"]),
+        "area_strength": (
+            inputs["area_strength"].kwargs["min"],
+            inputs["area_strength"].kwargs["max"],
+        ),
+    }
+    assert node_ranges == _MASK_BOUNDS
+
+
 def test_protocol_disk_bounds_match_pack_constants() -> None:
     assert protocol_constants.MIN_FREE_DISK_BYTES == MIN_FREE_DISK_BYTES
     assert protocol_constants.RESULTS_QUOTA_BYTES == RESULTS_QUOTA_BYTES
+
+
+def test_output_media_types_match_content_route_and_schema() -> None:
+    output_types = protocol_constants.OUTPUT_MEDIA_TYPES
+    for suffix, media_type in output_types.items():
+        if suffix in CONTENT_TYPES:
+            assert media_type == CONTENT_TYPES[suffix], f"{suffix} media type differs"
+
+    schema = cast(
+        dict[str, Any],
+        json.loads((SCHEMA_DIR / "job.schema.json").read_text(encoding="utf-8")),
+    )
+    enum = set(schema["properties"]["outputs"]["items"]["properties"]["media_type"]["enum"])
+    assert enum <= set(output_types.values()), (
+        f"schema enum drift: {enum - set(output_types.values())}"
+    )
 
 
 _SPEC_BOUND_RE = re.compile(r"reference_label[^\n]*at most (\d+) characters")

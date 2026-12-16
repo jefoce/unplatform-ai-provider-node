@@ -5,12 +5,12 @@ from collections.abc import Iterator, Mapping
 from pathlib import PurePosixPath
 from typing import cast
 
-from .constants import NODE_UPAI_MODEL, NODE_UPAI_OUTPUT
+from .constants import NODE_UPAI_MASK, NODE_UPAI_MODEL, NODE_UPAI_OUTPUT
 from .export_capabilities import derive_capabilities
 from .export_types import ExportBuild, NodeMap
-from .protocol import Export, ExportModel, ModelBinding
+from .protocol import MODEL_ROLES, Export, ExportModel, ModelBinding
 from .protocol.ids import MODEL_ID_PATTERN
-from .protocol.shapes import ModelKind
+from .protocol.shapes import ModelKind, ModelRole
 
 
 def slugify(text: str) -> str:
@@ -134,6 +134,170 @@ def _kind(value: str) -> ModelKind | None:
     return cast(ModelKind, value) if value in ("video", "image") else None
 
 
+def _role(value: str) -> ModelRole | None:
+    return cast(ModelRole, value) if value in MODEL_ROLES else None
+
+
+# Commit 6a2a4f9 made late inputs optional, so ComfyUI builds widgets required first.
+_MASK_WIDGETS = (
+    "index",
+    "image_index",
+    "required",
+    "invert",
+    "grow",
+    "blur",
+    "mask",
+    "mode",
+    "ref_size",
+    "area_strength",
+    "area_bounds",
+    "upai_areas",
+    "tool_brush",
+    "tool_segment",
+    "tool_ellipse",
+    "tool_rect",
+    "tool_eraser",
+    "tool_invert",
+    "tool_refine",
+)
+_MASK_DEFAULTS: dict[str, object] = {
+    "mode": "single",
+    "ref_size": 1024,
+    "area_strength": 1.0,
+    "area_bounds": "default",
+    "upai_areas": "",
+    "tool_brush": True,
+    "tool_segment": True,
+    "tool_ellipse": True,
+    "tool_rect": True,
+    "tool_eraser": True,
+    "tool_invert": True,
+    "tool_refine": True,
+}
+_MODEL_WIDGETS = (
+    "id",
+    "name",
+    "description",
+    "kind",
+    "enabled",
+    "price_per_run_usd",
+    "role",
+    "prompt_reference_label",
+    "prompt_reference_label_image",
+    "prompt_reference_label_video",
+    "prompt_reference_label_audio",
+)
+_MODEL_DEFAULTS: dict[str, object] = {
+    "id": "",
+    "name": "",
+    "description": "",
+    "kind": "",
+    "enabled": True,
+    "price_per_run_usd": 0.0,
+    "role": "generate",
+    "prompt_reference_label": "",
+    "prompt_reference_label_image": "",
+    "prompt_reference_label_video": "",
+    "prompt_reference_label_audio": "",
+}
+_OUTPUT_WIDGETS = ("format", "crf", "preview", "upai_job", "mask_output", "fps")
+_OUTPUT_DEFAULTS: dict[str, object] = {
+    "format": "png",
+    "crf": 0,
+    "preview": True,
+    "upai_job": "",
+    "mask_output": False,
+    "fps": 24.0,
+}
+
+
+def _widget_values(
+    inputs: Mapping[str, object], names: tuple[str, ...], defaults: Mapping[str, object]
+) -> list[object]:
+    return [inputs.get(name, defaults.get(name)) for name in names]
+
+
+def _merge_widgets(
+    inputs: Mapping[str, object], names: tuple[str, ...], values: list[object]
+) -> Mapping[str, object]:
+    merged = dict(inputs)
+    merged.update(zip(names, values, strict=True))
+    return merged
+
+
+def _is_role(value: object) -> bool:
+    return isinstance(value, str) and value in MODEL_ROLES
+
+
+def _normalize_mask(inputs: Mapping[str, object]) -> Mapping[str, object]:
+    if inputs.get("index") not in ("single", "areas"):
+        return inputs
+
+    values = _widget_values(inputs, _MASK_WIDGETS, _MASK_DEFAULTS)
+    repaired = [
+        values[1],
+        values[2],
+        values[3],
+        values[4],
+        values[5],
+        values[6],
+        values[7],
+        values[0],
+        *values[8:],
+    ]
+    return _merge_widgets(inputs, _MASK_WIDGETS, repaired)
+
+
+def _normalize_model(inputs: Mapping[str, object]) -> Mapping[str, object]:
+    values = _widget_values(inputs, _MODEL_WIDGETS, _MODEL_DEFAULTS)
+    if _is_role(values[6]):
+        return inputs
+    if not any(_is_role(value) for index, value in enumerate(values) if index != 6):
+        return inputs
+
+    repaired = [
+        values[0],
+        values[1],
+        values[2],
+        values[3],
+        values[5],
+        values[6],
+        values[4],
+        *values[7:],
+    ]
+    return _merge_widgets(inputs, _MODEL_WIDGETS, repaired)
+
+
+def _normalize_output(inputs: Mapping[str, object]) -> Mapping[str, object]:
+    values = _widget_values(inputs, _OUTPUT_WIDGETS, _OUTPUT_DEFAULTS)
+    if isinstance(values[4], bool):
+        return inputs
+    if not any(isinstance(value, bool) for index, value in enumerate(values) if index != 4):
+        return inputs
+
+    repaired = [values[1], values[2], values[3], values[4], values[0], values[5]]
+    return _merge_widgets(inputs, _OUTPUT_WIDGETS, repaired)
+
+
+def _normalize_inputs(class_type: str | None, inputs: Mapping[str, object]) -> Mapping[str, object]:
+    if class_type == NODE_UPAI_MASK:
+        return _normalize_mask(inputs)
+    if class_type == NODE_UPAI_MODEL:
+        return _normalize_model(inputs)
+    if class_type == NODE_UPAI_OUTPUT:
+        return _normalize_output(inputs)
+    return inputs
+
+
+_MEDIA_ROLE_KINDS = ("upscale", "remove_background", "interpolate")
+_ROLE_KINDS: dict[str, tuple[ModelKind, ModelKind]] = {
+    "segment": ("image", "image"),
+    "clean_up": ("image", "image"),
+    "restore": ("image", "image"),
+    "blur_background": ("image", "image"),
+}
+
+
 def derive_export(
     *,
     source: str,
@@ -145,11 +309,19 @@ def derive_export(
     """Derive one export from the API prompt produced by graphToPrompt."""
     from .export_rules import model_graph
 
-    node_map: dict[str, Mapping[str, object]] = {
-        str(node_id): cast(Mapping[str, object], node)
-        for node_id, node in prompt.items()
-        if isinstance(node, dict)
-    }
+    normalized_prompt: dict[str, object] = dict(prompt)
+    node_map: dict[str, Mapping[str, object]] = {}
+    for node_id, node in prompt.items():
+        if not isinstance(node, dict):
+            continue
+
+        raw_inputs = _inputs(node)
+        node_inputs = _normalize_inputs(_node_class(node), raw_inputs)
+        current: object = node
+        if node_inputs is not raw_inputs:
+            current = {**node, "inputs": node_inputs}
+            normalized_prompt[str(node_id)] = current
+        node_map[str(node_id)] = cast(Mapping[str, object], current)
     workflow_id, workflow_name = _workflow_meta(source)
     node_ids = set(node_map)
     model_nodes = sorted(
@@ -184,6 +356,8 @@ def derive_export(
         description = _text(inputs, "description")
         raw_kind = _text(inputs, "kind")
         kind = _kind(raw_kind) or "video"
+        raw_role = _text(inputs, "role") or "generate"
+        role = _role(raw_role) or "generate"
         price = _float(inputs, "price_per_run_usd")
 
         if raw_id:
@@ -200,6 +374,9 @@ def derive_export(
         if _kind(raw_kind) is None:
             issues.append(f"model {model_id} has an unknown kind")
 
+        if _role(raw_role) is None:
+            issues.append(f"model {model_id} has an unknown role {raw_role!r}")
+
         outputs = sorted(outputs_by_model.get(model_node, ()))
         if not outputs:
             issues.append("model has no UPAI Output node")
@@ -212,12 +389,16 @@ def derive_export(
             model_node=model_node,
             kind=kind,
             output_node=output_node,
+            role=role,
         )
         issues.extend(graph_issues)
-        result = derive_capabilities(graph)
+        result = derive_capabilities(
+            graph, role=role, name=name or model_id, description=description
+        )
         if result.invalid_reason:
             issues.append(result.invalid_reason)
         warnings.extend(result.warnings)
+        kinds = (kind, kind) if role in _MEDIA_ROLE_KINDS else _ROLE_KINDS.get(role)
 
         bindings = ModelBinding(
             workflow=model_node,
@@ -227,6 +408,7 @@ def derive_export(
             start=graph.start_node,
             end=graph.end_node,
             refs=graph.refs,
+            masks=graph.masks,
         )
         model = ExportModel(
             model_id=model_id,
@@ -238,6 +420,9 @@ def derive_export(
             bindings=bindings,
             capabilities=result.capabilities,
             price_per_run_usd=price,
+            role=role,
+            input_kind=kinds[0] if kinds else None,
+            output_kind=kinds[1] if kinds else None,
         )
 
         if model_id in seen_models:
@@ -259,7 +444,7 @@ def derive_export(
         exported_at=exported_at,
         comfy_version=comfy_version,
         models=tuple(models),
-        prompt=prompt,
+        prompt=normalized_prompt,
     )
     return ExportBuild(export, invalid_reasons, tuple(warnings), tuple(workflow_errors))
 

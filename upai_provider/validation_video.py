@@ -3,10 +3,13 @@
 from .protocol import Model, ProtocolError, VideoJobRequest
 from .validation import (
     check_references,
+    reference_count,
+    validate_mask_request,
     validate_negative_prompt,
     validate_prompt,
     validate_resolution_and_aspect,
     validate_seed,
+    validate_tool_options,
 )
 
 
@@ -16,11 +19,12 @@ def validate_video(request: VideoJobRequest, model: Model) -> None:
     validate_prompt(request.prompt, capabilities)
     validate_negative_prompt(request.negative_prompt, capabilities)
     validate_seed(request.seed, capabilities)
+    validate_tool_options(request.tool_options, capabilities)
 
     duration = capabilities.duration
     if duration is not None:
         value = duration.default if request.duration is None else request.duration
-        if not float(value).is_integer():
+        if request.duration is not None and not float(value).is_integer():
             raise ProtocolError(
                 "invalid_request",
                 "duration must be an integer",
@@ -48,6 +52,11 @@ def validate_video(request: VideoJobRequest, model: Model) -> None:
     )
 
     check_references(request.input_references, capabilities)
+    validate_mask_request(
+        request.masks,
+        capabilities,
+        image_reference_count=reference_count(request.input_references, "image"),
+    )
 
     frames = capabilities.frames
     if request.frame_images and frames is None:

@@ -2,9 +2,44 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from .constants import SHORT_SIDE
 
 DEFAULT_ALIGN = 16
+
+
+@dataclass(frozen=True)
+class SizeOverrideLine:
+    """One parsed `resolution aspect = WxH` override line."""
+
+    resolution: str
+    aspect: str
+    width: int
+    height: int
+
+
+def parse_override_line(line: str) -> SizeOverrideLine | None:
+    """Parse one override line. None when the line is malformed."""
+    key, separator, value = line.partition("=")
+    if not separator:
+        return None
+
+    parts = key.split()
+    size = value.strip().lower().replace(" ", "").split("x")
+    if len(parts) != 2 or len(size) != 2:
+        return None
+
+    try:
+        width = int(size[0])
+        height = int(size[1])
+    except ValueError:
+        return None
+
+    if width <= 0 or height <= 0:
+        return None
+
+    return SizeOverrideLine(parts[0], parts[1], width, height)
 
 
 def round_to_align(value: float, align: int) -> int:
@@ -31,23 +66,11 @@ def parse_size_overrides(text: str) -> dict[tuple[str, str], tuple[int, int]]:
     """Parse `resolution aspect = WxH` lines into a size table. Bad lines are skipped."""
     overrides: dict[tuple[str, str], tuple[int, int]] = {}
     for line in text.splitlines():
-        key, separator, value = line.partition("=")
-        if not separator:
+        parsed = parse_override_line(line)
+        if parsed is None:
             continue
 
-        parts = key.split()
-        size = value.strip().lower().replace(" ", "").split("x")
-        if len(parts) != 2 or len(size) != 2:
-            continue
-
-        try:
-            width = int(size[0])
-            height = int(size[1])
-        except ValueError:
-            continue
-
-        if width > 0 and height > 0:
-            overrides[(parts[0], parts[1])] = (width, height)
+        overrides[(parsed.resolution, parsed.aspect)] = (parsed.width, parsed.height)
 
     return overrides
 

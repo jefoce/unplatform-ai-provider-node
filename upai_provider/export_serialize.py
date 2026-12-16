@@ -20,8 +20,8 @@ from .export_fields import (
     _str,
 )
 from .export_types import LoadedExport
-from .protocol import Export, ExportModel, ModelBinding, RefBinding
-from .protocol.shapes import ModelKind
+from .protocol import MODEL_ROLES, Export, ExportModel, MaskBinding, ModelBinding, RefBinding
+from .protocol.shapes import ModelKind, ModelRole
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +60,38 @@ def _refs_from_data(value: object) -> Mapping[str, tuple[RefBinding, ...]]:
     return refs
 
 
+def _masks_to_data(masks: tuple[MaskBinding, ...]) -> list[dict[str, object]]:
+    return [
+        {
+            "node": binding.node,
+            "index": binding.index,
+            "image_index": binding.image_index,
+            "required": binding.required,
+            "mode": binding.mode,
+        }
+        for binding in masks
+    ]
+
+
+def _masks_from_data(value: object) -> tuple[MaskBinding, ...]:
+    if value is None:
+        return ()
+
+    if not isinstance(value, list):
+        raise ValueError("bindings.masks must be a list")
+
+    return tuple(
+        MaskBinding(
+            _str(entry := _obj(item, "bindings.masks"), "node"),
+            _int(entry, "index"),
+            _int(entry, "image_index"),
+            _bool(entry, "required"),
+            _optional_str(entry, "mode") or "single",
+        )
+        for item in value
+    )
+
+
 def _binding_to_data(binding: ModelBinding) -> dict[str, object]:
     return {
         "workflow": binding.workflow,
@@ -69,6 +101,7 @@ def _binding_to_data(binding: ModelBinding) -> dict[str, object]:
         "start": binding.start,
         "end": binding.end,
         "refs": _refs_to_data(binding.refs),
+        "masks": _masks_to_data(binding.masks),
     }
 
 
@@ -82,6 +115,7 @@ def _binding_from_data(value: object) -> ModelBinding:
         start=_optional_str(obj, "start"),
         end=_optional_str(obj, "end"),
         refs=_refs_from_data(obj.get("refs")),
+        masks=_masks_from_data(obj.get("masks")),
     )
 
 
@@ -99,6 +133,9 @@ def export_to_data(
                 "name": model.name,
                 "description": model.description,
                 "kind": model.kind,
+                "role": model.role,
+                "input_kind": model.input_kind,
+                "output_kind": model.output_kind,
                 "enabled": model.enabled,
                 "price_per_run_usd": model.price_per_run_usd,
                 "output_node": model.output_node,
@@ -127,8 +164,13 @@ def _model_from_data(value: object) -> tuple[ExportModel, str | None]:
     if kind not in ("video", "image"):
         raise ValueError("model.kind must be video or image")
 
+    role = _optional_str(obj, "role") or "generate"
+    if role not in MODEL_ROLES:
+        raise ValueError(f"model.role must be one of {', '.join(MODEL_ROLES)}")
+
+    model_id = _str(obj, "model_id")
     model = ExportModel(
-        model_id=_str(obj, "model_id"),
+        model_id=model_id,
         name=_str(obj, "name"),
         description=_str(obj, "description"),
         kind=cast(ModelKind, kind),
@@ -138,9 +180,23 @@ def _model_from_data(value: object) -> tuple[ExportModel, str | None]:
         ),
         output_node=_str(obj, "output_node"),
         bindings=_binding_from_data(obj.get("bindings")),
-        capabilities=capabilities_from_data(obj.get("capabilities")),
+        capabilities=capabilities_from_data(obj.get("capabilities"), export_id=model_id),
+        role=cast(ModelRole, role),
+        input_kind=_optional_kind(obj, "input_kind"),
+        output_kind=_optional_kind(obj, "output_kind"),
     )
     return model, _optional_str(obj, "invalid_reason")
+
+
+def _optional_kind(obj: Mapping[str, object], name: str) -> ModelKind | None:
+    value = _optional_str(obj, name)
+    if value is None:
+        return None
+
+    if value not in ("video", "image"):
+        raise ValueError(f"model.{name} must be video or image")
+
+    return cast(ModelKind, value)
 
 
 def export_from_data(raw: object) -> LoadedExport:

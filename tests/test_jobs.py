@@ -1,15 +1,21 @@
 """Job store, boot repair, sweep and mock timeline tests."""
 
 import asyncio
+import io
 import json
 import logging
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
+from typing import Any, cast
 
+import numpy as np
 import pytest
-from conftest import FakeClock, make_runtime
+from conftest import FakeClock, make_client, make_runtime
+from helpers import json_body, upload
+from PIL import Image
 
+import upai_provider.encoder as encoder
 import upai_provider.jobs as jobs_module
 import upai_provider.jobs_file as jobs_file_module
 import upai_provider.jobs_output as jobs_output
@@ -19,7 +25,16 @@ from upai_provider.job_service import create_job
 from upai_provider.jobs import JobStore
 from upai_provider.jobs_sweep import SweepResult
 from upai_provider.mock import MockTimings, mock_state
-from upai_provider.protocol import Job, JobProgress, JobStatus, ProtocolError, format_run_id
+from upai_provider.protocol import (
+    Job,
+    JobProgress,
+    JobStatus,
+    ProtocolError,
+    build_outputs,
+    format_run_id,
+    job_to_wire,
+    parse_job,
+)
 
 CREATED = "2026-01-01T00:00:00Z"
 
@@ -36,6 +51,7 @@ def _job(
     expires_at: int | None = None,
     urls: tuple[str, ...] | None = None,
     queue_position: int | None = None,
+    bound: tuple[int, int] | None = None,
 ) -> Job:
     return Job(
         id=job_id,
@@ -51,6 +67,8 @@ def _job(
         started_at=None,
         finished_at=None,
         expires_at=expires_at,
+        bound_width=bound[0] if bound is not None else None,
+        bound_height=bound[1] if bound is not None else None,
     )
 
 
@@ -66,6 +84,11 @@ def _store(tmp_path: Path, clock: FakeClock, *, max_jobs: int | None = None) -> 
     )
 
 
+def _write_video(path: Path, rate: float) -> None:
+    frames = np.zeros((4, 64, 64, 3), dtype=np.float32)
+    encoder.encode_mp4(path, frames, rate, None, 18)
+
+
 async def test_register_output_from_thread_merges_files(tmp_path: Path, clock: FakeClock) -> None:
     store = _store(tmp_path, clock)
     job = await store.create(_job(_uuid(1)))
@@ -77,6 +100,7 @@ async def test_register_output_from_thread_merges_files(tmp_path: Path, clock: F
     stored = await store.get(job.id)
     assert stored is not None
     assert stored.files == ("a.mp4", "b.mp4")
+    assert stored.output_roles == ("primary", "primary")
 
 
 async def test_register_output_orders_run_then_batch(tmp_path: Path, clock: FakeClock) -> None:
@@ -114,6 +138,257 @@ async def test_register_output_ignores_final_jobs(tmp_path: Path, clock: FakeClo
     stored = await store.get(job.id)
     assert stored is not None
     assert stored.files == ()
+
+
+async def test_register_output_resizes_bound_result(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "result.png"
+    Image.new("RGB", (8, 6)).save(path)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    with Image.open(path) as image:
+        assert image.size == (4, 3)
+
+
+async def test_register_output_keeps_other_results_untouched(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "result.png"
+    Image.new("RGB", (8, 6)).save(path)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    with Image.open(path) as image:
+        assert image.size == (8, 6)
+
+
+async def test_register_output_keeps_unreadable_file_registered(
+    tmp_path: Path, clock: FakeClock, caplog: pytest.LogCaptureFixture
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "broken.png"
+    path.write_bytes(b"not an image")
+
+    with caplog.at_level(logging.WARNING):
+        await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+    await store.finalize(job.id, "completed")
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.status == "completed"
+    assert stored.files == (str(path),)
+    assert job.id in caplog.text
+
+
+async def test_register_output_resize_leaves_no_temp_file(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    folder = tmp_path / "out"
+    folder.mkdir()
+    path = folder / "result.png"
+    Image.new("RGB", (8, 6)).save(path)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    assert [item.name for item in folder.iterdir()] == ["result.png"]
+
+
+async def test_register_output_skips_wav_primary(
+    tmp_path: Path, clock: FakeClock, caplog: pytest.LogCaptureFixture
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "voice.wav"
+    path.write_bytes(b"RIFF0000WAVEfmt ")
+
+    with caplog.at_level(logging.WARNING):
+        await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.files == (str(path),)
+    assert path.read_bytes() == b"RIFF0000WAVEfmt "
+    assert job.id in caplog.text
+
+
+async def test_append_output_merges_roles_without_losing_files(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+
+    first = await store.append_output(job.id, ("result.png",), role="primary")
+    second = await store.append_output(job.id, ("mask.png",), role="mask")
+
+    assert first is not None
+    assert first.files == ("result.png",)
+    assert second is not None
+    assert set(second.files) == {"result.png", "mask.png"}
+    roles = dict(zip(second.files, second.output_roles, strict=True))
+    assert roles == {"result.png": "primary", "mask.png": "mask"}
+
+
+async def test_append_output_ignores_final_job(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    await store.finalize(job.id, "completed")
+
+    after = await store.append_output(job.id, ("late.png",), role="primary")
+
+    assert after is not None
+    assert after.files == ()
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.files == ()
+
+
+async def test_append_output_defaults_missing_role_to_primary(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(replace(_job(_uuid(1)), files=("a.png",), output_roles=()))
+
+    merged = await store.append_output(job.id, ("b.png",), role="mask")
+
+    assert merged is not None
+    assert merged.files == ("a.png", "b.png")
+    assert merged.output_roles == ("primary", "mask")
+
+
+async def test_register_output_resizes_mask_companion(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1), bound=(4, 3)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    primary = tmp_path / "result.png"
+    mask = tmp_path / "mask.png"
+    Image.new("RGB", (8, 6)).save(primary)
+    Image.new("L", (8, 6)).save(mask)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(primary),))
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(mask),), role="mask")
+
+    with Image.open(primary) as image:
+        assert image.size == (4, 3)
+    with Image.open(mask) as image:
+        assert image.size == (4, 3)
+
+
+async def test_registered_video_rate_reaches_the_wire(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "clip.mp4"
+    await asyncio.to_thread(_write_video, path, 24.0)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.output_fps == (24.0,)
+    urls = ("http://example.test/0.mp4",)
+    completed = replace(
+        stored,
+        urls=urls,
+        outputs=build_outputs(
+            urls,
+            kind="video",
+            files=stored.files,
+            roles=stored.output_roles,
+            fps=stored.output_fps,
+        ),
+    )
+    outputs = cast(list[dict[str, object]], job_to_wire(completed)["outputs"])
+    assert outputs[0]["fps"] == 24.0
+
+
+def test_image_output_wire_has_no_fps() -> None:
+    urls = ("http://example.test/0.png",)
+    outputs = build_outputs(urls, kind="image", files=("0.png",))
+    job = replace(_job(_uuid(1), status="completed", urls=urls), outputs=outputs)
+
+    wire_outputs = cast(list[dict[str, object]], job_to_wire(job)["outputs"])
+
+    assert "fps" not in wire_outputs[0]
+
+
+async def test_video_fps_stays_aligned_after_mask_append(tmp_path: Path, clock: FakeClock) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    video = tmp_path / "0.mp4"
+    mask = tmp_path / "0-mask.png"
+    await asyncio.to_thread(_write_video, video, 24.0)
+    Image.new("L", (8, 6)).save(mask)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(video),))
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(mask),), role="mask")
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.files == (str(video), str(mask))
+    assert stored.output_fps == (24.0, None)
+
+
+async def test_probe_failure_leaves_fps_absent_without_failing_job(
+    tmp_path: Path, clock: FakeClock, caplog: pytest.LogCaptureFixture
+) -> None:
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "broken.mp4"
+    path.write_bytes(b"not a video")
+
+    with caplog.at_level(logging.DEBUG, logger=jobs_output.__name__):
+        await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.status == "pending"
+    assert stored.files == (str(path),)
+    assert stored.output_fps == (None,)
+    assert job.id in caplog.text
+
+
+async def test_video_stream_without_rate_leaves_fps_absent(
+    tmp_path: Path, clock: FakeClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _Stream:
+        average_rate = None
+
+    class _Streams:
+        video = [_Stream()]
+
+    class _Container:
+        streams = _Streams()
+
+        def __enter__(self) -> "_Container":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+    store = _store(tmp_path, clock)
+    job = await store.create(_job(_uuid(1)))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    path = tmp_path / "0.mp4"
+    path.write_bytes(b"")
+    monkeypatch.setattr(jobs_output.av, "open", lambda *args, **kwargs: _Container())
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(path),))
+
+    stored = await store.get(job.id)
+    assert stored is not None
+    assert stored.output_fps == (None,)
 
 
 async def test_register_output_times_out_safely(
@@ -166,6 +441,87 @@ async def test_boot_repair(tmp_path: Path, clock: FakeClock) -> None:
     expired = await store.get(done.id)
     assert expired is not None
     assert expired.status == "expired"
+
+
+async def test_old_job_file_without_outputs_loads(tmp_path: Path, clock: FakeClock) -> None:
+    job = _job(
+        _uuid(1),
+        status="completed",
+        urls=("http://example.test/0.mp4", "http://example.test/1.mp4"),
+        expires_at=int(clock.now) + 3600,
+    )
+    record = asdict(job)
+    record.pop("outputs")
+    record.pop("output_roles")
+    record.pop("output_fps")
+    record["files"] = ["0.mp4", "1.mp4"]
+    path = tmp_path / "jobs.json"
+    path.write_text(json.dumps({"jobs": [record]}), encoding="utf-8")
+
+    store = _store(tmp_path, clock)
+    await store.load()
+
+    loaded = await store.get(job.id)
+    assert loaded is not None
+    assert loaded.output_fps == ()
+    assert [(output.index, output.role) for output in loaded.outputs] == [
+        (0, "primary"),
+        (1, "primary"),
+    ]
+    outputs = cast(list[dict[str, object]], job_to_wire(loaded)["outputs"])
+    assert [output["index"] for output in outputs] == [0, 1]
+
+
+def test_output_media_type_follows_the_file_suffix() -> None:
+    record = asdict(_job(_uuid(1), status="completed", urls=("http://example.test/1.wav",)))
+    record.pop("outputs")
+    record["files"] = ["1.wav"]
+
+    wav = parse_job(record)
+    assert [(output.media_type, output.role) for output in wav.outputs] == [
+        ("audio/wav", "primary")
+    ]
+
+    record["urls"] = ["http://example.test/1.png"]
+    record["files"] = ["1.png"]
+
+    png = parse_job(record)
+    assert [(output.media_type, output.role) for output in png.outputs] == [
+        ("image/png", "primary")
+    ]
+
+
+async def test_old_job_file_without_bound_size_skips_resize(
+    tmp_path: Path, clock: FakeClock
+) -> None:
+    job = _job(
+        _uuid(1),
+        status="completed",
+        expires_at=int(clock.now) + 3600,
+    )
+    record = asdict(job)
+    record.pop("bound_width")
+    record.pop("bound_height")
+    path = tmp_path / "jobs.json"
+    path.write_text(json.dumps({"jobs": [record]}), encoding="utf-8")
+
+    store = _store(tmp_path, clock)
+    await store.load()
+
+    loaded = await store.get(job.id)
+    assert loaded is not None
+    assert loaded.bound_width is None
+    assert loaded.bound_height is None
+
+    await store.create(replace(loaded, status="pending"))
+    jobs_output.configure_output(store, asyncio.get_running_loop())
+    result = tmp_path / "result.png"
+    Image.new("RGB", (8, 6)).save(result)
+
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as image:
+        assert image.size == (8, 6)
 
 
 async def test_invalid_jobs_file_is_ignored(tmp_path: Path, clock: FakeClock) -> None:
@@ -934,6 +1290,87 @@ async def test_jobs_save_uses_replace_file(tmp_path: Path, monkeypatch: pytest.M
     assert len(calls) == 1
     assert calls[0][1] == path
     assert list(tmp_path.glob(".jobs-*")) == []
+
+
+async def _bound_image_job(aiohttp_client: Any, tmp_path: Path, model: str) -> tuple[Any, Any]:
+    runtime = make_runtime(tmp_path, timings=MockTimings(complete_sec=60))
+    client = await make_client(aiohttp_client, runtime)
+    buffer = io.BytesIO()
+    Image.new("RGB", (16, 8), (0, 128, 0)).save(buffer, format="PNG")
+    stored = await json_body(await upload(client, buffer.getvalue()))
+
+    response = await client.post(
+        "/upai/api/v1/images/jobs",
+        json={
+            "model": model,
+            "input_references": [{"type": "image_url", "image_url": {"url": stored["ref"]}}],
+        },
+    )
+
+    assert response.status == 202
+    created = await json_body(response)
+    job = await runtime.store.get(created["id"])
+    assert job is not None
+    return runtime, job
+
+
+async def test_restore_job_resizes_to_bound_size(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime, job = await _bound_image_job(aiohttp_client, tmp_path, "restore-image")
+    assert (job.bound_width, job.bound_height) == (16, 8)
+
+    jobs_output.configure_output(runtime.store, asyncio.get_running_loop())
+    result = tmp_path / "restore.png"
+    Image.new("RGB", (32, 16)).save(result)
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as resized:
+        assert resized.size == (16, 8)
+
+
+async def test_blur_background_job_resizes_to_bound_size(
+    aiohttp_client: Any, tmp_path: Path
+) -> None:
+    runtime, job = await _bound_image_job(aiohttp_client, tmp_path, "blur-background-image")
+    assert (job.bound_width, job.bound_height) == (16, 8)
+
+    jobs_output.configure_output(runtime.store, asyncio.get_running_loop())
+    result = tmp_path / "blur.png"
+    Image.new("RGB", (32, 16)).save(result)
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as resized:
+        assert resized.size == (16, 8)
+
+
+async def test_interpolate_job_never_resizes(aiohttp_client: Any, tmp_path: Path) -> None:
+    runtime = make_runtime(tmp_path, timings=MockTimings(complete_sec=60))
+    client = await make_client(aiohttp_client, runtime)
+
+    response = await client.post(
+        "/upai/api/v1/videos",
+        json={
+            "model": "interpolate-video",
+            "prompt": "",
+            "input_references": [
+                {"type": "video_url", "video_url": {"url": "data:video/mp4;base64,AAAA"}}
+            ],
+        },
+    )
+
+    assert response.status == 202
+    created = await json_body(response)
+    job = await runtime.store.get(created["id"])
+    assert job is not None
+    assert job.bound_width is None
+    assert job.bound_height is None
+
+    jobs_output.configure_output(runtime.store, asyncio.get_running_loop())
+    result = tmp_path / "frame.png"
+    Image.new("RGB", (32, 16)).save(result)
+    await asyncio.to_thread(jobs_output.register_output, job.id, (str(result),))
+
+    with Image.open(result) as kept:
+        assert kept.size == (32, 16)
 
 
 async def test_jobs_quarantine_uses_replace_file(

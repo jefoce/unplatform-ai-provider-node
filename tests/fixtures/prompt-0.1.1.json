@@ -1,0 +1,35 @@
+{
+  "1": {
+    "class_type": "UPAIModel",
+    "inputs": {
+      "id": "compat-image",
+      "name": "Compat Image",
+      "description": "",
+      "kind": "image",
+      "enabled": true,
+      "price_per_run_usd": 0.0
+    }
+  },
+  "2": {
+    "class_type": "UPAIMask",
+    "inputs": {
+      "index": 1,
+      "image_index": 1,
+      "required": false,
+      "invert": false,
+      "grow": 0,
+      "blur": 0,
+      "mask": ""
+    }
+  },
+  "3": {
+    "class_type": "UPAIOutput",
+    "inputs": {
+      "model": ["1", 0],
+      "format": "auto",
+      "crf": 18,
+      "preview": false,
+      "upai_job": ""
+    }
+  }
+}

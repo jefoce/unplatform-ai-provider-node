@@ -13,6 +13,7 @@ from upai_provider.constants import (
     NODE_UPAI_END_FRAME,
     NODE_UPAI_IMAGE_REF,
     NODE_UPAI_LIMITS,
+    NODE_UPAI_MASK,
     NODE_UPAI_MODEL,
     NODE_UPAI_OUTPUT,
     NODE_UPAI_PROMPT,
@@ -35,13 +36,17 @@ NODE_CLASSES = (
     NODE_UPAI_START_FRAME,
     NODE_UPAI_END_FRAME,
     NODE_UPAI_SETTINGS,
+    NODE_UPAI_MASK,
     NODE_UPAI_OUTPUT,
 )
 
 
-def _model_targets(prompt: dict[str, Any]) -> list[tuple[str, str]]:
+def _output_targets(prompt: dict[str, Any]) -> list[tuple[str, str]]:
     targets: list[tuple[str, str]] = []
     for node_id, node in prompt.items():
+        if node["class_type"] == "PreviewImage":
+            targets.append((node_id, "image"))
+            continue
         if node["class_type"] != NODE_UPAI_OUTPUT:
             continue
         link = node["inputs"].get("model")
@@ -89,8 +94,8 @@ def test_api_workflow_runs(
 ) -> None:
     prompt = copy.deepcopy(api_workflows[case])
     _bust_cache(prompt, case)
-    targets = _model_targets(prompt)
-    assert targets, f"{case} has no model output"
+    targets = _output_targets(prompt)
+    assert targets, f"{case} has no output"
 
     for output_id, kind in targets:
         prompt_id = comfy_server.submit(prompt, [output_id])

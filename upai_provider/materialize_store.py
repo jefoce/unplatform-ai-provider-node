@@ -7,6 +7,7 @@ import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from .constants import MAX_VIDEO_UPLOAD_BYTES
 from .fileutil import replace_file
 from .materialize_decode import (
     check_image_data,
@@ -130,8 +131,12 @@ def _cap(
     limit = _input_limit(kind, capabilities, max_bytes)
     if limit is not None:
         return limit.max_bytes
+    if max_bytes is not None:
+        return max_bytes
+    if kind in ("video", "audio"):
+        return MAX_VIDEO_UPLOAD_BYTES
 
-    return uploads.max_bytes if max_bytes is None else max_bytes
+    return uploads.max_bytes
 
 
 async def materialize_one(
