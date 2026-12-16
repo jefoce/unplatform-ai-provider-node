@@ -1,0 +1,43 @@
+{
+  "_provenance": "Third-party node types used by workflows/*-upai.json without a stored object_info snapshot. Layout checks are skipped for these types; universal rules still apply. Identified from the workflow files and the installed packs in /Users/jefoce/Documents/AI/comfyui-dev/custom_nodes.",
+  "packs": {
+    "lldacing/ComfyUI_BiRefNet_ll": [
+      "AutoDownloadBiRefNetModel",
+      "GetMaskByBiRefNet"
+    ],
+    "Fannovel16/ComfyUI-Frame-Interpolation": [
+      "FILM VFI"
+    ],
+    "ComfyUI-GGUF": [
+      "CLIPLoaderGGUF",
+      "UnetLoaderGGUF"
+    ],
+    "ComfyUI-KJNodes": [
+      "GetImageRangeFromBatch",
+      "GetImageSizeAndCount",
+      "GrowMaskWithBlur",
+      "INTConstant",
+      "ImageBatchMulti",
+      "ImageResizeKJv2",
+      "ImageSharpenKJ",
+      "SimpleCalculatorKJ"
+    ],
+    "ComfyUI-LTXVideo": [
+      "LTXAddVideoICLoRAGuide",
+      "LTXVAudioVideoMask",
+      "LTXVSpatioTemporalTiledVAEDecode",
+      "LTXVTiledFusionSampler"
+    ],
+    "ComfyUI-H3-Motion-Context-MultiRef-V3": [
+      "MiniMaxH3CropTo32",
+      "MiniMaxH3StartCanvasSelector",
+      "MiniMaxH3StartMaskedContext"
+    ],
+    "rgthree-comfy": [
+      "Power Lora Loader (rgthree)"
+    ],
+    "comfyui_controlnet_aux": [
+      "DepthAnythingV2Preprocessor"
+    ]
+  }
+}
