@@ -289,8 +289,9 @@ def _normalize_inputs(class_type: str | None, inputs: Mapping[str, object]) -> M
     return inputs
 
 
-_MEDIA_ROLE_KINDS = ("upscale", "remove_background", "segment", "interpolate")
+_MEDIA_ROLE_KINDS = ("upscale", "remove_background", "interpolate")
 _ROLE_KINDS: dict[str, tuple[ModelKind, ModelKind]] = {
+    "segment": ("image", "image"),
     "clean_up": ("image", "image"),
     "restore": ("image", "image"),
     "blur_background": ("image", "image"),

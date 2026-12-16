@@ -52,6 +52,9 @@ def model_graph(
 ) -> tuple[ModelGraph, list[str]]:
     """Build the graph for one model and list its issues."""
     invalid: list[str] = []
+    if role == "segment" and kind != "image":
+        invalid.append("segment models must be image kind")
+
     output = _node(node_map, output_node)
     model = _node(node_map, model_node)
     members = ancestor_ids(node_map, output_node if output is not None else model_node)

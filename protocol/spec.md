@@ -212,6 +212,8 @@ Model fields:
 | `capabilities` | object | Accepted inputs and limits. |
 | `workflow` | object or null | Source workflow `{id, name}` when the model came from an export. |
 
+`segment` is image only and fails the export with `segment models must be image kind` when the model kind is `video`, while `upscale`, `remove_background` and `interpolate` follow the model kind for `input_kind` and `output_kind`.
+
 `status` values:
 
 - `ready`: the model runs the current exported workflow.

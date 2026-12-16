@@ -556,6 +556,36 @@ def test_registry_tools_include_interpolate_kinds(tmp_path: Path) -> None:
     assert (model.input_kind, model.output_kind) == ("video", "video")
 
 
+def test_registry_tools_include_segment_image_kinds(tmp_path: Path) -> None:
+    prompt = copy_prompt(image_prompt())
+    prompt["1"]["inputs"]["role"] = "segment"
+    registry, _ = _registry(tmp_path, prompt=prompt)
+
+    [model] = registry.tools()
+    assert model.role == "segment"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+
+
+def test_registry_marks_video_segment_invalid(tmp_path: Path) -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["1"]["inputs"]["role"] = "segment"
+    registry, _ = _registry(tmp_path, prompt=prompt)
+
+    [model] = registry.tools()
+    assert model.status == "invalid"
+    assert model.status_reason == "segment models must be image kind"
+
+
+def test_registry_tools_include_remove_background_video_kinds(tmp_path: Path) -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["1"]["inputs"]["role"] = "remove_background"
+    registry, _ = _registry(tmp_path, prompt=prompt)
+
+    [model] = registry.tools()
+    assert model.role == "remove_background"
+    assert (model.input_kind, model.output_kind) == ("video", "video")
+
+
 def test_export_file_roundtrip_keeps_restore_block(tmp_path: Path) -> None:
     build = derive(restore_prompt(label="Heal", description="Fix scratches"))
     path = tmp_path / "exports" / "demo.json"

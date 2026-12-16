@@ -579,6 +579,27 @@ def test_remove_background_follows_video_kind() -> None:
     assert (model.input_kind, model.output_kind) == ("video", "video")
 
 
+def test_segment_role_exports_image_kinds() -> None:
+    prompt = copy_prompt(image_prompt())
+    prompt["1"]["inputs"]["role"] = "segment"
+
+    build = derive(prompt)
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "segment"
+    assert (model.input_kind, model.output_kind) == ("image", "image")
+
+
+def test_video_segment_role_fails_export() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["1"]["inputs"]["role"] = "segment"
+
+    build = derive(prompt)
+
+    assert build.invalid_reasons["wan"] == "segment models must be image kind"
+
+
 def test_interpolate_role_is_valid_and_video_kind() -> None:
     build = derive(interpolate_prompt())
 
