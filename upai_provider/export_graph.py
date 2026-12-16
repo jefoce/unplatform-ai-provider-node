@@ -289,14 +289,11 @@ def _normalize_inputs(class_type: str | None, inputs: Mapping[str, object]) -> M
     return inputs
 
 
+_MEDIA_ROLE_KINDS = ("upscale", "remove_background", "segment", "interpolate")
 _ROLE_KINDS: dict[str, tuple[ModelKind, ModelKind]] = {
-    "upscale": ("image", "image"),
-    "remove_background": ("image", "image"),
-    "segment": ("image", "image"),
     "clean_up": ("image", "image"),
     "restore": ("image", "image"),
     "blur_background": ("image", "image"),
-    "interpolate": ("video", "video"),
 }
 
 
@@ -398,7 +395,7 @@ def derive_export(
         if result.invalid_reason:
             issues.append(result.invalid_reason)
         warnings.extend(result.warnings)
-        kinds = _ROLE_KINDS.get(role)
+        kinds = (kind, kind) if role in _MEDIA_ROLE_KINDS else _ROLE_KINDS.get(role)
 
         bindings = ModelBinding(
             workflow=model_node,

@@ -547,6 +547,38 @@ def test_blur_background_needs_a_required_image_ref() -> None:
     )
 
 
+def test_upscale_role_follows_model_kind() -> None:
+    video = copy_prompt(video_prompt())
+    video["1"]["inputs"]["role"] = "upscale"
+    video_build = derive(video)
+
+    video_model = video_build.export.models[0]
+    assert video_build.invalid_reasons == {}
+    assert video_model.role == "upscale"
+    assert (video_model.input_kind, video_model.output_kind) == ("video", "video")
+
+    image = copy_prompt(image_prompt())
+    image["1"]["inputs"]["role"] = "upscale"
+    image_build = derive(image)
+
+    image_model = image_build.export.models[0]
+    assert image_build.invalid_reasons == {}
+    assert image_model.role == "upscale"
+    assert (image_model.input_kind, image_model.output_kind) == ("image", "image")
+
+
+def test_remove_background_follows_video_kind() -> None:
+    prompt = copy_prompt(video_prompt())
+    prompt["1"]["inputs"]["role"] = "remove_background"
+
+    build = derive(prompt)
+
+    model = build.export.models[0]
+    assert build.invalid_reasons == {}
+    assert model.role == "remove_background"
+    assert (model.input_kind, model.output_kind) == ("video", "video")
+
+
 def test_interpolate_role_is_valid_and_video_kind() -> None:
     build = derive(interpolate_prompt())
 

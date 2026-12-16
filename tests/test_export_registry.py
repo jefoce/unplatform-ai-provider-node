@@ -530,6 +530,24 @@ def test_registry_tools_include_blur_background_kinds(tmp_path: Path) -> None:
     assert (model.input_kind, model.output_kind) == ("image", "image")
 
 
+def test_registry_tools_include_upscale_kinds(tmp_path: Path) -> None:
+    image = copy_prompt(image_prompt())
+    image["1"]["inputs"]["role"] = "upscale"
+    image_registry, _ = _registry(tmp_path / "image", prompt=image)
+
+    [image_model] = image_registry.tools()
+    assert image_model.role == "upscale"
+    assert (image_model.input_kind, image_model.output_kind) == ("image", "image")
+
+    video = copy_prompt(video_prompt())
+    video["1"]["inputs"]["role"] = "upscale"
+    video_registry, _ = _registry(tmp_path / "video", prompt=video)
+
+    [video_model] = video_registry.tools()
+    assert video_model.role == "upscale"
+    assert (video_model.input_kind, video_model.output_kind) == ("video", "video")
+
+
 def test_registry_tools_include_interpolate_kinds(tmp_path: Path) -> None:
     registry, _ = _registry(tmp_path, prompt=interpolate_prompt())
 

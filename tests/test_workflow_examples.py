@@ -495,17 +495,24 @@ def test_qwen_mask_areas_steps_match_the_template() -> None:
 
 
 @pytest.mark.parametrize(
-    ("model_id", "role", "kind", "label"),
+    ("model_id", "role", "kind", "input_kind", "output_kind", "label"),
     [
-        ("core-upscale-image-7b", "upscale", "image", None),
-        ("core-upscale-image-3b", "upscale", "image", None),
-        ("core-upscale-video", "upscale", "video", None),
-        ("core-restore", "restore", "image", "Detail restore (SeedVR2)"),
-        ("core-remove-background", "remove_background", "image", None),
-        ("core-interpolate", "interpolate", "video", None),
+        ("core-upscale-image-7b", "upscale", "image", "image", "image", None),
+        ("core-upscale-image-3b", "upscale", "image", "image", "image", None),
+        ("core-upscale-video", "upscale", "video", "video", "video", None),
+        ("core-restore", "restore", "image", "image", "image", "Detail restore (SeedVR2)"),
+        ("core-remove-background", "remove_background", "image", "image", "image", None),
+        ("core-interpolate", "interpolate", "video", "video", "video", None),
     ],
 )
-def test_core_tools_exports(model_id: str, role: str, kind: str, label: str | None) -> None:
+def test_core_tools_exports(
+    model_id: str,
+    role: str,
+    kind: str,
+    input_kind: str,
+    output_kind: str,
+    label: str | None,
+) -> None:
     build = _derive("core-tools-upai.json")
 
     assert build.workflow_errors == ()
@@ -514,6 +521,8 @@ def test_core_tools_exports(model_id: str, role: str, kind: str, label: str | No
     model = models[model_id]
     assert model.role == role
     assert model.kind == kind
+    assert model.input_kind == input_kind
+    assert model.output_kind == output_kind
     restore = model.capabilities.restore
     assert (restore.label if restore else None) == label
     if model_id == "core-remove-background":
